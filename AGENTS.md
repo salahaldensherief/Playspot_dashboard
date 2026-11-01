@@ -1,5 +1,12 @@
 # PlaySpot Dashboard: agent engineering rules
 
+## Permanent principal engineering policy
+Follow the owner's `docs/PLAYSPOT_PRINCIPAL_ENGINEER_DIRECTIVE.md` in the canonical
+Mobile repository alongside every existing rule here. Own cross-stack outcomes,
+implement and verify complete authorized features, preserve financial/security
+contracts and handover evidence, and continue bounded stages without another prompt.
+Owner instructions and existing Production, deployment and push boundaries prevail.
+
 ## Permanent agent continuity — mandatory for every task
 Before PlaySpot engineering work, read the current snapshot and relevant evidence in the
 [canonical Mobile/Backend handover](https://github.com/salahaldensherief/playspot_V2/blob/dev/docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md)

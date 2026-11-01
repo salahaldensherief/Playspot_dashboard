@@ -17,6 +17,7 @@ import 'room_basic_info_form.dart';
 import 'room_features_section.dart';
 import 'room_specs_form.dart';
 import 'room_activity_selector.dart';
+import 'room_resource_type.dart';
 
 class RoomDialog extends StatefulWidget {
   final String loungeId;
@@ -189,9 +190,10 @@ class _RoomDialogState extends State<RoomDialog> {
               .map((activity) => activity.category)
               .where((value) => value.trim().isNotEmpty)
               .toSet();
-          final resourceType = categories.length == 1
-              ? categories.first
-              : 'mixed';
+          final resourceType = roomResourceTypeForSave(
+            widget.room?.resourceType,
+            categories,
+          );
           final pricingModel = supportsMultiRate
               ? 'single_multi_hour'
               : selectedActivities.first.pricingModel;
