@@ -5,3 +5,17 @@ String roomResourceTypeForSave(String? existingType, Set<String> categories) {
   }
   return categories.length == 1 ? categories.first : 'mixed';
 }
+
+/// Existing pricing choices must not be rewritten by activity selection.
+bool roomUsesMultiRate(
+  String? existingPricingModel,
+  bool activityUsesMultiRate,
+) {
+  return existingPricingModel == 'single_multi_hour' || activityUsesMultiRate;
+}
+
+String roomPricingModelForSave(String? existingModel, String inferredModel) {
+  return existingModel != null && existingModel.trim().isNotEmpty
+      ? existingModel
+      : inferredModel;
+}

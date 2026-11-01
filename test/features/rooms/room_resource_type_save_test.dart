@@ -11,4 +11,16 @@ void main() {
     expect(roomResourceTypeForSave(null, {'console'}), 'console');
     expect(roomResourceTypeForSave(null, {'console', 'tabletop'}), 'mixed');
   });
+  test(
+    'activity changes do not hide or replace an existing multi-rate model',
+    () {
+      expect(roomUsesMultiRate('single_multi_hour', false), isTrue);
+      expect(
+        roomPricingModelForSave('single_multi_hour', 'per_room_hour'),
+        'single_multi_hour',
+      );
+      expect(roomUsesMultiRate(null, false), isFalse);
+      expect(roomPricingModelForSave(null, 'per_room_hour'), 'per_room_hour');
+    },
+  );
 }

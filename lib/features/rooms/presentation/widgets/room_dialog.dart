@@ -183,8 +183,11 @@ class _RoomDialogState extends State<RoomDialog> {
           final requiresControllers = selectedActivities.any(
             (activity) => activity.requiresControllers,
           );
-          final supportsMultiRate = selectedActivities.any(
-            (activity) => activity.pricingModel == 'single_multi_hour',
+          final supportsMultiRate = roomUsesMultiRate(
+            widget.room?.pricingModel,
+            selectedActivities.any(
+              (activity) => activity.pricingModel == 'single_multi_hour',
+            ),
           );
           final categories = selectedActivities
               .map((activity) => activity.category)
@@ -194,9 +197,12 @@ class _RoomDialogState extends State<RoomDialog> {
             widget.room?.resourceType,
             categories,
           );
-          final pricingModel = supportsMultiRate
-              ? 'single_multi_hour'
-              : selectedActivities.first.pricingModel;
+          final pricingModel = roomPricingModelForSave(
+            widget.room?.pricingModel,
+            supportsMultiRate
+                ? 'single_multi_hour'
+                : selectedActivities.first.pricingModel,
+          );
 
           final singleRate =
               double.tryParse(_hourlyRateSingleController.text) ?? 0.0;
@@ -217,14 +223,16 @@ class _RoomDialogState extends State<RoomDialog> {
             hourlyRateMulti: multiRate,
             extraControllerPrice: requiresControllers
                 ? (double.tryParse(_extraPriceController.text) ?? 0)
-                : 0,
+                : (widget.room?.extraControllerPrice ?? 0),
             maxCapacity:
                 int.tryParse(_maxCapacityController.text) ??
                 (isOpenArea ? 2 : 4),
             controllersCount: requiresControllers
                 ? (int.tryParse(_controllersController.text) ?? 2)
-                : 0,
-            screenSize: requiresScreen ? _screenSizeController.text : '',
+                : (widget.room?.controllersCount ?? 0),
+            screenSize: requiresScreen
+                ? _screenSizeController.text
+                : (widget.room?.screenSize ?? ''),
             resourceType: resourceType,
             requiresScreen: requiresScreen,
             requiresControllers: requiresControllers,
@@ -295,11 +303,12 @@ class _RoomDialogState extends State<RoomDialog> {
     final requiresControllers = selectedActivities.isNotEmpty
         ? selectedActivities.any((activity) => activity.requiresControllers)
         : (widget.room?.requiresControllers ?? true);
-    final supportsMultiRate = selectedActivities.isNotEmpty
-        ? selectedActivities.any(
-            (activity) => activity.pricingModel == 'single_multi_hour',
-          )
-        : (widget.room?.pricingModel == 'single_multi_hour');
+    final supportsMultiRate = roomUsesMultiRate(
+      widget.room?.pricingModel,
+      selectedActivities.any(
+        (activity) => activity.pricingModel == 'single_multi_hour',
+      ),
+    );
 
     return Dialog(
       backgroundColor: AppColors.cardBackground,
