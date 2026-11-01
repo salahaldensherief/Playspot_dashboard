@@ -39,12 +39,24 @@ void main() {
                   'id': 'booking-1',
                   'user_id': 'user-1',
                   'status': 'in_progress',
+                  'date': '2026-11-01',
+                  'scheduled_start_utc': '2026-11-01T08:00:00Z',
+                  'scheduled_end_utc': '2026-11-01T09:00:00Z',
+                  'payment_status': 'partial',
+                  'payment_method': 'mixed',
+                  'total_price': 150,
+                  'is_open_time': true,
+                  'checked_in_at': '2026-11-01T08:02:00Z',
+                  'open_time_started_at': '2026-11-01T08:02:00Z',
+                  'open_time_closed_at': null,
+                  'open_time_pricing_snapshot': {'hourly_rate': 100},
                   if (!includeProfile) 'user_name': 'Walk-in',
                   'rooms': {'name': 'Room 1'},
                   'canteen_orders': [
                     {
                       'id': 'order-1',
                       'total_price': 20,
+                      'note': 'Synthetic order note',
                       'canteen_order_items': [
                         {
                           'id': 'item-1',
@@ -67,6 +79,29 @@ void main() {
     );
   });
   tearDown(() => client.dispose());
+  test(
+    'scoped live fields retain server timing, partial status and order notes',
+    () async {
+      final booking = (await ActiveSessionsStreamHelper(
+        client,
+      ).fetchActiveSessions(loungeId: 'venue')).single;
+      expect(booking.date, DateTime(2026, 11, 1));
+      expect(booking.scheduledStartUtc, DateTime.utc(2026, 11, 1, 8));
+      expect(booking.scheduledEndUtc, DateTime.utc(2026, 11, 1, 9));
+      expect(booking.isOpenTime, isTrue);
+      expect(booking.openTimeStartedAt, DateTime.utc(2026, 11, 1, 8, 2));
+      expect(booking.checkedInAt, booking.openTimeStartedAt);
+      expect(booking.openTimeEndedAt, isNull);
+      expect(booking.openTimePricingSnapshot['hourly_rate'], 100);
+      expect(booking.paymentStatus.name, 'partial');
+      expect(booking.paymentMethod, 'mixed');
+      expect(
+        booking.totalPrice,
+        150,
+      ); // Invoice total, never relabel as amount due.
+      expect(booking.canteenOrders.single['note'], 'Synthetic order note');
+    },
+  );
   test(
     'global active-session read batches visible profiles and preserves orders',
     () async {
