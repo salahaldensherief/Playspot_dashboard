@@ -177,11 +177,13 @@ class _RoomDialogState extends State<RoomDialog> {
             throw StateError('Selected room activities are unavailable.');
           }
 
-          final requiresScreen = selectedActivities.any(
-            (activity) => activity.requiresScreen,
+          final requiresScreen = roomRequiresEquipment(
+            widget.room?.requiresScreen,
+            selectedActivities.any((activity) => activity.requiresScreen),
           );
-          final requiresControllers = selectedActivities.any(
-            (activity) => activity.requiresControllers,
+          final requiresControllers = roomRequiresEquipment(
+            widget.room?.requiresControllers,
+            selectedActivities.any((activity) => activity.requiresControllers),
           );
           final supportsMultiRate = roomUsesMultiRate(
             widget.room?.pricingModel,
@@ -297,12 +299,16 @@ class _RoomDialogState extends State<RoomDialog> {
     final selectedActivities = activityTypes
         .where((activity) => _selectedActivityIds.contains(activity.id))
         .toList();
-    final requiresScreen = selectedActivities.isNotEmpty
-        ? selectedActivities.any((activity) => activity.requiresScreen)
-        : (widget.room?.requiresScreen ?? true);
-    final requiresControllers = selectedActivities.isNotEmpty
-        ? selectedActivities.any((activity) => activity.requiresControllers)
-        : (widget.room?.requiresControllers ?? true);
+    final requiresScreen = roomRequiresEquipment(
+      widget.room?.requiresScreen,
+      (selectedActivities.isEmpty && widget.room == null) ||
+          selectedActivities.any((activity) => activity.requiresScreen),
+    );
+    final requiresControllers = roomRequiresEquipment(
+      widget.room?.requiresControllers,
+      (selectedActivities.isEmpty && widget.room == null) ||
+          selectedActivities.any((activity) => activity.requiresControllers),
+    );
     final supportsMultiRate = roomUsesMultiRate(
       widget.room?.pricingModel,
       selectedActivities.any(

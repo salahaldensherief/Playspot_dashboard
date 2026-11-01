@@ -6,6 +6,11 @@ String roomResourceTypeForSave(String? existingType, Set<String> categories) {
   return categories.length == 1 ? categories.first : 'mixed';
 }
 
+/// Existing equipment requirements must not be removed by activity selection.
+bool roomRequiresEquipment(bool? existingRequirement, bool activityRequires) {
+  return existingRequirement == true || activityRequires;
+}
+
 /// Existing pricing choices must not be rewritten by activity selection.
 bool roomUsesMultiRate(
   String? existingPricingModel,
