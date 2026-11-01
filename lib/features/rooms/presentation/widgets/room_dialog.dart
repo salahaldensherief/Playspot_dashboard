@@ -16,6 +16,7 @@ import '../cubit/room_cubit.dart';
 import 'room_basic_info_form.dart';
 import 'room_features_section.dart';
 import 'room_specs_form.dart';
+import 'room_activity_selector.dart';
 
 class RoomDialog extends StatefulWidget {
   final String loungeId;
@@ -350,29 +351,20 @@ class _RoomDialogState extends State<RoomDialog> {
                 else if (activityTypes.isEmpty)
                   Text(AppStrings.selectRoomActivityError)
                 else
-                  Wrap(
-                    spacing: 8.w,
-                    runSpacing: 8.h,
-                    children: activityTypes.map((activity) {
-                      final selected = _selectedActivityIds.contains(
-                        activity.id,
-                      );
-                      return FilterChip(
-                        label: Text(activity.label),
-                        selected: selected,
-                        onSelected: (value) {
-                          setState(() {
-                            if (value) {
-                              if (!_selectedActivityIds.contains(activity.id)) {
-                                _selectedActivityIds.add(activity.id);
-                              }
-                            } else {
-                              _selectedActivityIds.remove(activity.id);
-                            }
-                          });
-                        },
-                      );
-                    }).toList(),
+                  RoomActivitySelector(
+                    activities: activityTypes,
+                    selectedIds: _selectedActivityIds,
+                    onChanged: (id, selected) {
+                      setState(() {
+                        if (selected) {
+                          if (!_selectedActivityIds.contains(id)) {
+                            _selectedActivityIds.add(id);
+                          }
+                        } else {
+                          _selectedActivityIds.remove(id);
+                        }
+                      });
+                    },
                   ),
                 SizedBox(height: 24.h),
                 AppMultiImagePicker(
