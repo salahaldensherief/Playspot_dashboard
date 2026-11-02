@@ -32,4 +32,15 @@ class CashCheckoutOperationStore {
     }
     return operationId;
   }
+
+  /// Retire an acknowledged session-start operation. Cash receipts deliberately
+  /// keep their keys; only the Open Time caller uses this after a valid receipt.
+  Future<void> acknowledgeSessionStart(String requestKey) async {
+    final key =
+        'cash_checkout_operation_v1:${sha256.convert(utf8.encode(requestKey))}';
+    final preferences = await SharedPreferences.getInstance();
+    if (!await preferences.remove(key)) {
+      throw StateError('SESSION_START_ACK_NOT_PERSISTED');
+    }
+  }
 }

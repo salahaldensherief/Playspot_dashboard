@@ -12,6 +12,7 @@ RoomActivityPricing decodeRoomActivityPricing(dynamic raw, String roomId) {
     roomId: roomId,
     mode: raw['mode'] as String,
     canConfigure: raw['can_configure'] as bool,
+    revision: (raw['revision'] as num?)?.toInt(),
     activities: (raw['activities'] as List)
         .map((item) {
           if (item is! Map ||
@@ -25,6 +26,7 @@ RoomActivityPricing decodeRoomActivityPricing(dynamic raw, String roomId) {
             enabled: item['enabled'] as bool,
             overrideMinor: (item['hourly_rate_minor'] as num?)?.toInt(),
             singleRate: (item['base_hourly_rate_single'] as num?)?.toDouble(),
+            multiRate: (item['base_hourly_rate_multi'] as num?)?.toDouble(),
             priceSource: item['price_source']?.toString() ?? 'room_base',
           );
         })

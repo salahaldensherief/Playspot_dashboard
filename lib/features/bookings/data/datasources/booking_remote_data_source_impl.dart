@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:play_spot_dashboard/core/utils/paginated_result.dart';
 import 'package:play_spot_dashboard/features/bookings/data/datasources/booking_mutation_helper.dart';
@@ -494,14 +495,29 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     String? customerName,
     String? customerPhone,
     String playMode = 'single',
+    String? activityId,
+    int? rateRevision,
   }) async {
+    final requestKey = activityId == null
+        ? null
+        : 'activity_open_start:${jsonEncode([client.auth.currentUser?.id, roomId, activityId, rateRevision, customerName, customerPhone, playMode])}';
+    final operationId = requestKey == null
+        ? null
+        : await _cashOperations.getOrCreate(requestKey);
     final response = await client.rpc(
-      'start_open_time_session',
+      activityId == null
+          ? 'start_open_time_session'
+          : 'start_room_activity_open_time_session',
       params: {
         'p_room_id': roomId,
         'p_customer_name': customerName,
         'p_customer_phone': customerPhone,
         'p_play_mode': playMode,
+        if (activityId != null) ...{
+          'p_activity_id': activityId,
+          'p_operation_id': operationId,
+          'p_rate_revision': rateRevision,
+        },
       },
     );
 
@@ -515,6 +531,19 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
         response['started_at'] is! String ||
         DateTime.tryParse(response['started_at'] as String) == null) {
       throw const FormatException('Invalid open-time start response');
+    }
+    if (activityId != null &&
+        (response['selected_activity_id'] != activityId ||
+            response['open_time_pricing_snapshot'] is! Map ||
+            response['open_time_pricing_snapshot']['effective_hourly_rate']
+                is! num ||
+            (response['open_time_pricing_snapshot']['effective_hourly_rate']
+                    as num) <=
+                0)) {
+      throw const FormatException('Invalid activity session agreement');
+    }
+    if (requestKey != null) {
+      await _cashOperations.acknowledgeSessionStart(requestKey);
     }
     return Map<String, dynamic>.from(response);
   }

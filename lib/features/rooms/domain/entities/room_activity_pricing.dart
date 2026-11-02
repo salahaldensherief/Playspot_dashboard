@@ -6,6 +6,7 @@ class RoomActivityRate extends Equatable {
   final bool enabled;
   final int? overrideMinor;
   final double? singleRate;
+  final double? multiRate;
   final String priceSource;
   const RoomActivityRate({
     required this.id,
@@ -13,6 +14,7 @@ class RoomActivityRate extends Equatable {
     required this.enabled,
     this.overrideMinor,
     this.singleRate,
+    this.multiRate,
     required this.priceSource,
   });
   RoomActivityRate copyWith({
@@ -25,6 +27,7 @@ class RoomActivityRate extends Equatable {
     enabled: enabled ?? this.enabled,
     overrideMinor: inherit ? null : overrideMinor ?? this.overrideMinor,
     singleRate: singleRate,
+    multiRate: multiRate,
     priceSource: priceSource,
   );
   @override
@@ -34,6 +37,7 @@ class RoomActivityRate extends Equatable {
     enabled,
     overrideMinor,
     singleRate,
+    multiRate,
     priceSource,
   ];
 }
@@ -42,13 +46,15 @@ class RoomActivityPricing extends Equatable {
   final String roomId;
   final String mode;
   final bool canConfigure;
+  final int? revision;
   final List<RoomActivityRate> activities;
   const RoomActivityPricing({
     required this.roomId,
     required this.mode,
     required this.canConfigure,
+    this.revision,
     required this.activities,
   });
   @override
-  List<Object?> get props => [roomId, mode, canConfigure, activities];
+  List<Object?> get props => [roomId, mode, canConfigure, revision, activities];
 }

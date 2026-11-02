@@ -2101,5 +2101,9 @@
   "activity_mode_activity_specific": "Activity-specific prices",
   "activity_mode_mixed": "Mixed overrides",
   "activity_pricing_load_failed": "Could not load activity prices. Retry.",
-  "activity_pricing_uncertain": "The change could not be confirmed. Reload the saved configuration before retrying."
+  "activity_pricing_uncertain": "The change could not be confirmed. Reload the saved configuration before retrying.",
+  "normal_room_booking": "Normal room booking",
+  "activity_open_time_rate_notice": "Hourly rate shown. Open Time has no fixed end; ending calculates the amount due without collecting payment.",
+  "activity_refresh_rates": "Refresh rates",
+  "activity_price_changed": "Prices changed. Refresh and review the rates before starting."
 }

@@ -292,6 +292,8 @@ class BookingCubit extends Cubit<BookingState>
     String? customerName,
     String? customerPhone,
     String playMode = 'single',
+    String? activityId,
+    int? rateRevision,
   }) async {
     emit(state.copyWith(status: BookingStatusState.loading));
     final result = await repository.startOpenTimeSession(
@@ -299,6 +301,8 @@ class BookingCubit extends Cubit<BookingState>
       customerName: customerName,
       customerPhone: customerPhone,
       playMode: playMode,
+      activityId: activityId,
+      rateRevision: rateRevision,
     );
 
     if (isClosed) return null;

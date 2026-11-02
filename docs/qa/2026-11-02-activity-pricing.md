@@ -41,3 +41,20 @@ commit config/credentials or run against hosted backends. See canonical Mobile
 reports. Actual browser/installed-device acceptance and hosted compatibility remain
 separate gates. The global cashier user/permission uniqueness limitation is recorded,
 not bypassed with a broad permission rewrite.
+## Open Time continuation (local only)
+
+Actual OpenTimeSessionDialog now loads the existing room activity-pricing Cubit,
+shows enabled activities and single/multi indicative hourly rates with the room's
+Open Time mode, and submits the selected activity/revision through BookingCubit,
+repository and data source. Normal legacy room start remains available. Refresh,
+loading and error states are explicit; changing activities never writes equipment.
+The server receipt must confirm activity, room, running status, server start and
+positive agreed rate. A persisted start operation survives lost responses/recreated
+data sources and is retired only after a valid receipt, allowing a later new session.
+Ending still uses canonical complete_booking_session and never collects payment.
+
+15 focused tests passed (9 Open Time response/retry cases + 6 pricing/editor cases,
+including actual AR/EN translations at narrow width/text scaling). These are mocked
+transport/widget tests, not authenticated interactive UI acceptance. Backend local
+19 SQL and 5 concurrent Auth/API groups are recorded in the canonical Mobile handover.
+Final combined analysis/build and manual acceptance remain separate gates.

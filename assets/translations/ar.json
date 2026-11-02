@@ -2101,5 +2101,9 @@
   "activity_mode_activity_specific": "سعر لكل نشاط",
   "activity_mode_mixed": "أسعار مختلطة",
   "activity_pricing_load_failed": "تعذر تحميل أسعار الأنشطة. حاول تاني.",
-  "activity_pricing_uncertain": "تعذر تأكيد التغيير. حمّل الإعدادات المحفوظة الأول قبل إعادة المحاولة."
+  "activity_pricing_uncertain": "تعذر تأكيد التغيير. حمّل الإعدادات المحفوظة الأول قبل إعادة المحاولة.",
+  "normal_room_booking": "حجز الغرفة العادي",
+  "activity_open_time_rate_notice": "السعر المعروض للساعة. مدة اللعب مفتوحة؛ الإنهاء يحسب المستحق ولا يسجّل تحصيلًا.",
+  "activity_refresh_rates": "تحديث الأسعار",
+  "activity_price_changed": "الأسعار اتغيّرت. حدّث الأسعار وراجعها قبل التشغيل."
 }

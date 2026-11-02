@@ -306,6 +306,8 @@ class BookingRepositoryImpl implements BookingRepository {
     String? customerName,
     String? customerPhone,
     String playMode = 'single',
+    String? activityId,
+    int? rateRevision,
   }) async {
     try {
       final result = await remoteDataSource.startOpenTimeSession(
@@ -313,6 +315,8 @@ class BookingRepositoryImpl implements BookingRepository {
         customerName: customerName,
         customerPhone: customerPhone,
         playMode: playMode,
+        activityId: activityId,
+        rateRevision: rateRevision,
       );
       return Right(result);
     } on PostgrestException catch (e) {
@@ -401,6 +405,9 @@ class BookingRepositoryImpl implements BookingRepository {
 
   String _mapBookingErrorMessage(String message) {
     final clean = message.toLowerCase();
+    if (clean.contains('checkout_price_changed')) {
+      return 'activity_price_changed';
+    }
     if (clean.contains('no_open_shift')) return 'booking_requires_open_shift';
     if (clean.contains('payment_required_before_session_start')) {
       return 'booking_payment_required_before_start';

@@ -72,6 +72,8 @@ abstract class BookingRepository {
     String? customerName,
     String? customerPhone,
     String playMode = 'single',
+    String? activityId,
+    int? rateRevision,
   });
   Future<Either<Failure, Map<String, dynamic>>> completeOpenTimeSession(
     String bookingId,
