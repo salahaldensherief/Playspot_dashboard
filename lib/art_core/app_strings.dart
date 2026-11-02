@@ -1,6 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 
 class AppStrings {
+  static String get activityPricing => 'activityPricing'.tr();
+  static String get activitySavedHourlyRate => 'activitySavedHourlyRate'.tr();
+  static String get activityPricingMode => 'activityPricingMode'.tr();
+  static String get activityOverrideRate => 'activityOverrideRate'.tr();
+  static String get activityRateInherited => 'activityRateInherited'.tr();
+  static String get activityRateRequired => 'activityRateRequired'.tr();
+  static String get activityRateInvalid => 'activityRateInvalid'.tr();
+  static String get activityPricingOwnerOnly => 'activityPricingOwnerOnly'.tr();
+  static String get activityPricingExplanation =>
+      'activityPricingExplanation'.tr();
+  static String get activityPricingSaveAssignmentsFirst =>
+      'activityPricingSaveAssignmentsFirst'.tr();
   static String get refundManage => 'refund_manage'.tr();
   static String get refundSeparation => 'refund_separation'.tr();
   static String get refundPermissionLost => 'refund_permission_lost'.tr();

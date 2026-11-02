@@ -2086,5 +2086,20 @@
   "combo_invalid_date_range": "The offer end date must be on or after the start date.",
   "combo_select_day_error": "Select at least one available day for the combo.",
   "combo_time_pair_required": "Set both start and end times, or leave both empty.",
-  "combo_invalid_time_format": "Enter times in HH:mm or HH:mm:ss format."
+  "combo_invalid_time_format": "Enter times in HH:mm or HH:mm:ss format.",
+  "activityPricing": "Activity pricing",
+  "activitySavedHourlyRate": "Saved base rate per hour (before time rules)",
+  "activityPricingMode": "Pricing mode",
+  "activityOverrideRate": "Activity hourly price (EGP)",
+  "activityRateInherited": "Inherits the room base hourly price",
+  "activityRateRequired": "Enter a price for every enabled activity",
+  "activityRateInvalid": "Enter a positive price with at most two decimal places",
+  "activityPricingOwnerOnly": "Only the active lounge owner can change activity pricing.",
+  "activityPricingExplanation": "Unified uses the room base price. Specific requires an explicit rate. Mixed uses overrides with base-price fallback. Existing bookings keep their agreed prices.",
+  "activityPricingSaveAssignmentsFirst": "Save changes to room activities before editing their prices.",
+  "activity_mode_unified": "Unified room price",
+  "activity_mode_activity_specific": "Activity-specific prices",
+  "activity_mode_mixed": "Mixed overrides",
+  "activity_pricing_load_failed": "Could not load activity prices. Retry.",
+  "activity_pricing_uncertain": "The change could not be confirmed. Reload the saved configuration before retrying."
 }

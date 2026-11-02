@@ -18,6 +18,10 @@ import 'room_features_section.dart';
 import 'room_specs_form.dart';
 import 'room_activity_selector.dart';
 import 'room_resource_type.dart';
+import 'room_activity_pricing_dialog.dart';
+import '../cubit/room_activity_pricing_cubit.dart';
+import '../../domain/repositories/room_repository.dart';
+import 'package:flutter/foundation.dart';
 
 class RoomDialog extends StatefulWidget {
   final String loungeId;
@@ -383,6 +387,33 @@ class _RoomDialogState extends State<RoomDialog> {
                       });
                     },
                   ),
+                if (widget.room != null) ...[
+                  TextButton.icon(
+                    icon: const Icon(Icons.tune),
+                    label: Text(AppStrings.activityPricing),
+                    onPressed:
+                        _isUploading ||
+                            !setEquals(
+                              widget.room!.activityIds.toSet(),
+                              _selectedActivityIds.toSet(),
+                            )
+                        ? null
+                        : () => showDialog<bool>(
+                            context: context,
+                            builder: (_) => BlocProvider(
+                              create: (_) => RoomActivityPricingCubit(
+                                sl<RoomRepository>(),
+                                widget.room!.id,
+                              ),
+                              child: const RoomActivityPricingDialog(),
+                            ),
+                          ),
+                  ),
+                  Text(
+                    AppStrings.activityPricingSaveAssignmentsFirst,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
                 SizedBox(height: 24.h),
                 AppMultiImagePicker(
                   label: AppStrings.roomStationImage,

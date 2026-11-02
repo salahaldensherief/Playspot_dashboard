@@ -1,9 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/room_model.dart';
+import '../../domain/entities/room_activity_pricing.dart';
+import '../models/room_activity_pricing_model.dart';
 import '../models/room_space_type_model.dart';
 
 abstract class RoomRemoteDataSource {
+  Future<RoomActivityPricing> getActivityPricing(String roomId);
+  Future<RoomActivityPricing> configureActivityPricing(
+    String roomId,
+    String mode,
+    List<RoomActivityRate> entries,
+  );
   Future<List<RoomSpaceTypeModel>> getSpaceTypes();
   Future<List<RoomModel>> getRooms(String loungeId);
   Stream<List<RoomModel>> watchRooms(String loungeId);
@@ -17,6 +25,48 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
   final SupabaseClient _supabase;
 
   RoomRemoteDataSourceImpl(this._supabase);
+
+  @override
+  Future<RoomActivityPricing> getActivityPricing(String roomId) async =>
+      decodeRoomActivityPricing(
+        await _supabase.rpc(
+          'get_room_activity_pricing',
+          params: {'p_room_id': roomId},
+        ),
+        roomId,
+      );
+
+  @override
+  Future<RoomActivityPricing> configureActivityPricing(
+    String roomId,
+    String mode,
+    List<RoomActivityRate> entries,
+  ) async {
+    final result = await _supabase.rpc(
+      'configure_room_activity_rates',
+      params: {
+        'p_room_id': roomId,
+        'p_mode': mode,
+        'p_entries': [
+          for (final a in entries)
+            {
+              'activity_id': a.id,
+              'enabled': a.enabled,
+              'hourly_rate_minor': a.overrideMinor,
+            },
+        ],
+      },
+    );
+    if (result is! Map ||
+        result['success'] != true ||
+        result['room_id'] != roomId ||
+        result['mode'] != mode ||
+        result['revision'] is! num ||
+        (result['revision'] as num) <= 0) {
+      throw const FormatException('Unconfirmed activity rate configuration');
+    }
+    return getActivityPricing(roomId);
+  }
 
   @override
   Future<List<RoomSpaceTypeModel>> getSpaceTypes() async {

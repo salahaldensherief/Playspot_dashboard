@@ -2086,5 +2086,20 @@
   "combo_invalid_date_range": "تاريخ نهاية العرض لازم يكون بعد أو مساوي لتاريخ البداية.",
   "combo_select_day_error": "لازم تختار يوم واحد على الأقل لإتاحة الكومبو.",
   "combo_time_pair_required": "حدد وقت البداية ووقت النهاية معًا، أو اترك الاثنين فارغين.",
-  "combo_invalid_time_format": "اكتب الوقت بصيغة 14:00 أو 14:00:00."
+  "combo_invalid_time_format": "اكتب الوقت بصيغة 14:00 أو 14:00:00.",
+  "activityPricing": "تسعير الأنشطة",
+  "activitySavedHourlyRate": "السعر الأساسي المحفوظ للساعة (قبل قواعد الفترات)",
+  "activityPricingMode": "نظام التسعير",
+  "activityOverrideRate": "سعر ساعة النشاط (جنيه)",
+  "activityRateInherited": "بيستخدم سعر الساعة الأساسي للغرفة",
+  "activityRateRequired": "دخل سعر لكل نشاط متاح",
+  "activityRateInvalid": "دخل سعر موجب بحد أقصى رقمين بعد العلامة",
+  "activityPricingOwnerOnly": "مالك الصالة النشط فقط يقدر يغير أسعار الأنشطة.",
+  "activityPricingExplanation": "الموحد بيستخدم سعر الغرفة. المخصص محتاج سعر لكل نشاط. المختلط بيستخدم السعر المخصص أو سعر الغرفة. الحجوزات القديمة بتحتفظ بالسعر المتفق عليه.",
+  "activityPricingSaveAssignmentsFirst": "احفظ تعديل أنشطة الغرفة الأول قبل تعديل أسعارها.",
+  "activity_mode_unified": "سعر موحد للغرفة",
+  "activity_mode_activity_specific": "سعر لكل نشاط",
+  "activity_mode_mixed": "أسعار مختلطة",
+  "activity_pricing_load_failed": "تعذر تحميل أسعار الأنشطة. حاول تاني.",
+  "activity_pricing_uncertain": "تعذر تأكيد التغيير. حمّل الإعدادات المحفوظة الأول قبل إعادة المحاولة."
 }

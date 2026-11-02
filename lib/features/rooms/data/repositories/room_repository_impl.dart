@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../domain/entities/room_space_type.dart';
+import '../../domain/entities/room_activity_pricing.dart';
 import '../models/room_space_type_model.dart';
 import 'package:play_spot_dashboard/core/error/failures.dart';
 import 'package:play_spot_dashboard/core/services/local_cache_service.dart';
@@ -14,6 +15,32 @@ class RoomRepositoryImpl implements RoomRepository {
   final LocalCacheService _localCacheService;
 
   RoomRepositoryImpl(this._remoteSource, this._localCacheService);
+
+  @override
+  Future<Either<Failure, RoomActivityPricing>> getActivityPricing(
+    String roomId,
+  ) async {
+    try {
+      return Right(await _remoteSource.getActivityPricing(roomId));
+    } catch (_) {
+      return const Left(ServerFailure('activity_pricing_load_failed'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, RoomActivityPricing>> configureActivityPricing(
+    String roomId,
+    String mode,
+    List<RoomActivityRate> entries,
+  ) async {
+    try {
+      return Right(
+        await _remoteSource.configureActivityPricing(roomId, mode, entries),
+      );
+    } catch (_) {
+      return const Left(ServerFailure('activity_pricing_uncertain'));
+    }
+  }
 
   @override
   Future<Either<Failure, List<RoomSpaceType>>> getSpaceTypes() async {
