@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'manual_payment_verification_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
@@ -168,6 +169,16 @@ class _BookingDetailsActionPanelState extends State<BookingDetailsActionPanel> {
                 ? _finish
                 : null,
           ),
+        if (booking.canVerifyNoDepositTransfer) ...[
+          SizedBox(height: 8.h),
+          AppButton(
+            text: 'verify_final_transfer'.tr(),
+            icon: Icons.verified_outlined,
+            onPressed: context.hasPermission('billing_checkout')
+                ? () => ManualPaymentVerificationDialog.show(context, booking)
+                : null,
+          ),
+        ],
         if (isUnpaid && !isPending) ...[
           SizedBox(height: 8.h),
           AppButton(

@@ -53,6 +53,14 @@ class BookingModel extends Booking {
     super.openTimeStartedAt,
     super.openTimeEndedAt,
     super.openTimePricingSnapshot,
+    super.depositRequired,
+    super.depositPaid,
+    super.depositAmount,
+    super.confirmationStatus,
+    super.selectedActivityId,
+    super.selectedActivityName,
+    super.agreedActivityHourlyRate,
+    super.paymentAfterPlay,
   });
 
   factory BookingModel.fromJson(Map<String, dynamic> json) {
@@ -145,6 +153,7 @@ class BookingModel extends Booking {
         paymentStatus = PaymentStatus.refunded;
         break;
       case 'partial':
+      case 'partially_paid':
         paymentStatus = PaymentStatus.partial;
         break;
       default:
@@ -165,7 +174,21 @@ class BookingModel extends Booking {
     final List<Map<String, dynamic>> parsedExtras =
         BookingJsonParser.parseExtras(json, parsedCanteenOrders);
 
+    final snapshot = json['pricing_snapshot'] is Map
+        ? json['pricing_snapshot'] as Map
+        : const {};
+    final activity = snapshot['activity'] is Map
+        ? snapshot['activity'] as Map
+        : const {};
     return BookingModel(
+      depositRequired: json['deposit_required'] as bool?,
+      depositPaid: json['deposit_paid'] == true,
+      depositAmount: (json['deposit_amount'] as num?)?.toDouble(),
+      confirmationStatus: json['confirmation_status']?.toString(),
+      selectedActivityId: json['selected_activity_id']?.toString(),
+      selectedActivityName: (activity['label'] ?? activity['name'])?.toString(),
+      agreedActivityHourlyRate: (snapshot['base_rate'] as num?)?.toDouble(),
+      paymentAfterPlay: snapshot['payment_after_play_allowed'] == true,
       id: (json['out_booking_id'] ?? json['id'] ?? '').toString(),
       userId: (json['user_id'] ?? '').toString(),
       userName: userName,

@@ -2105,5 +2105,12 @@
   "normal_room_booking": "حجز الغرفة العادي",
   "activity_open_time_rate_notice": "السعر المعروض للساعة. مدة اللعب مفتوحة؛ الإنهاء يحسب المستحق ولا يسجّل تحصيلًا.",
   "activity_refresh_rates": "تحديث الأسعار",
-  "activity_price_changed": "الأسعار اتغيّرت. حدّث الأسعار وراجعها قبل التشغيل."
+  "activity_price_changed": "الأسعار اتغيّرت. حدّث الأسعار وراجعها قبل التشغيل.",
+  "verify_final_transfer": "تأكيد التحويل النهائي",
+  "confirm_actual_final_transfer": "أكد وصول {} {} فعلًا لحساب الصالة بعد اللعب. صورة التحويل وحدها مش إثبات تحصيل.",
+  "final_transfer_verified": "تم تسجيل التحويل النهائي المؤكد",
+  "transfer_settlement_unconfirmed": "التحصيل غير مؤكد. راجع حالة الحجز وأعد نفس العملية بدون تكرار التحويل.",
+  "final_transfer_no_deposit_notice": "الحجز بدون عربون. سجّل التحويل الفعلي للصالة بعد انتهاء اللعب فقط.",
+  "selected_activity": "النشاط المختار",
+  "agreed_activity_rate": "سعر الساعة المتفق عليه"
 }

@@ -57,6 +57,14 @@ class Booking extends Equatable {
   final DateTime? openTimeStartedAt;
   final DateTime? openTimeEndedAt;
   final Map<String, dynamic> openTimePricingSnapshot;
+  final bool? depositRequired;
+  final bool depositPaid;
+  final double? depositAmount;
+  final String? confirmationStatus;
+  final String? selectedActivityId;
+  final String? selectedActivityName;
+  final double? agreedActivityHourlyRate;
+  final bool paymentAfterPlay;
 
   const Booking({
     required this.id,
@@ -109,6 +117,14 @@ class Booking extends Equatable {
     this.openTimeStartedAt,
     this.openTimeEndedAt,
     this.openTimePricingSnapshot = const {},
+    this.depositRequired,
+    this.depositPaid = false,
+    this.depositAmount,
+    this.confirmationStatus,
+    this.selectedActivityId,
+    this.selectedActivityName,
+    this.agreedActivityHourlyRate,
+    this.paymentAfterPlay = false,
   });
 
   bool get isOpenEnded => isOpenTime || durationMinutes <= 0;
@@ -176,6 +192,14 @@ class Booking extends Equatable {
     openTimeStartedAt,
     openTimeEndedAt,
     openTimePricingSnapshot,
+    depositRequired,
+    depositPaid,
+    depositAmount,
+    confirmationStatus,
+    selectedActivityId,
+    selectedActivityName,
+    agreedActivityHourlyRate,
+    paymentAfterPlay,
   ];
 
   Booking copyWith({
@@ -229,6 +253,14 @@ class Booking extends Equatable {
     DateTime? openTimeStartedAt,
     DateTime? openTimeEndedAt,
     Map<String, dynamic>? openTimePricingSnapshot,
+    bool? depositRequired,
+    bool? depositPaid,
+    double? depositAmount,
+    String? confirmationStatus,
+    String? selectedActivityId,
+    String? selectedActivityName,
+    double? agreedActivityHourlyRate,
+    bool? paymentAfterPlay,
   }) {
     return Booking(
       id: id ?? this.id,
@@ -282,6 +314,15 @@ class Booking extends Equatable {
       openTimeEndedAt: openTimeEndedAt ?? this.openTimeEndedAt,
       openTimePricingSnapshot:
           openTimePricingSnapshot ?? this.openTimePricingSnapshot,
+      depositRequired: depositRequired ?? this.depositRequired,
+      depositPaid: depositPaid ?? this.depositPaid,
+      depositAmount: depositAmount ?? this.depositAmount,
+      confirmationStatus: confirmationStatus ?? this.confirmationStatus,
+      selectedActivityId: selectedActivityId ?? this.selectedActivityId,
+      selectedActivityName: selectedActivityName ?? this.selectedActivityName,
+      agreedActivityHourlyRate:
+          agreedActivityHourlyRate ?? this.agreedActivityHourlyRate,
+      paymentAfterPlay: paymentAfterPlay ?? this.paymentAfterPlay,
     );
   }
 
@@ -291,14 +332,37 @@ class Booking extends Equatable {
     return pm == 'cash' || pm.isEmpty;
   }
 
-  /// Starting play does not confirm collection. Transfers still need verification.
+  bool get hasVerifiedReservationDeposit =>
+      depositRequired == true &&
+      depositPaid &&
+      (depositAmount ?? 0) > 0 &&
+      confirmationStatus == 'confirmed' &&
+      paymentStatus == PaymentStatus.partial;
+
+  bool get canVerifyNoDepositTransfer =>
+      status == BookingStatus.completed &&
+      paymentStatus == PaymentStatus.unpaid &&
+      paymentMethod == 'manual_transfer' &&
+      selectedActivityId != null &&
+      depositRequired == false &&
+      paymentAfterPlay;
+
+  /// Client eligibility is indicative; the start RPC verifies policy and ledgers.
   bool get canStartSession =>
       (status == BookingStatus.upcoming ||
-          (status == BookingStatus.pending && paymentMethod == 'cash')) &&
+          (status == BookingStatus.pending &&
+              (paymentMethod == 'cash' ||
+                  hasVerifiedReservationDeposit ||
+                  paymentAfterPlay))) &&
       paymentStatus != PaymentStatus.refunded &&
       (paymentStatus == PaymentStatus.paid ||
           isOpenTime ||
-          paymentMethod == 'cash');
+          paymentMethod == 'cash' ||
+          hasVerifiedReservationDeposit ||
+          (paymentAfterPlay &&
+              selectedActivityId != null &&
+              depositRequired == false &&
+              confirmationStatus == 'confirmed'));
 
   bool get isManualTransfer {
     final pm = (paymentMethod ?? '').toLowerCase().trim();

@@ -366,6 +366,26 @@ class BookingRepositoryImpl implements BookingRepository {
   }
 
   @override
+  Future<Either<Failure, void>> verifyNoDepositTransfer({
+    required String bookingId,
+    required String shiftId,
+    required String evidenceReference,
+    required int expectedAmountMinor,
+  }) async {
+    try {
+      await remoteDataSource.verifyNoDepositTransfer(
+        bookingId: bookingId,
+        shiftId: shiftId,
+        evidenceReference: evidenceReference,
+        expectedAmountMinor: expectedAmountMinor,
+      );
+      return const Right(null);
+    } catch (_) {
+      return const Left(ServerFailure('transfer_settlement_unconfirmed'));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> verifyManualDeposit({
     required String bookingId,
     required String shiftId,

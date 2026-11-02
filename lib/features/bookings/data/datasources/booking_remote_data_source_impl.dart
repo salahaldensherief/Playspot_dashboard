@@ -583,6 +583,53 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
   }
 
   @override
+  Future<void> verifyNoDepositTransfer({
+    required String bookingId,
+    required String shiftId,
+    required String evidenceReference,
+    required int expectedAmountMinor,
+  }) async {
+    final actor = client.auth.currentUser?.id;
+    final reference = evidenceReference.trim();
+    if (actor == null ||
+        bookingId.isEmpty ||
+        shiftId.isEmpty ||
+        reference.isEmpty ||
+        expectedAmountMinor <= 0) {
+      throw StateError('INVALID_TRANSFER_SETTLEMENT_REQUEST');
+    }
+    final operation = await _cashOperations.getOrCreate(
+      jsonEncode([
+        'no-deposit-transfer',
+        actor,
+        bookingId,
+        shiftId,
+        reference,
+        expectedAmountMinor,
+      ]),
+    );
+    final response = await client.rpc(
+      'verify_booking_no_deposit_transfer',
+      params: {
+        'p_booking_id': bookingId,
+        'p_shift_id': shiftId,
+        'p_operation_id': operation,
+        'p_evidence_reference': reference,
+        'p_expected_amount_minor': expectedAmountMinor,
+      },
+    );
+    if (response is! Map ||
+        response['booking_id'] != bookingId ||
+        response['shift_id'] != shiftId ||
+        response['operation_id'] != operation ||
+        response['movement_id'] is! String ||
+        (response['movement_id'] as String).isEmpty ||
+        response['collected_minor'] != expectedAmountMinor) {
+      throw const FormatException('TRANSFER_SETTLEMENT_RECEIPT_UNCONFIRMED');
+    }
+  }
+
+  @override
   Future<void> verifyManualDeposit({
     required String bookingId,
     required String shiftId,

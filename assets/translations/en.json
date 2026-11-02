@@ -2105,5 +2105,12 @@
   "normal_room_booking": "Normal room booking",
   "activity_open_time_rate_notice": "Hourly rate shown. Open Time has no fixed end; ending calculates the amount due without collecting payment.",
   "activity_refresh_rates": "Refresh rates",
-  "activity_price_changed": "Prices changed. Refresh and review the rates before starting."
+  "activity_price_changed": "Prices changed. Refresh and review the rates before starting.",
+  "verify_final_transfer": "Verify final transfer",
+  "confirm_actual_final_transfer": "Confirm {} {} actually reached the lounge account after play. A screenshot alone is not collection evidence.",
+  "final_transfer_verified": "Verified final transfer recorded",
+  "transfer_settlement_unconfirmed": "Collection is unconfirmed. Check booking state and retry the same operation without repeating the transfer.",
+  "final_transfer_no_deposit_notice": "No reservation deposit. Record the actual lounge-held transfer only after play.",
+  "selected_activity": "Selected activity",
+  "agreed_activity_rate": "Agreed hourly rate"
 }

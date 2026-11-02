@@ -83,6 +83,12 @@ abstract class BookingRepository {
     String bookingId,
     String actionBy,
   );
+  Future<Either<Failure, void>> verifyNoDepositTransfer({
+    required String bookingId,
+    required String shiftId,
+    required String evidenceReference,
+    required int expectedAmountMinor,
+  });
   Future<Either<Failure, void>> verifyManualDeposit({
     required String bookingId,
     required String shiftId,

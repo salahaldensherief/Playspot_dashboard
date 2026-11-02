@@ -12,6 +12,9 @@ import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/session_time_builder.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/start_session_button.dart';
 import 'manual_payment_verification_dialog.dart';
+import '../../../../core/utils/permission_extension.dart';
+import '../../../auth/presentation/login/login_cubit.dart';
+import '../../../permissions/presentation/cubit/permissions_cubit.dart';
 
 class BookingCardActions extends StatelessWidget {
   final Booking booking;
@@ -80,6 +83,24 @@ class BookingCardActions extends StatelessWidget {
       height: h,
     );
 
+    if (booking.canVerifyNoDepositTransfer) {
+      context.select((PermissionsCubit? cubit) => cubit?.state);
+      context.select((LoginCubit? cubit) => cubit?.state.user);
+      return Column(
+        children: [
+          AppButton(
+            text: 'verify_final_transfer'.tr(),
+            height: h,
+            onPressed: context.hasPermission('billing_checkout')
+                ? () => ManualPaymentVerificationDialog.show(context, booking)
+                : null,
+          ),
+          SizedBox(height: 8.h),
+          detailsButton(),
+        ],
+      );
+    }
+
     // 0. Pending Verification (Manual Payment Queue)
     if (booking.status == BookingStatus.pendingVerification) {
       return AppButton(
@@ -99,7 +120,7 @@ class BookingCardActions extends StatelessWidget {
 
     // 1. Pending Bookings (MUST be approved or rejected first)
     if (isPending || booking.status == BookingStatus.pending) {
-      if (!isPaid && !booking.isCashPayment) {
+      if (!isPaid && !booking.isCashPayment && !booking.canStartSession) {
         // Electronic payment waiting for confirmation
         return Row(
           children: [

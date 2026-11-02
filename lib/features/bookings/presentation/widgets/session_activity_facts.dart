@@ -23,6 +23,17 @@ class SessionActivityFacts extends StatelessWidget {
       children: [
         OperationsFactsGrid(
           children: [
+            if (summary.booking.selectedActivityName != null)
+              SessionFact(
+                label: 'selected_activity'.tr(),
+                value: summary.booking.selectedActivityName!,
+              ),
+            if (summary.booking.agreedActivityHourlyRate != null)
+              SessionFact(
+                label: 'agreed_activity_rate'.tr(),
+                value:
+                    '${summary.booking.agreedActivityHourlyRate!.toStringAsFixed(2)} ${AppStrings.egp}',
+              ),
             SessionFact(
               label: 'cashier.next'.tr(),
               value: summary.nextBooking == null

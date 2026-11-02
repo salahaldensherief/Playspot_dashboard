@@ -18,6 +18,24 @@ import 'package:play_spot_dashboard/features/shifts/presentation/shift_managemen
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ManualPaymentVerificationDialog extends StatefulWidget {
+  static Future<void> show(BuildContext context, Booking booking) {
+    final bookings = context.read<BookingCubit>();
+    final login = context.read<LoginCubit>();
+    final shifts = context.read<ShiftCubit>();
+    return showDialog<void>(
+      context: context,
+      useRootNavigator: false,
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: bookings),
+          BlocProvider.value(value: login),
+          BlocProvider.value(value: shifts),
+        ],
+        child: ManualPaymentVerificationDialog(booking: booking),
+      ),
+    );
+  }
+
   final Booking booking;
   final Future<String?> Function(Booking booking)? receiptUrlResolver;
 
@@ -43,6 +61,8 @@ class _ManualPaymentVerificationDialogState
   bool _isLoadingContract = true;
   bool _requiresDeposit = false;
   bool _depositPaid = false;
+  bool _canSettleFinal = false;
+  double? _finalTotal;
   double? _depositAmount;
   String? _contractError;
   String? _confirmationStatus;
@@ -76,7 +96,7 @@ class _ManualPaymentVerificationDialogState
       final row = await Supabase.instance.client
           .from('bookings')
           .select(
-            'deposit_required,deposit_paid,deposit_amount,confirmation_status,status',
+            'deposit_required,deposit_paid,deposit_amount,confirmation_status,status,total_price,payment_status,payment_method,selected_activity_id,pricing_snapshot',
           )
           .eq('id', widget.booking.id)
           .single();
@@ -87,6 +107,16 @@ class _ManualPaymentVerificationDialogState
         _depositAmount = (row['deposit_amount'] as num?)?.toDouble();
         _confirmationStatus = row['confirmation_status']?.toString();
         _serverStatus = row['status']?.toString();
+        _finalTotal = (row['total_price'] as num?)?.toDouble();
+        final snapshot = row['pricing_snapshot'];
+        _canSettleFinal =
+            row['status'] == 'completed' &&
+            row['payment_status'] == 'unpaid' &&
+            row['payment_method'] == 'manual_transfer' &&
+            row['selected_activity_id'] != null &&
+            row['deposit_required'] == false &&
+            snapshot is Map &&
+            snapshot['payment_after_play_allowed'] == true;
         _isLoadingContract = false;
       });
     } catch (_) {
@@ -169,6 +199,10 @@ class _ManualPaymentVerificationDialogState
     if (_isSubmitting) return;
 
     if (_isLoadingContract || _contractError != null) return;
+    if (_canSettleFinal) {
+      await _handleFinalTransfer(context);
+      return;
+    }
     if (_requiresDeposit) {
       await _handleDepositVerification(context);
       return;
@@ -212,6 +246,58 @@ class _ManualPaymentVerificationDialogState
         );
       }
     }
+  }
+
+  Future<void> _handleFinalTransfer(BuildContext context) async {
+    final actor = context.read<LoginCubit>().state.user?.id;
+    final shift = context.read<ShiftCubit>().state.activeShift;
+    final reference = _evidenceReference.text.trim();
+    final amount = _finalTotal;
+    if (actor == null ||
+        shift == null ||
+        shift.cashierId != actor ||
+        shift.status != 'open' ||
+        reference.isEmpty ||
+        amount == null ||
+        !amount.isFinite ||
+        amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('deposit_verification_requirements'.tr())),
+      );
+      return;
+    }
+    final confirmed = await AppDialog.confirm(
+      context: context,
+      title: 'verify_final_transfer'.tr(),
+      message: 'confirm_actual_final_transfer'.tr(
+        args: [amount.toStringAsFixed(2), AppStrings.egp],
+      ),
+      confirmText: 'verify_final_transfer'.tr(),
+      confirmColor: AppColors.success,
+    );
+    if (confirmed != true || !mounted || !context.mounted) return;
+    setState(() => _isSubmitting = true);
+    final success = await context.read<BookingCubit>().verifyNoDepositTransfer(
+      bookingId: widget.booking.id,
+      shiftId: shift.id,
+      evidenceReference: reference,
+      expectedAmountMinor: (amount * 100).round(),
+    );
+    if (!mounted || !context.mounted) return;
+    setState(() => _isSubmitting = false);
+    final messenger = ScaffoldMessenger.of(context);
+    if (success) Navigator.pop(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          (success
+                  ? 'final_transfer_verified'
+                  : 'transfer_settlement_unconfirmed')
+              .tr(),
+        ),
+        backgroundColor: success ? AppColors.success : AppColors.danger,
+      ),
+    );
   }
 
   Future<void> _handleDepositVerification(BuildContext context) async {
@@ -430,15 +516,18 @@ class _ManualPaymentVerificationDialogState
                 runSpacing: 8.h,
                 children: [
                   if (!_isRejecting) ...[
+                    if (!_canSettleFinal)
+                      AppButton(
+                        text: 'reject_manual_booking'.tr(),
+                        variant: AppButtonVariant.danger,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => setState(() => _isRejecting = true),
+                      ),
                     AppButton(
-                      text: 'reject_manual_booking'.tr(),
-                      variant: AppButtonVariant.danger,
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => setState(() => _isRejecting = true),
-                    ),
-                    AppButton(
-                      text: _requiresDeposit
+                      text: _canSettleFinal
+                          ? 'verify_final_transfer'.tr()
+                          : _requiresDeposit
                           ? 'verify_deposit_received'.tr()
                           : 'approve_manual_booking'.tr(),
                       variant: AppButtonVariant.primary,
@@ -447,6 +536,8 @@ class _ManualPaymentVerificationDialogState
                           _isSubmitting ||
                               _isLoadingContract ||
                               _contractError != null ||
+                              (_serverStatus == 'completed' &&
+                                  !_canSettleFinal) ||
                               (_requiresDeposit && _depositPaid)
                           ? null
                           : () => _handleApprove(context),
@@ -518,7 +609,18 @@ class _ManualPaymentVerificationDialogState
           const LinearProgressIndicator()
         else if (_contractError != null)
           AppText.body(_contractError!, color: AppColors.danger)
-        else if (_requiresDeposit) ...[
+        else if (_canSettleFinal) ...[
+          Text('final_transfer_no_deposit_notice'.tr()),
+          SizedBox(height: 12.h),
+          TextField(
+            controller: _evidenceReference,
+            maxLength: 500,
+            decoration: InputDecoration(
+              labelText: 'bank_transfer_reference'.tr(),
+            ),
+          ),
+          _buildMetaTile('deposit_funds_holder'.tr(), 'funds_at_lounge'.tr()),
+        ] else if (_requiresDeposit) ...[
           SizedBox(height: 12.h),
           _buildMetaTile(
             'required_deposit'.tr(),

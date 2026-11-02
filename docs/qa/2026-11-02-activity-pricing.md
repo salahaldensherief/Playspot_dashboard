@@ -58,3 +58,32 @@ including actual AR/EN translations at narrow width/text scaling). These are moc
 transport/widget tests, not authenticated interactive UI acceptance. Backend local
 19 SQL and 5 concurrent Auth/API groups are recorded in the canonical Mobile handover.
 Final combined analysis/build and manual acceptance remain separate gates.
+# Final feature-gate continuation — 2 November
+
+Operational Booking model now reads the canonical activity snapshot, explicit
+postpay agreement and verified deposit fields from paginated/live server reads.
+Verified partial deposits and agreed no-deposit transfers can use the existing
+session start path. Completion remains separate from payment. Historical missing
+flags fail closed; both partial and partially_paid are decoded compatibly.
+
+Completed agreed no-deposit transfers expose an authorized actual-funds
+attestation using verify_booking_no_deposit_transfer. A stable persisted operation
+ID survives data-source recreation/lost ACK, and a matching canonical receipt is
+required for success. Own open shift, evidence reference and explicit actual-bank
+confirmation are required; this is lounge custody only. Mixed/previously collected
+or historical final transfers remain a reconciliation case, never legacy approval.
+
+45 focused tests passed (no-deposit/deposit/cash receipts, Open Time response,
+room pricing/equipment/selector, branch permission writes and blind shift close).
+Full analysis: clean, format 1149 files unchanged. Four-phase actual local Dart
+journey used new synthetic branch at 127.0.0.1:56821: owner configuration -> Mobile
+quote60/deposit0/confirmation -> cashier start/complete/final transfer60 with lost
+ACK -> Mobile history. Independent SQL and concurrent API settlement prove one
+payment/movement/shift, commission9/net51. This is actual client/API evidence, NOT
+interactive browser/device acceptance or verified external funds.
+
+Required new backend source order is recorded in canonical Mobile handover and
+tooling/dev-stack/README.md. Full final Web artifact check follows this source
+stage. No hosted access, remote changes, deployment or Production compatibility
+claim. Production release HOLD.
+

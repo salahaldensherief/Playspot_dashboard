@@ -93,6 +93,12 @@ abstract class BookingRemoteDataSource {
 
   Future<void> approveManualBooking(String bookingId, String actionBy);
 
+  Future<void> verifyNoDepositTransfer({
+    required String bookingId,
+    required String shiftId,
+    required String evidenceReference,
+    required int expectedAmountMinor,
+  });
   Future<void> verifyManualDeposit({
     required String bookingId,
     required String shiftId,

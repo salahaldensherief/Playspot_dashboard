@@ -370,6 +370,22 @@ class BookingCubit extends Cubit<BookingState>
     );
   }
 
+  Future<bool> verifyNoDepositTransfer({
+    required String bookingId,
+    required String shiftId,
+    required String evidenceReference,
+    required int expectedAmountMinor,
+  }) => _executeBookingAction(
+    actionName: 'Verify No-Deposit Transfer',
+    bookingId: bookingId,
+    action: () => repository.verifyNoDepositTransfer(
+      bookingId: bookingId,
+      shiftId: shiftId,
+      evidenceReference: evidenceReference,
+      expectedAmountMinor: expectedAmountMinor,
+    ),
+  );
+
   Future<bool> verifyManualDeposit({
     required String bookingId,
     required String shiftId,
