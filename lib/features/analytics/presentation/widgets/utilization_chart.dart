@@ -1,3 +1,4 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +11,6 @@ import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import 'package:play_spot_dashboard/features/analytics/presentation/dashboard_cubit.dart';
 import 'package:play_spot_dashboard/features/analytics/presentation/dashboard_state.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_state.dart';
 
@@ -65,11 +65,7 @@ class UtilizationChart extends StatelessWidget {
                         variant: AppButtonVariant.outlined,
                         height: 28.h,
                         onPressed: () {
-                          final loungeId = context
-                              .read<LoginCubit>()
-                              .state
-                              .user
-                              ?.loungeId;
+                          final loungeId = context.operationalLoungeId();
                           if (loungeId != null) {
                             context.read<RoomCubit>().watchRooms(
                               loungeId,

@@ -1,12 +1,11 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:play_spot_dashboard/core/router/router_keys.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/add_booking_dialog.dart';
 import 'action_button.dart';
 
@@ -85,7 +84,7 @@ class QuickActionsCard extends StatelessWidget {
         label: AppStrings.newBooking,
         color: AppColors.neonBlue,
         onTap: () {
-          final loungeId = context.read<LoginCubit>().state.user?.loungeId;
+          final loungeId = context.operationalLoungeId();
           if (loungeId != null) {
             showDialog(
               context: context,
