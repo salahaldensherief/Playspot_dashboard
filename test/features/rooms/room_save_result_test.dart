@@ -53,6 +53,9 @@ void main() {
       when(
         () => repository.updateRoom(room),
       ).thenAnswer((_) async => const Right(null));
+      when(
+        () => repository.getRooms('lounge', forceRefresh: true),
+      ).thenAnswer((_) async => const Right([room]));
       final cubit = RoomCubit(repository);
       expect(await cubit.updateRoom(room), isTrue);
       expect(cubit.state.status, RoomStatus.success);

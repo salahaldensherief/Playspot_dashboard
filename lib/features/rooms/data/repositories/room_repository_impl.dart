@@ -146,6 +146,7 @@ class RoomRepositoryImpl implements RoomRepository {
       );
       return Right(rooms);
     } catch (e) {
+      if (forceRefresh) return const Left(ServerFailure('error'));
       final cached = _localCacheService.getJson(cacheKey);
       if (cached is List && cached.isNotEmpty) {
         final cachedRooms = cached

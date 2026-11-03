@@ -32,6 +32,22 @@ const type = RoomSpaceTypeModel(
 
 void main() {
   test(
+    'forced post-save read never substitutes stale cached rooms on failure',
+    () async {
+      final source = _Source();
+      final cache = _Cache();
+      when(
+        () => source.getRooms('venue'),
+      ).thenThrow(const PostgrestException(message: 'denied', code: '42501'));
+      final result = await RoomRepositoryImpl(
+        source,
+        cache,
+      ).getRooms('venue', forceRefresh: true);
+      expect(result.isLeft(), isTrue);
+      verifyNever(() => cache.getJson('cache_rooms_venue'));
+    },
+  );
+  test(
     'room join preserves the catalog UUID and canonical name across cache',
     () {
       final room = RoomModel.fromJson({
