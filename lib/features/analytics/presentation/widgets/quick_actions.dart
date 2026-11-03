@@ -88,6 +88,7 @@ class QuickActionsCard extends StatelessWidget {
           if (loungeId != null) {
             showDialog(
               context: context,
+              useRootNavigator: false,
               builder: (context) => AddBookingDialog(loungeId: loungeId),
             );
           }
