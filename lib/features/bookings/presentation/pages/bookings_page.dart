@@ -1,3 +1,6 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_state.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/router_keys.dart';
@@ -13,8 +16,6 @@ import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import 'package:play_spot_dashboard/core/responsive/app_breakpoints.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_state.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_state.dart';
@@ -68,8 +69,8 @@ class _BookingsPageState extends State<BookingsPage>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final user = context.read<LoginCubit>().state.user;
-      final loungeId = user?.loungeId;
+
+      final loungeId = context.operationalLoungeId();
       _initRealtimeStreams(loungeId);
     });
   }
@@ -98,8 +99,7 @@ class _BookingsPageState extends State<BookingsPage>
   }
 
   Future<void> _handleRefresh() async {
-    final user = context.read<LoginCubit>().state.user;
-    final loungeId = user?.loungeId;
+    final loungeId = context.operationalLoungeId();
     final cleanLoungeId = (loungeId != null && loungeId.trim().isNotEmpty)
         ? loungeId.trim()
         : null;
@@ -188,10 +188,8 @@ class _BookingsPageState extends State<BookingsPage>
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
-    final loginState = context.watch<LoginCubit>().state;
-    final user = loginState.user;
-    final loungeId = user?.loungeId ?? '';
-    final userLounge = loginState.userLounge;
+    final loungeId = context.operationalLoungeId(watch: true) ?? '';
+    final userLounge = context.operationalLounge();
     // Reserve the permanent service feed for wide workstations. On smaller
     // screens the alerts drawer leaves room for the session and its bill.
     final showRequestsSidebar = MediaQuery.sizeOf(context).width >= 1920;
@@ -211,11 +209,11 @@ class _BookingsPageState extends State<BookingsPage>
           isScrollable: false,
           child: MultiBlocListener(
             listeners: [
-              BlocListener<LoginCubit, LoginState>(
+              BlocListener<PermissionsCubit, PermissionsState>(
                 listenWhen: (previous, current) =>
-                    previous.user?.loungeId != current.user?.loungeId,
+                    previous.loungeId != current.loungeId,
                 listener: (context, state) =>
-                    _initRealtimeStreams(state.user?.loungeId),
+                    _initRealtimeStreams(context.operationalLoungeId()),
               ),
               BlocListener<BookingCubit, BookingState>(
                 listenWhen: (previous, current) =>

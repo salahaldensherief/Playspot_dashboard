@@ -6,6 +6,7 @@ enum RoomStatus { initial, loading, success, failure }
 
 class RoomState extends Equatable {
   final RoomStatus status;
+  final String? loungeId;
   final List<RoomEntity> rooms;
   final Set<String> updatingRoomIds;
   final String? errorMessage;
@@ -14,6 +15,7 @@ class RoomState extends Equatable {
 
   const RoomState({
     this.status = RoomStatus.initial,
+    this.loungeId,
     this.rooms = const [],
     this.updatingRoomIds = const {},
     this.errorMessage,
@@ -25,6 +27,7 @@ class RoomState extends Equatable {
 
   RoomState copyWith({
     RoomStatus? status,
+    String? loungeId,
     List<RoomEntity>? rooms,
     Set<String>? updatingRoomIds,
     String? errorMessage,
@@ -33,6 +36,7 @@ class RoomState extends Equatable {
   }) {
     return RoomState(
       status: status ?? this.status,
+      loungeId: loungeId ?? this.loungeId,
       rooms: rooms ?? this.rooms,
       updatingRoomIds: updatingRoomIds ?? this.updatingRoomIds,
       errorMessage: errorMessage ?? this.errorMessage,
@@ -44,6 +48,7 @@ class RoomState extends Equatable {
   @override
   List<Object?> get props => [
     status,
+    loungeId,
     rooms,
     updatingRoomIds,
     errorMessage,

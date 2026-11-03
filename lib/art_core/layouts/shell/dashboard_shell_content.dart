@@ -1,3 +1,4 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,7 +57,7 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
       if (!mounted) return;
       _checkUnauthorizedNotice();
       _initializePermissionsAndLounges();
-      final loungeId = widget.user?.loungeId;
+      final loungeId = context.operationalLoungeId();
       if (!widget.isSuperAdmin && loungeId != null && loungeId.isNotEmpty) {
         if (!widget.isSuperAdmin) {
           context.read<ShiftCubit>().checkActiveShift(loungeId);
@@ -113,7 +114,7 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
     if (widget.user?.id != oldWidget.user?.id ||
         widget.user?.loungeId != oldWidget.user?.loungeId) {
       _requestsCubit.stopWatchingRequests();
-      final loungeId = widget.user?.loungeId;
+      final loungeId = context.operationalLoungeId();
       if (!widget.isSuperAdmin && loungeId != null && loungeId.isNotEmpty) {
         context.read<BookingCubit>().startWatchingBookings(loungeId: loungeId);
         _requestsCubit.startWatchingRequests(loungeId: loungeId);
@@ -178,7 +179,10 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
             }
 
             if (state.status == ShiftStatus.initial && isCashier) {
-              _showOpenShiftDialog(context, widget.user?.loungeId ?? '');
+              _showOpenShiftDialog(
+                context,
+                context.operationalLoungeId() ?? '',
+              );
             } else if (state.status == ShiftStatus.closed &&
                 state.lastClosedShift != null) {
               final lastShift = state.lastClosedShift;
@@ -192,7 +196,7 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
                   ),
                 );
                 context.read<ShiftCubit>().resetToInitial();
-                final currentLoungeId = widget.user?.loungeId;
+                final currentLoungeId = context.operationalLoungeId();
                 if (currentLoungeId != null && currentLoungeId.isNotEmpty) {
                   context.read<ShiftCubit>().getLiveShiftOverview(
                     currentLoungeId,

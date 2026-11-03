@@ -1,3 +1,4 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +11,6 @@ import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
 import 'package:play_spot_dashboard/core/responsive/app_breakpoints.dart';
-import '../../../auth/presentation/login/login_cubit.dart';
 import '../../domain/entities/booking.dart';
 import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
@@ -29,9 +29,8 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<LoginCubit>().state.user;
       context.read<BookingCubit>().startWatchingBookings(
-        loungeId: user?.loungeId,
+        loungeId: context.operationalLoungeId(),
       );
     });
   }

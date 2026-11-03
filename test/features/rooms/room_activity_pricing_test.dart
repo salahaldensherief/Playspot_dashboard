@@ -129,6 +129,36 @@ void main() {
     verifyNever(() => repo.configureActivityPricing(any(), any(), any()));
     await cubit.close();
   });
+  test(
+    'stale branch editor cannot submit rates or publish late success',
+    () async {
+      final repo = _Repository();
+      var currentBranch = true;
+      final pending = Completer<Either<Failure, RoomActivityPricing>>();
+      when(
+        () => repo.getActivityPricing('room'),
+      ).thenAnswer((_) async => const Right(pricing));
+      when(
+        () => repo.configureActivityPricing('room', 'mixed', any()),
+      ).thenAnswer((_) => pending.future);
+      final cubit = RoomActivityPricingCubit(
+        repo,
+        'room',
+        canAccess: () => currentBranch,
+      );
+      await cubit.load();
+      final save = cubit.save('mixed', [entry]);
+      currentBranch = false;
+      pending.complete(const Right(pricing));
+      await save;
+      expect(cubit.state.saved, isFalse);
+      await cubit.save('mixed', [entry]);
+      verify(
+        () => repo.configureActivityPricing('room', 'mixed', any()),
+      ).called(1);
+      await cubit.close();
+    },
+  );
   for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
     testWidgets(
       'pricing editor renders at narrow width, large text and $direction',

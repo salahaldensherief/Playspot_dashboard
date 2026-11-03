@@ -1,3 +1,5 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
+import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +10,6 @@ import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/custom_dropdown.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_state.dart';
@@ -36,8 +37,7 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<LoginCubit>().state.user;
-      final loungeId = user?.loungeId;
+      final loungeId = context.operationalLoungeId();
       if (loungeId != null && loungeId.isNotEmpty) {
         context.read<RoomCubit>().watchRooms(loungeId);
       }
@@ -45,10 +45,10 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
   }
 
   void _confirmSwap() {
+    final user = context.read<LoginCubit>().state.user;
     final targetRoomId = _selectedRoomId;
     if (targetRoomId == null) return;
 
-    final user = context.read<LoginCubit>().state.user;
     final bookingCubit = context.read<BookingCubit>();
     final bookings = bookingCubit.state.bookings;
     final currentBookingList = bookings.where((b) => b.id == widget.bookingId);

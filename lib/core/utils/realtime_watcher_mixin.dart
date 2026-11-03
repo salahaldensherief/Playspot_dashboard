@@ -8,6 +8,11 @@ mixin RealtimeWatcherMixin<S> on Cubit<S> {
   String? watchedEntityId;
   int _watchGeneration = 0;
 
+  int get watchGeneration => _watchGeneration;
+
+  bool isCurrentWatch(int generation) =>
+      !isClosed && generation == _watchGeneration;
+
   /// Returns true if watching can be skipped (e.g. already watching same entityId and not forcing refresh)
   bool isAlreadyWatching(String? entityId, {bool forceRefresh = false}) {
     final cleanId = entityId?.trim();

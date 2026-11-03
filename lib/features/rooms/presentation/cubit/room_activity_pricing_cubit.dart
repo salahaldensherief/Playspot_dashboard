@@ -21,13 +21,14 @@ class RoomActivityPricingState extends Equatable {
 class RoomActivityPricingCubit extends Cubit<RoomActivityPricingState> {
   final RoomRepository repository;
   final String roomId;
-  RoomActivityPricingCubit(this.repository, this.roomId)
+  final bool Function()? canAccess;
+  RoomActivityPricingCubit(this.repository, this.roomId, {this.canAccess})
     : super(const RoomActivityPricingState());
   Future<void> load() async {
-    if (state.busy) return;
+    if (state.busy || canAccess?.call() == false) return;
     emit(const RoomActivityPricingState(busy: true));
     final result = await repository.getActivityPricing(roomId);
-    if (isClosed) return;
+    if (isClosed || canAccess?.call() == false) return;
     result.fold(
       (f) => emit(RoomActivityPricingState(error: f.message)),
       (p) => emit(RoomActivityPricingState(pricing: p)),
@@ -35,14 +36,18 @@ class RoomActivityPricingCubit extends Cubit<RoomActivityPricingState> {
   }
 
   Future<void> save(String mode, List<RoomActivityRate> entries) async {
-    if (state.busy || state.pricing?.canConfigure != true) return;
+    if (state.busy ||
+        state.pricing?.canConfigure != true ||
+        canAccess?.call() == false) {
+      return;
+    }
     emit(RoomActivityPricingState(pricing: state.pricing, busy: true));
     final result = await repository.configureActivityPricing(
       roomId,
       mode,
       entries,
     );
-    if (isClosed) return;
+    if (isClosed || canAccess?.call() == false) return;
     // On an uncertain response the user must reload the canonical configuration.
     result.fold(
       (f) => emit(RoomActivityPricingState(error: f.message)),

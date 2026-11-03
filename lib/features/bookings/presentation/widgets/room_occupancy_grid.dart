@@ -39,6 +39,14 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
   }
 
   @override
+  void didUpdateWidget(covariant RoomOccupancyGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.loungeId != oldWidget.loungeId) {
+      context.read<RoomCubit>().watchRooms(widget.loungeId);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
     return SessionClockHost(
@@ -50,7 +58,9 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
             buildWhen: (prev, curr) =>
                 prev.bookings != curr.bookings || prev.status != curr.status,
             builder: (context, bookingState) {
-              final rooms = roomState.rooms;
+              final rooms = roomState.rooms
+                  .where((room) => room.loungeId == widget.loungeId)
+                  .toList();
               final isStale =
                   roomState.status == RoomStatus.failure ||
                   bookingState.status == BookingStatusState.failure;

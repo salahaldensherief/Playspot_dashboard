@@ -1,3 +1,4 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../permissions/presentation/cubit/permissions_cubit.dart';
@@ -24,7 +25,7 @@ class RoomsDataTable extends StatelessWidget {
     context.locale;
     final user = context.watch<LoginCubit>().state.user;
     final permissions = context.watch<PermissionsCubit>();
-    final loungeId = user?.loungeId ?? '';
+    final loungeId = context.operationalLoungeId(watch: true) ?? '';
     final bool canEdit =
         user != null &&
         permissions.hasPermission(
@@ -329,6 +330,8 @@ class RoomsDataTable extends StatelessWidget {
     String loungeId,
     RoomEntity room,
   ) {
+    final guard = BranchOperationGuard.capture(context, loungeId);
+    if (room.loungeId != loungeId || !guard.canManageRooms) return;
     final loginCubit = context.read<LoginCubit>();
     final permissionsCubit = context.read<PermissionsCubit>();
     showDialog(
@@ -342,6 +345,7 @@ class RoomsDataTable extends StatelessWidget {
         ],
         child: RoomDialog(
           loungeId: loungeId,
+          canSubmit: () => guard.canManageRooms,
           room: room,
           categoryCubit: categoryCubit,
           onSave: (updatedRoom) => cubit.updateRoom(updatedRoom),
@@ -355,6 +359,8 @@ class RoomsDataTable extends StatelessWidget {
     RoomCubit cubit,
     RoomEntity room,
   ) async {
+    final guard = BranchOperationGuard.capture(context, room.loungeId);
+    if (!guard.canManageRooms) return;
     final confirmed = await AppDialog.confirm(
       context: context,
       title: AppStrings.deleteConfirmation,
@@ -363,7 +369,7 @@ class RoomsDataTable extends StatelessWidget {
       confirmColor: AppColors.danger,
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && guard.canManageRooms) {
       cubit.deleteRoom(room.id);
     }
   }

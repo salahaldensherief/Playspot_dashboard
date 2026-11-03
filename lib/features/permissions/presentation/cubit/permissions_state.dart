@@ -15,6 +15,8 @@ class PermissionsState extends Equatable {
   final String selectedRole;
   final String? userRole;
   final String? userId;
+  final String? loungeId;
+  final int accessRevision;
 
   const PermissionsState({
     required this.status,
@@ -28,6 +30,8 @@ class PermissionsState extends Equatable {
     this.selectedRole = 'cashier',
     this.userRole,
     this.userId,
+    this.loungeId,
+    this.accessRevision = 0,
   });
 
   factory PermissionsState.initial() =>
@@ -49,6 +53,9 @@ class PermissionsState extends Equatable {
     String? selectedRole,
     String? userRole,
     String? userId,
+    String? loungeId,
+    int? accessRevision,
+    bool clearLoungeId = false,
   }) {
     return PermissionsState(
       status: status ?? this.status,
@@ -62,6 +69,8 @@ class PermissionsState extends Equatable {
       selectedRole: selectedRole ?? this.selectedRole,
       userRole: userRole ?? this.userRole,
       userId: userId ?? this.userId,
+      loungeId: clearLoungeId ? null : loungeId ?? this.loungeId,
+      accessRevision: accessRevision ?? this.accessRevision,
     );
   }
 
@@ -78,5 +87,7 @@ class PermissionsState extends Equatable {
     selectedRole,
     userRole,
     userId,
+    loungeId,
+    accessRevision,
   ];
 }

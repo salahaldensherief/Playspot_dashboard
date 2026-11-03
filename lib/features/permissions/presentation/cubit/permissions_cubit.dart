@@ -38,6 +38,8 @@ class PermissionsCubit extends Cubit<PermissionsState> {
         state.copyWith(
           userPermissions: const {},
           accessStatus: PermissionsStatus.initial,
+          loungeId: next,
+          accessRevision: _userRequest,
         ),
       );
     }
@@ -69,6 +71,9 @@ class PermissionsCubit extends Cubit<PermissionsState> {
         userRole: _normalizeRole(role),
         userId: userId,
         accessStatus: PermissionsStatus.loading,
+        loungeId: _activeLoungeId,
+        clearLoungeId: _activeLoungeId == null,
+        accessRevision: request,
         userPermissions: const {},
       ),
     );

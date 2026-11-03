@@ -11,7 +11,8 @@ import 'rooms_data_table.dart';
 import '../../domain/entities/room_space_type.dart';
 
 class RoomTableSection extends StatefulWidget {
-  const RoomTableSection({super.key});
+  final String? loungeId;
+  const RoomTableSection({super.key, this.loungeId});
 
   @override
   State<RoomTableSection> createState() => _RoomTableSectionState();
@@ -30,7 +31,9 @@ class _RoomTableSectionState extends State<RoomTableSection> {
         SizedBox(height: 24.h),
         BlocBuilder<RoomCubit, RoomState>(
           builder: (context, state) {
-            if (state.status == RoomStatus.loading) {
+            if (state.status == RoomStatus.loading ||
+                (widget.loungeId != null &&
+                    state.loungeId != widget.loungeId)) {
               return const TableShimmer(columns: 5);
             }
 

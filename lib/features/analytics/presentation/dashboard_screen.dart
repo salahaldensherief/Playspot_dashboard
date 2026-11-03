@@ -1,11 +1,12 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_state.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
 import 'package:play_spot_dashboard/features/auth/domain/entities/user_entity.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_state.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
@@ -34,7 +35,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final loungeId = context.read<LoginCubit>().state.user?.loungeId;
+      final loungeId = context.operationalLoungeId();
       _initRealtimeStreams(loungeId);
     });
   }
@@ -68,10 +69,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     EasyLocalization.of(context);
     final isSuperAdmin = widget.role == UserRole.superAdmin;
 
-    return BlocListener<LoginCubit, LoginState>(
-      listenWhen: (prev, curr) => prev.user?.loungeId != curr.user?.loungeId,
+    return BlocListener<PermissionsCubit, PermissionsState>(
+      listenWhen: (prev, curr) => prev.loungeId != curr.loungeId,
       listener: (context, loginState) {
-        final loungeId = loginState.user?.loungeId;
+        final loungeId = context.operationalLoungeId();
         _initRealtimeStreams(loungeId);
       },
       child: DashboardLayout(

@@ -1,3 +1,4 @@
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +43,10 @@ class RoomManagementHeader extends StatelessWidget {
   }
 
   void _showAddRoomDialog(BuildContext context, String loungeId) {
+    final guard = BranchOperationGuard.capture(context, loungeId);
+    if (!guard.canManageRooms || context.operationalLoungeId() != loungeId) {
+      return;
+    }
     final roomCubit = context.read<RoomCubit>();
     final categoryCubit = context.read<CategoryCubit>();
     final loginCubit = context.read<LoginCubit>();
@@ -58,6 +63,7 @@ class RoomManagementHeader extends StatelessWidget {
         ],
         child: RoomDialog(
           loungeId: loungeId,
+          canSubmit: () => guard.canManageRooms,
           categoryCubit: categoryCubit,
           onSave: (newRoom) => roomCubit.addNewRoom(newRoom),
         ),

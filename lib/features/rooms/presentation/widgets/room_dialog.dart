@@ -22,9 +22,11 @@ import 'room_activity_pricing_dialog.dart';
 import '../cubit/room_activity_pricing_cubit.dart';
 import '../../domain/repositories/room_repository.dart';
 import 'package:flutter/foundation.dart';
+import '../../../permissions/presentation/cubit/permissions_cubit.dart';
 
 class RoomDialog extends StatefulWidget {
   final String loungeId;
+  final bool Function()? canSubmit;
   final RoomEntity? room;
   final CategoryCubit categoryCubit;
   final Future<bool> Function(RoomEntity)? onSave;
@@ -32,6 +34,7 @@ class RoomDialog extends StatefulWidget {
   const RoomDialog({
     super.key,
     required this.loungeId,
+    this.canSubmit,
     required this.categoryCubit,
     this.room,
     this.onSave,
@@ -115,7 +118,7 @@ class _RoomDialogState extends State<RoomDialog> {
   }
 
   Future<void> _submit() async {
-    if (_isUploading) return;
+    if (_isUploading || widget.canSubmit?.call() == false) return;
     final form = _formKey.currentState;
     if (form != null && form.validate()) {
       if (_selectedActivityIds.isEmpty) {
@@ -151,7 +154,7 @@ class _RoomDialogState extends State<RoomDialog> {
           images = [...images, ...newUrls];
         }
 
-        if (mounted) {
+        if (mounted && widget.canSubmit?.call() != false) {
           final spaceTypes = context.read<RoomCubit>().state.spaceTypes;
           final selectedSpaceTypeId =
               _selectedSpaceTypeId ??
@@ -286,6 +289,10 @@ class _RoomDialogState extends State<RoomDialog> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<PermissionsCubit?>();
+    if (widget.canSubmit?.call() == false) {
+      return AlertDialog(content: Text(AppStrings.unauthorizedAccessMsg));
+    }
     final isMobile = MediaQuery.sizeOf(context).width < 600;
     final roomState = context.watch<RoomCubit>().state;
     final spaceTypes = roomState.spaceTypes;
@@ -404,6 +411,7 @@ class _RoomDialogState extends State<RoomDialog> {
                               create: (_) => RoomActivityPricingCubit(
                                 sl<RoomRepository>(),
                                 widget.room!.id,
+                                canAccess: widget.canSubmit,
                               ),
                               child: const RoomActivityPricingDialog(),
                             ),

@@ -27,8 +27,9 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
         ? loungeId.trim()
         : null;
     if (cleanLoungeId == null) {
+      cancelRealtimeSubscription();
       emit(
-        state.copyWith(
+        RoomState(
           status: RoomStatus.failure,
           errorMessage: 'Lounge ID is required to watch rooms',
         ),
@@ -40,20 +41,32 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
       return;
     }
 
-    emit(state.copyWith(status: RoomStatus.loading));
+    final scopeChanged = watchedEntityId != cleanLoungeId;
+    emit(
+      state.copyWith(
+        status: RoomStatus.loading,
+        loungeId: cleanLoungeId,
+        rooms: scopeChanged ? const [] : state.rooms,
+        updatingRoomIds: scopeChanged ? const {} : state.updatingRoomIds,
+      ),
+    );
     startWatch<List<RoomEntity>>(
       entityId: cleanLoungeId,
       stream: _repository.watchRooms(cleanLoungeId),
       onData: (rooms) {
-        emit(state.copyWith(status: RoomStatus.success, rooms: rooms));
+        emit(
+          state.copyWith(
+            status: RoomStatus.success,
+            rooms: rooms
+                .where((room) => room.loungeId == cleanLoungeId)
+                .toList(),
+          ),
+        );
       },
       onError: (e) async {
-        if (state.rooms.isNotEmpty) {
-          emit(state.copyWith(status: RoomStatus.success));
-          return;
-        }
+        final generation = watchGeneration;
         final result = await _repository.getRooms(cleanLoungeId);
-        if (isClosed) return;
+        if (!isCurrentWatch(generation)) return;
         result.fold(
           (failure) => emit(
             state.copyWith(
@@ -61,8 +74,14 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
               errorMessage: failure.message,
             ),
           ),
-          (rooms) =>
-              emit(state.copyWith(status: RoomStatus.success, rooms: rooms)),
+          (rooms) => emit(
+            state.copyWith(
+              status: RoomStatus.success,
+              rooms: rooms
+                  .where((room) => room.loungeId == cleanLoungeId)
+                  .toList(),
+            ),
+          ),
         );
       },
     );
@@ -72,7 +91,8 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
     String roomId,
     RoomStatusEnum currentStatus,
   ) async {
-    if (state.isRoomUpdating(roomId)) return;
+    if (state.isRoomUpdating(roomId) || !_containsCurrentRoom(roomId)) return;
+    final generation = watchGeneration;
 
     final newStatus = currentStatus == RoomStatusEnum.occupied
         ? RoomStatusEnum.available
@@ -133,7 +153,7 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
 
     final result = await _repository.updateRoomStatus(roomId, newStatus);
 
-    if (isClosed) return;
+    if (!isCurrentWatch(generation)) return;
 
     final clearedUpdatingIds = Set<String>.from(state.updatingRoomIds)
       ..remove(roomId);
@@ -159,13 +179,15 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
     String roomId,
     RoomStatusEnum currentStatus,
   ) async {
+    if (!_containsCurrentRoom(roomId)) return;
+    final generation = watchGeneration;
     final newStatus = currentStatus == RoomStatusEnum.available
         ? RoomStatusEnum.maintenance
         : RoomStatusEnum.available;
 
     final result = await _repository.updateRoomStatus(roomId, newStatus);
 
-    if (isClosed) return;
+    if (!isCurrentWatch(generation)) return;
 
     result.fold(
       (failure) => emit(
@@ -178,11 +200,20 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
     );
   }
 
+  bool _matchesCurrentBranch(RoomEntity room) =>
+      watchedEntityId == null || watchedEntityId == room.loungeId;
+
+  bool _containsCurrentRoom(String id) => state.rooms.any(
+    (room) => room.id == id && room.loungeId == watchedEntityId,
+  );
+
   Future<bool> addNewRoom(RoomEntity room) async {
+    if (!_matchesCurrentBranch(room)) return false;
+    final generation = watchGeneration;
     emit(state.copyWith(status: RoomStatus.loading));
     final result = await _repository.addRoom(room);
 
-    if (isClosed) return false;
+    if (!isCurrentWatch(generation)) return false;
 
     result.fold(
       (failure) => emit(
@@ -197,10 +228,12 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
   }
 
   Future<bool> updateRoom(RoomEntity room) async {
+    if (!_matchesCurrentBranch(room)) return false;
+    final generation = watchGeneration;
     emit(state.copyWith(status: RoomStatus.loading));
     final result = await _repository.updateRoom(room);
 
-    if (isClosed) return false;
+    if (!isCurrentWatch(generation)) return false;
 
     result.fold(
       (failure) => emit(
@@ -215,10 +248,12 @@ class RoomCubit extends Cubit<RoomState> with RealtimeWatcherMixin<RoomState> {
   }
 
   Future<void> deleteRoom(String roomId) async {
+    if (!_containsCurrentRoom(roomId)) return;
+    final generation = watchGeneration;
     emit(state.copyWith(status: RoomStatus.loading));
     final result = await _repository.deleteRoom(roomId);
 
-    if (isClosed) return;
+    if (!isCurrentWatch(generation)) return;
 
     result.fold(
       (failure) => emit(
