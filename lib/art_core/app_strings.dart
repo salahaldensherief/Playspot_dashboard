@@ -200,6 +200,8 @@ class AppStrings {
   static String get requiresControllers => 'requires_controllers'.tr();
   static String get roomActivities => 'room_activities'.tr();
   static String get roomActivitiesOptional => 'room_activities_optional'.tr();
+  static String get roomSpaceTypesUnavailable =>
+      'room_space_types_unavailable'.tr();
   static String get pricingInvalidAdjustment =>
       'pricing_invalid_adjustment'.tr();
   static String get selectRoomActivityError =>

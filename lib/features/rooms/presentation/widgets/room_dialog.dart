@@ -12,7 +12,9 @@ import 'package:play_spot_dashboard/core/services/storage_service.dart';
 import 'package:uuid/uuid.dart';
 import '../../../categories/presentation/categories/category_cubit.dart';
 import '../../domain/entities/room_entity.dart';
+import '../../domain/entities/room_space_type.dart';
 import '../cubit/room_cubit.dart';
+import '../cubit/room_state.dart';
 import 'room_basic_info_form.dart';
 import 'room_features_section.dart';
 import 'room_specs_form.dart';
@@ -69,6 +71,21 @@ class _RoomDialogState extends State<RoomDialog> {
   String? _selectedSpaceTypeId;
   List<SelectedImage> _roomImages = [];
   bool _isUploading = false;
+
+  RoomSpaceType? _spaceTypeFor(List<RoomSpaceType> types) {
+    if (_selectedSpaceTypeId != null) {
+      return types.where((type) => type.id == _selectedSpaceTypeId).firstOrNull;
+    }
+    final existing = widget.room;
+    if (existing != null) {
+      return types
+          .where(
+            (type) => type.categoryKey == roomSpaceTypeKey(existing.spaceType),
+          )
+          .firstOrNull;
+    }
+    return types.firstOrNull;
+  }
 
   Future<void> _editActivity([ActivityTypeEntity? activity]) =>
       showDialog<void>(
@@ -137,6 +154,15 @@ class _RoomDialogState extends State<RoomDialog> {
     if (_isUploading || widget.canSubmit?.call() == false) return;
     final form = _formKey.currentState;
     if (form != null && form.validate()) {
+      final selectedSpaceType = _spaceTypeFor(
+        context.read<RoomCubit>().state.spaceTypes,
+      );
+      if (selectedSpaceType == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppStrings.roomSpaceTypesUnavailable)),
+        );
+        return;
+      }
       if (_roomImages.isEmpty && (widget.room?.images.isEmpty ?? true)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -161,23 +187,6 @@ class _RoomDialogState extends State<RoomDialog> {
         }
 
         if (mounted && widget.canSubmit?.call() != false) {
-          final spaceTypes = context.read<RoomCubit>().state.spaceTypes;
-          final selectedSpaceTypeId =
-              _selectedSpaceTypeId ??
-              (spaceTypes.isNotEmpty ? spaceTypes.first.id : null);
-          if (selectedSpaceTypeId == null) {
-            throw StateError('Room space types are unavailable.');
-          }
-
-          final selectedSpaceType = spaceTypes
-              .where((type) => type.id == selectedSpaceTypeId)
-              .firstOrNull;
-          if (selectedSpaceType == null) {
-            throw StateError(
-              'Selected room space type is no longer available.',
-            );
-          }
-
           final isOpenArea = selectedSpaceType.categoryKey == 'open_area';
           final activityTypes = context
               .read<CategoryCubit>()
@@ -303,14 +312,8 @@ class _RoomDialogState extends State<RoomDialog> {
     final isMobile = MediaQuery.sizeOf(context).width < 600;
     final roomState = context.watch<RoomCubit>().state;
     final spaceTypes = roomState.spaceTypes;
-    final selectedSpaceType = spaceTypes
-        .where((type) => type.id == _selectedSpaceTypeId)
-        .firstOrNull;
-    final effectiveSpaceTypeId =
-        selectedSpaceType?.id ??
-        (spaceTypes.isNotEmpty ? spaceTypes.first.id : null);
-    final effectiveSpaceType =
-        selectedSpaceType ?? (spaceTypes.isNotEmpty ? spaceTypes.first : null);
+    final effectiveSpaceType = _spaceTypeFor(spaceTypes);
+    final effectiveSpaceTypeId = effectiveSpaceType?.id;
     final isOpenArea = effectiveSpaceType?.categoryKey == 'open_area';
     final categoryState = context.watch<CategoryCubit>().state;
     final activityTypes = categoryState.activityTypes;
@@ -376,8 +379,14 @@ class _RoomDialogState extends State<RoomDialog> {
                         id,
                     onChanged: (v) => setState(() => _selectedSpaceTypeId = v),
                   )
+                else if (roomState.spaceTypesStatus == RoomStatus.loading)
+                  const LinearProgressIndicator()
                 else
-                  const LinearProgressIndicator(),
+                  TextButton.icon(
+                    onPressed: context.read<RoomCubit>().loadSpaceTypes,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(AppStrings.roomSpaceTypesUnavailable),
+                  ),
                 SizedBox(height: 24.h),
                 Text(
                   AppStrings.roomActivities,
