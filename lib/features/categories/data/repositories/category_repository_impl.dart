@@ -291,6 +291,7 @@ class CategoryRepositoryImpl
             .map(
               (a) => ActivityTypeModel(
                 id: a.id,
+                loungeId: a.loungeId,
                 name: a.name,
                 label: a.label,
                 sortOrder: a.sortOrder,
@@ -332,6 +333,7 @@ class CategoryRepositoryImpl
           .map(
             (a) => ActivityTypeModel(
               id: a.id,
+              loungeId: a.loungeId,
               name: a.name,
               label: a.label,
               sortOrder: a.sortOrder,
@@ -353,6 +355,7 @@ class CategoryRepositoryImpl
   ActivityTypeModel _activityModel(ActivityTypeEntity activityType) {
     return ActivityTypeModel(
       id: activityType.id,
+      loungeId: activityType.loungeId,
       name: activityType.name,
       label: activityType.label,
       sortOrder: activityType.sortOrder,

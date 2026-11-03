@@ -3,6 +3,7 @@ String roomResourceTypeForSave(String? existingType, Set<String> categories) {
   if (existingType != null && existingType.trim().isNotEmpty) {
     return existingType;
   }
+  if (categories.isEmpty) return 'other';
   return categories.length == 1 ? categories.first : 'mixed';
 }
 

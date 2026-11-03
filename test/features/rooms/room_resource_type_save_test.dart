@@ -15,6 +15,7 @@ void main() {
     expect(roomResourceTypeForSave('pc', {'movie', 'game'}), 'pc');
     expect(roomResourceTypeForSave(null, {'console'}), 'console');
     expect(roomResourceTypeForSave(null, {'console', 'tabletop'}), 'mixed');
+    expect(roomResourceTypeForSave(null, {}), 'other');
   });
   test(
     'activity changes do not hide or replace an existing multi-rate model',

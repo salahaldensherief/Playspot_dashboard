@@ -3,6 +3,7 @@ import 'package:play_spot_dashboard/features/categories/domain/entities/activity
 class ActivityTypeModel extends ActivityTypeEntity {
   const ActivityTypeModel({
     required super.id,
+    super.loungeId,
     required super.name,
     required super.label,
     super.sortOrder = 0,
@@ -16,6 +17,7 @@ class ActivityTypeModel extends ActivityTypeEntity {
   factory ActivityTypeModel.fromJson(Map<String, dynamic> json) {
     return ActivityTypeModel(
       id: json['id']?.toString() ?? '',
+      loungeId: json['lounge_id'] as String?,
       name: json['name']?.toString() ?? '',
       label: json['label']?.toString() ?? '',
       sortOrder: json['sort_order'] ?? 0,
@@ -30,6 +32,7 @@ class ActivityTypeModel extends ActivityTypeEntity {
   Map<String, dynamic> toJson() {
     return {
       if (id.isNotEmpty) 'id': id,
+      if (loungeId != null) 'lounge_id': loungeId,
       'name': name,
       'label': label,
       'sort_order': sortOrder,

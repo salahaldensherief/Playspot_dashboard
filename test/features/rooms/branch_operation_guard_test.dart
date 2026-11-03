@@ -13,8 +13,13 @@ import 'package:play_spot_dashboard/features/permissions/domain/use_cases/get_us
 import 'package:play_spot_dashboard/features/permissions/domain/use_cases/update_role_permission_use_case.dart';
 import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
 import '../../support/mock_permissions_repository.dart';
+import 'package:play_spot_dashboard/features/lounges/domain/entities/lounge.dart';
+import 'package:play_spot_dashboard/features/lounges/presentation/cubit/lounge_cubit.dart';
+import 'package:play_spot_dashboard/features/lounges/presentation/cubit/lounge_state.dart';
 
 class _Login extends Mock implements LoginCubit {}
+
+class _Lounges extends Mock implements LoungeCubit {}
 
 void main() {
   testWidgets(
@@ -24,15 +29,16 @@ void main() {
       for (final id in ['A', 'B']) {
         when(() => repo.getUserPermissions(loungeId: id)).thenAnswer(
           (_) async => Right([
-            PermissionItemModel(
-              key: 'rooms_manage',
-              nameAr: '',
-              nameEn: '',
-              descriptionAr: '',
-              descriptionEn: '',
-              category: '',
-              isEnabled: true,
-            ),
+            for (final key in ['rooms_manage', 'sessions_control'])
+              PermissionItemModel(
+                key: key,
+                nameAr: '',
+                nameEn: '',
+                descriptionAr: '',
+                descriptionEn: '',
+                category: '',
+                isEnabled: true,
+              ),
           ]),
         );
       }
@@ -42,6 +48,30 @@ void main() {
         updateRolePermissionUseCase: UpdateRolePermissionUseCase(repo),
       );
       final login = _Login();
+      final lounges = _Lounges();
+      when(() => lounges.state).thenReturn(
+        const LoungeState(
+          lounges: [
+            Lounge(
+              id: 'A',
+              name: 'A',
+              imageUrl: '',
+              opensAt: '',
+              closesAt: '',
+              allowOpenTimeSessions: false,
+            ),
+            Lounge(
+              id: 'B',
+              name: 'B',
+              imageUrl: '',
+              opensAt: '',
+              closesAt: '',
+              allowOpenTimeSessions: true,
+            ),
+          ],
+        ),
+      );
+      when(() => lounges.stream).thenAnswer((_) => const Stream.empty());
       when(() => login.stream).thenAnswer((_) => const Stream.empty());
       when(() => login.state).thenReturn(
         const LoginState(
@@ -64,6 +94,7 @@ void main() {
         MultiBlocProvider(
           providers: [
             BlocProvider<LoginCubit>.value(value: login),
+            BlocProvider<LoungeCubit>.value(value: lounges),
             BlocProvider<PermissionsCubit>.value(value: permissions),
           ],
           child: Builder(
@@ -86,6 +117,12 @@ void main() {
       await loadB;
       final editB = BranchOperationGuard.capture(scope, 'B');
       expect(editB.canManageRooms, isTrue);
+      expect(editB.allows('sessions_control'), isTrue);
+      expect(
+        scope.operationalLounge(watch: false)?.allowOpenTimeSessions,
+        isTrue,
+        reason: 'Open Time uses selected B policy, not profile A policy',
+      );
       expect(
         login.state.user!.loungeId,
         'A',

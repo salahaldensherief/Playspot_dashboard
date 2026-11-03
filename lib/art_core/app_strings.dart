@@ -199,6 +199,9 @@ class AppStrings {
   static String get requiresScreen => 'requires_screen'.tr();
   static String get requiresControllers => 'requires_controllers'.tr();
   static String get roomActivities => 'room_activities'.tr();
+  static String get roomActivitiesOptional => 'room_activities_optional'.tr();
+  static String get pricingInvalidAdjustment =>
+      'pricing_invalid_adjustment'.tr();
   static String get selectRoomActivityError =>
       'select_room_activity_error'.tr();
   static String get addNewRoom => 'add_new_room'.tr();

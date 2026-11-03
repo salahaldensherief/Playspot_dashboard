@@ -10,9 +10,15 @@ import '../../../domain/entities/activity_type_entity.dart';
 
 class ActivityTypeDialog extends StatefulWidget {
   final ActivityTypeEntity? activity;
+  final String? loungeId;
   final Future<ActivityTypeEntity?> Function(ActivityTypeEntity) onSave;
 
-  const ActivityTypeDialog({super.key, this.activity, required this.onSave});
+  const ActivityTypeDialog({
+    super.key,
+    this.activity,
+    this.loungeId,
+    required this.onSave,
+  });
 
   @override
   State<ActivityTypeDialog> createState() => _ActivityTypeDialogState();
@@ -31,6 +37,8 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
   late bool _requiresControllers;
   bool _isSaving = false;
   bool _saveFailed = false;
+  bool get _ownerScoped =>
+      widget.loungeId != null || widget.activity?.loungeId != null;
 
   static const _categories = <String>[
     'console',
@@ -85,7 +93,17 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
       saved = await widget.onSave(
         ActivityTypeEntity(
           id: widget.activity?.id ?? '',
-          name: _nameController.text.trim().toLowerCase().replaceAll(' ', '_'),
+          loungeId: widget.activity?.loungeId ?? widget.loungeId,
+          name:
+              (_ownerScoped
+                      ? _labelController.text
+                            .trim()
+                            .characters
+                            .take(100)
+                            .toString()
+                      : _nameController.text.trim())
+                  .toLowerCase()
+                  .replaceAll(' ', '_'),
           label: _labelController.text.trim(),
           sortOrder: int.tryParse(_sortController.text.trim()) ?? 0,
           category: _category,
@@ -148,17 +166,19 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
               ),
             Row(
               children: [
-                Expanded(
-                  child: AppTextField(
-                    textLanguage: TextFieldLanguage.english,
-                    label: AppStrings.activityKey,
-                    controller: _nameController,
-                    hintText: 'table_tennis',
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? AppStrings.fieldRequired
-                        : null,
+                if (!_ownerScoped)
+                  Expanded(
+                    child: AppTextField(
+                      textLanguage: TextFieldLanguage.english,
+                      label: AppStrings.activityKey,
+                      controller: _nameController,
+                      hintText: 'table_tennis',
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? AppStrings.fieldRequired
+                          : null,
+                    ),
                   ),
-                ),
                 SizedBox(width: 12.w),
                 Expanded(
                   child: AppTextField(

@@ -7,12 +7,14 @@ class RoomActivitySelector extends StatefulWidget {
   final List<ActivityTypeEntity> activities;
   final List<String> selectedIds;
   final void Function(String id, bool selected) onChanged;
+  final void Function(ActivityTypeEntity)? onEdit;
 
   const RoomActivitySelector({
     super.key,
     required this.activities,
     required this.selectedIds,
     required this.onChanged,
+    this.onEdit,
   });
 
   @override
@@ -49,10 +51,22 @@ class _RoomActivitySelectorState extends State<RoomActivitySelector> {
             runSpacing: 8,
             children: visible
                 .map(
-                  (activity) => FilterChip(
-                    label: Text(activity.label),
-                    selected: widget.selectedIds.contains(activity.id),
-                    onSelected: (value) => widget.onChanged(activity.id, value),
+                  (activity) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FilterChip(
+                        label: Text(activity.label),
+                        selected: widget.selectedIds.contains(activity.id),
+                        onSelected: (value) =>
+                            widget.onChanged(activity.id, value),
+                      ),
+                      if (activity.loungeId != null && widget.onEdit != null)
+                        IconButton(
+                          tooltip: AppStrings.editActivity,
+                          onPressed: () => widget.onEdit!(activity),
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                        ),
+                    ],
                   ),
                 )
                 .toList(),

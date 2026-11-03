@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 class ActivityTypeEntity extends Equatable {
   final String id;
+  final String? loungeId;
   final String name;
   final String label;
   final int sortOrder;
@@ -13,6 +14,7 @@ class ActivityTypeEntity extends Equatable {
 
   const ActivityTypeEntity({
     required this.id,
+    this.loungeId,
     required this.name,
     required this.label,
     this.sortOrder = 0,
@@ -26,6 +28,7 @@ class ActivityTypeEntity extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    loungeId,
     name,
     label,
     sortOrder,

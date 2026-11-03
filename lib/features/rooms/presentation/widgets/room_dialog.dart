@@ -23,6 +23,9 @@ import '../cubit/room_activity_pricing_cubit.dart';
 import '../../domain/repositories/room_repository.dart';
 import 'package:flutter/foundation.dart';
 import '../../../permissions/presentation/cubit/permissions_cubit.dart';
+import '../../../auth/presentation/login/login_cubit.dart';
+import '../../../categories/presentation/categories/widgets/activity_type_dialog.dart';
+import '../../../categories/domain/entities/activity_type_entity.dart';
 
 class RoomDialog extends StatefulWidget {
   final String loungeId;
@@ -66,6 +69,19 @@ class _RoomDialogState extends State<RoomDialog> {
   String? _selectedSpaceTypeId;
   List<SelectedImage> _roomImages = [];
   bool _isUploading = false;
+
+  Future<void> _editActivity([ActivityTypeEntity? activity]) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => ActivityTypeDialog(
+          activity: activity,
+          loungeId: widget.loungeId,
+          onSave: (value) async {
+            if (widget.canSubmit?.call() == false) return null;
+            return widget.categoryCubit.saveActivityType(value);
+          },
+        ),
+      );
 
   @override
   void initState() {
@@ -121,16 +137,6 @@ class _RoomDialogState extends State<RoomDialog> {
     if (_isUploading || widget.canSubmit?.call() == false) return;
     final form = _formKey.currentState;
     if (form != null && form.validate()) {
-      if (_selectedActivityIds.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.selectRoomActivityError),
-            backgroundColor: AppColors.danger,
-          ),
-        );
-        return;
-      }
-
       if (_roomImages.isEmpty && (widget.room?.images.isEmpty ?? true)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -180,7 +186,7 @@ class _RoomDialogState extends State<RoomDialog> {
           final selectedActivities = activityTypes
               .where((activity) => _selectedActivityIds.contains(activity.id))
               .toList();
-          if (selectedActivities.isEmpty) {
+          if (selectedActivities.length != _selectedActivityIds.length) {
             throw StateError('Selected room activities are unavailable.');
           }
 
@@ -210,7 +216,8 @@ class _RoomDialogState extends State<RoomDialog> {
             widget.room?.pricingModel,
             supportsMultiRate
                 ? 'single_multi_hour'
-                : selectedActivities.first.pricingModel,
+                : selectedActivities.firstOrNull?.pricingModel ??
+                      'per_room_hour',
           );
 
           final singleRate =
@@ -307,18 +314,25 @@ class _RoomDialogState extends State<RoomDialog> {
     final isOpenArea = effectiveSpaceType?.categoryKey == 'open_area';
     final categoryState = context.watch<CategoryCubit>().state;
     final activityTypes = categoryState.activityTypes;
+    final scopedActivities = activityTypes
+        .where(
+          (activity) =>
+              activity.loungeId == null || activity.loungeId == widget.loungeId,
+        )
+        .toList();
+    final actor = context.read<LoginCubit>().state.user;
+    final canManageActivities =
+        actor?.isOwner == true || actor?.isSuperAdmin == true;
     final selectedActivities = activityTypes
         .where((activity) => _selectedActivityIds.contains(activity.id))
         .toList();
     final requiresScreen = roomRequiresEquipment(
       widget.room?.requiresScreen,
-      (selectedActivities.isEmpty && widget.room == null) ||
-          selectedActivities.any((activity) => activity.requiresScreen),
+      selectedActivities.any((activity) => activity.requiresScreen),
     );
     final requiresControllers = roomRequiresEquipment(
       widget.room?.requiresControllers,
-      (selectedActivities.isEmpty && widget.room == null) ||
-          selectedActivities.any((activity) => activity.requiresControllers),
+      selectedActivities.any((activity) => activity.requiresControllers),
     );
     final supportsMultiRate = roomUsesMultiRate(
       widget.room?.pricingModel,
@@ -374,13 +388,23 @@ class _RoomDialogState extends State<RoomDialog> {
                   ),
                 ),
                 SizedBox(height: 10.h),
+                Text(AppStrings.roomActivitiesOptional),
+                if (canManageActivities)
+                  TextButton.icon(
+                    icon: const Icon(Icons.add),
+                    label: Text(AppStrings.addNewActivity),
+                    onPressed: _isUploading ? null : _editActivity,
+                  ),
                 if (activityTypes.isEmpty && categoryState.status.isLoading)
                   const LinearProgressIndicator()
                 else if (activityTypes.isEmpty)
-                  Text(AppStrings.selectRoomActivityError)
+                  Text(AppStrings.roomActivitiesOptional)
                 else
                   RoomActivitySelector(
-                    activities: activityTypes,
+                    activities: scopedActivities,
+                    onEdit: canManageActivities && !_isUploading
+                        ? _editActivity
+                        : null,
                     selectedIds: _selectedActivityIds,
                     onChanged: (id, selected) {
                       setState(() {

@@ -94,6 +94,7 @@ class CategoryRemoteSourceImpl implements CategoryRemoteSource {
   Future<ActivityTypeModel> addActivityType(
     ActivityTypeModel activityType,
   ) async {
+    if (activityType.loungeId != null) return _saveOwnerActivity(activityType);
     final response = await _supabase
         .from('activity_types')
         .insert(activityType.toJson())
@@ -106,6 +107,7 @@ class CategoryRemoteSourceImpl implements CategoryRemoteSource {
   Future<ActivityTypeModel> updateActivityType(
     ActivityTypeModel activityType,
   ) async {
+    if (activityType.loungeId != null) return _saveOwnerActivity(activityType);
     final response = await _supabase
         .from('activity_types')
         .update(activityType.toJson())
@@ -118,5 +120,24 @@ class CategoryRemoteSourceImpl implements CategoryRemoteSource {
   @override
   Future<void> deleteActivityType(String id) async {
     await _supabase.from('activity_types').delete().eq('id', id);
+  }
+
+  Future<ActivityTypeModel> _saveOwnerActivity(
+    ActivityTypeModel activity,
+  ) async {
+    final response = await _supabase.rpc(
+      'save_owner_room_activity',
+      params: {
+        'p_lounge_id': activity.loungeId,
+        'p_activity': activity.toJson(),
+      },
+    );
+    final saved = ActivityTypeModel.fromJson(
+      Map<String, dynamic>.from(response),
+    );
+    if (saved.id.isEmpty || saved.loungeId != activity.loungeId) {
+      throw const FormatException('Unconfirmed owner activity');
+    }
+    return saved;
   }
 }

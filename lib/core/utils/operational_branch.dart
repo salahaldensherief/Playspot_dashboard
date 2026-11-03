@@ -21,13 +21,16 @@ extension OperationalBranch on BuildContext {
     );
   }
 
-  Lounge? operationalLounge() {
-    final id = operationalLoungeId(watch: true);
-    final branches = watch<LoungeCubit>().state.lounges;
+  Lounge? operationalLounge({bool watch = true}) {
+    final id = operationalLoungeId(watch: watch);
+    final branches =
+        (watch ? this.watch<LoungeCubit>() : read<LoungeCubit>()).state.lounges;
     for (final branch in branches) {
       if (branch.id == id) return branch;
     }
-    final initial = watch<LoginCubit>().state.userLounge;
+    final initial = (watch ? this.watch<LoginCubit>() : read<LoginCubit>())
+        .state
+        .userLounge;
     return initial?.id == id ? initial : null;
   }
 }
@@ -46,14 +49,16 @@ class BranchOperationGuard {
       userId = context.read<LoginCubit>().state.user?.id,
       revision = context.read<PermissionsCubit>().state.accessRevision;
 
-  bool get canManageRooms {
+  bool get canManageRooms => allows('rooms_manage');
+
+  bool allows(String capability) {
     final user = login.state.user;
     return user != null &&
         user.id == userId &&
         permissions.state.accessRevision == revision &&
         permissions.hasLoadedAccess(user.role.name, user.id, loungeId) &&
         permissions.hasPermission(
-          'rooms_manage',
+          capability,
           userRole: user.role.name,
           userId: user.id,
         );

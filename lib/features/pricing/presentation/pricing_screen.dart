@@ -8,6 +8,9 @@ import '../../../art_core/widgets/app_button.dart';
 import '../../../art_core/widgets/app_section_header.dart';
 import '../../../core/di/di.dart';
 import '../../../core/utils/permission_extension.dart';
+import '../../../core/utils/operational_branch.dart';
+import '../../permissions/presentation/cubit/permissions_cubit.dart';
+import '../../../art_core/widgets/app_dialog.dart';
 import '../../auth/presentation/login/login_cubit.dart';
 import '../domain/entities/pricing_rule_entity.dart';
 import 'pricing_cubit.dart';
@@ -21,15 +24,19 @@ class PricingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final loungeId = context.operationalLoungeId(watch: true) ?? '';
+    final revision = context.watch<PermissionsCubit>().state.accessRevision;
     return BlocProvider<PricingCubit>(
+      key: ValueKey((loungeId, revision)),
       create: (_) => sl<PricingCubit>(),
-      child: const _PricingScreenContent(),
+      child: _PricingScreenContent(loungeId: loungeId),
     );
   }
 }
 
 class _PricingScreenContent extends StatefulWidget {
-  const _PricingScreenContent();
+  final String loungeId;
+  const _PricingScreenContent({required this.loungeId});
 
   @override
   State<_PricingScreenContent> createState() => _PricingScreenContentState();
@@ -43,9 +50,8 @@ class _PricingScreenContentState extends State<_PricingScreenContent> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<LoginCubit>().state.user;
-      final loungeId = user?.loungeId ?? '';
-      context.read<PricingCubit>().loadPricingRules(loungeId: loungeId);
+      if (!mounted || widget.loungeId.isEmpty) return;
+      context.read<PricingCubit>().loadPricingRules(loungeId: widget.loungeId);
     });
   }
 
@@ -67,7 +73,7 @@ class _PricingScreenContentState extends State<_PricingScreenContent> {
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
     final user = context.read<LoginCubit>().state.user;
-    final loungeId = user?.loungeId ?? '';
+    final loungeId = widget.loungeId;
 
     // Permission Guard
     final bool canManagePricing =
@@ -181,7 +187,19 @@ class _PricingScreenContentState extends State<_PricingScreenContent> {
                         rules: state.rules,
                         groupBy: state.groupBy,
                         onEdit: (rule) => _openDrawer(rule),
-                        onDelete: (rule) {
+                        onDelete: (rule) async {
+                          final confirmed = await AppDialog.confirm(
+                            context: context,
+                            title: AppStrings.delete,
+                            message: AppStrings.deleteConfirmation,
+                            confirmText: AppStrings.delete,
+                          );
+                          if (!context.mounted ||
+                              !mounted ||
+                              confirmed != true ||
+                              rule.loungeId != loungeId) {
+                            return;
+                          }
                           context.read<PricingCubit>().deleteRule(
                             rule.id,
                             loungeId: loungeId,
@@ -202,11 +220,15 @@ class _PricingScreenContentState extends State<_PricingScreenContent> {
               child: Container(color: Colors.black.withAlpha(120)),
             ),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerEnd,
               child: PricingRuleEditorDrawer(
                 loungeId: loungeId,
                 existingRule: _selectedRuleForEdit,
                 onClose: _closeDrawer,
+                canSubmit: () =>
+                    mounted &&
+                    context.operationalLoungeId() == loungeId &&
+                    canManagePricing,
               ),
             ),
           ],

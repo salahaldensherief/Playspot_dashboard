@@ -6,7 +6,8 @@ import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
@@ -31,6 +32,7 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
   bool _isSubmitting = false;
   String? _activityId;
   late final RoomActivityPricingCubit _pricing;
+  late final BranchOperationGuard _guard;
 
   String _activityLabel(RoomActivityRate activity) {
     final base = _playMode == 'multi'
@@ -50,8 +52,12 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
   @override
   void initState() {
     super.initState();
-    _pricing = RoomActivityPricingCubit(sl<RoomRepository>(), widget.room.id)
-      ..load();
+    _guard = BranchOperationGuard.capture(context, widget.room.loungeId);
+    _pricing = RoomActivityPricingCubit(
+      sl<RoomRepository>(),
+      widget.room.id,
+      canAccess: () => _guard.allows('sessions_control'),
+    )..load();
   }
 
   @override
@@ -63,11 +69,15 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
   }
 
   Future<void> _start() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting ||
+        !_guard.allows('sessions_control') ||
+        _pricing.state.busy ||
+        _pricing.state.error != null) {
+      return;
+    }
 
     final allowOpenTime =
-        context.read<LoginCubit>().state.userLounge?.allowOpenTimeSessions ??
-        false;
+        context.operationalLounge(watch: false)?.allowOpenTimeSessions ?? false;
     if (!allowOpenTime) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -115,6 +125,10 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    context.watch<PermissionsCubit>();
+    if (!_guard.allows('sessions_control')) {
+      return AlertDialog(content: Text(AppStrings.unauthorizedAccessMsg));
+    }
     final room = widget.room;
 
     return BlocBuilder<RoomActivityPricingCubit, RoomActivityPricingState>(

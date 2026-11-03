@@ -17,12 +17,14 @@ class PricingRuleEditorDrawer extends StatefulWidget {
   final String loungeId;
   final PricingRuleEntity? existingRule;
   final VoidCallback onClose;
+  final bool Function()? canSubmit;
 
   const PricingRuleEditorDrawer({
     super.key,
     required this.loungeId,
     this.existingRule,
     required this.onClose,
+    this.canSubmit,
   });
 
   @override
@@ -100,6 +102,7 @@ class _PricingRuleEditorDrawerState extends State<PricingRuleEditorDrawer> {
   }
 
   void _onSaveAttempt() {
+    if (widget.canSubmit?.call() == false) return;
     if (!_formKey.currentState!.validate()) return;
 
     showDialog(
@@ -109,9 +112,19 @@ class _PricingRuleEditorDrawerState extends State<PricingRuleEditorDrawer> {
   }
 
   void _executeSave() {
+    if (!mounted ||
+        widget.canSubmit?.call() == false ||
+        (widget.existingRule != null &&
+            widget.existingRule!.loungeId != widget.loungeId)) {
+      return;
+    }
     final rule = PricingRuleEntity(
       id: widget.existingRule?.id ?? '',
       loungeId: widget.loungeId,
+      roomId: widget.existingRule?.roomId,
+      spaceTypeId: widget.existingRule?.spaceTypeId,
+      isActive: widget.existingRule?.isActive ?? true,
+      priority: widget.existingRule?.priority ?? 10,
       nameAr: _nameArController.text.trim(),
       nameEn: _nameEnController.text.trim(),
       ruleType: _ruleType,
@@ -465,9 +478,16 @@ class _PricingRuleEditorDrawerState extends State<PricingRuleEditorDrawer> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      validator: (v) => v == null || double.tryParse(v) == null
-                          ? AppStrings.fieldRequired
-                          : null,
+                      validator: (v) {
+                        final value = double.tryParse(v?.trim() ?? '');
+                        return value == null ||
+                                !value.isFinite ||
+                                (_adjustmentType == 'percentage'
+                                    ? value <= -100
+                                    : value <= 0)
+                            ? AppStrings.pricingInvalidAdjustment
+                            : null;
+                      },
                     ),
                     SizedBox(height: 20.h),
 

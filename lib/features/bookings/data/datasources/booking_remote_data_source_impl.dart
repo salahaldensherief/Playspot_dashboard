@@ -400,18 +400,17 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     String? userId,
     int holdMinutes = 10,
   }) async {
-    debugPrint(
-      '🔵 [DATA_SOURCE] Calling verify_and_hold_slot for room: $roomId from $startTime to $endTime',
-    );
+    final actorId = client.auth.currentUser?.id;
+    if (actorId == null || (userId != null && userId != actorId)) {
+      throw const AuthException('Authenticated booking actor required');
+    }
     final response = await client.rpc(
       'verify_and_hold_slot',
       params: {
         'p_room_id': roomId,
         'p_start_time': startTime.toUtc().toIso8601String(),
         'p_end_time': endTime.toUtc().toIso8601String(),
-        'p_user_id': (userId != null && userId.trim().isNotEmpty)
-            ? userId.trim()
-            : null,
+        'p_user_id': actorId,
         'p_hold_minutes': holdMinutes,
       },
     );
