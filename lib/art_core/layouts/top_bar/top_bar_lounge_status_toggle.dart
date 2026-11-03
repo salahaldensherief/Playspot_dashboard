@@ -9,6 +9,7 @@ import 'package:play_spot_dashboard/features/lounges/domain/entities/lounge.dart
 import 'package:play_spot_dashboard/features/lounges/presentation/cubit/lounge_cubit.dart';
 import 'package:play_spot_dashboard/features/lounges/presentation/cubit/lounge_state.dart';
 import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 
 class TopBarLoungeStatusToggle extends StatelessWidget {
   const TopBarLoungeStatusToggle({super.key});
@@ -21,7 +22,7 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
           prev.user != curr.user || prev.userLounge != curr.userLounge,
       builder: (context, loginState) {
         final user = loginState.user;
-        final loungeId = user?.loungeId;
+        final loungeId = context.operationalLoungeId(watch: true);
         if (user == null ||
             user.isSuperAdmin ||
             loungeId == null ||
@@ -32,11 +33,12 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
         // Grants arrive independently of authentication and can be revoked.
         // Observe the provider rather than a one-time entity/GetIt lookup.
         final permissions = context.watch<PermissionsCubit>();
-        if (!permissions.hasPermission(
-          'lounge_toggle_status',
-          userRole: user.role.name,
-          userId: user.id,
-        )) {
+        if (!permissions.hasLoadedAccess(user.role.name, user.id, loungeId) ||
+            !permissions.hasPermission(
+              'lounge_toggle_status',
+              userRole: user.role.name,
+              userId: user.id,
+            )) {
           return const SizedBox.shrink();
         }
 
@@ -51,9 +53,12 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
               if (found.isNotEmpty) currentLounge = found.first;
             }
 
-            final isOpen =
-                currentLounge?.isOpen ??
-                (loginState.userLounge?.isOpen ?? true);
+            currentLounge ??= loginState.userLounge?.id == loungeId
+                ? loginState.userLounge
+                : null;
+            if (currentLounge == null) return const SizedBox.shrink();
+            final isOpen = currentLounge.isOpen;
+            final guard = BranchOperationGuard.capture(context, loungeId);
             final bool isMobile = MediaQuery.sizeOf(context).width < 600;
             final color = isOpen ? AppColors.success : AppColors.danger;
 
@@ -104,11 +109,14 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
                         alpha: 0.3,
                       ),
                       onChanged: (val) async {
+                        if (!guard.allows('lounge_toggle_status')) return;
                         await context.read<LoungeCubit>().toggleLoungeStatus(
                           loungeId,
                           val,
                         );
-                        if (context.mounted) {
+                        if (context.mounted &&
+                            guard.allows('lounge_toggle_status') &&
+                            loginState.userLounge?.id == loungeId) {
                           context.read<LoginCubit>().refreshUserLounge(
                             loungeId,
                           );

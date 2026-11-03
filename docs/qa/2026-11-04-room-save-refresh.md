@@ -15,3 +15,15 @@ distinct: no repeated mutation or invented row. No backend/financial change.
 issues. New release build and interactive retest pending. Original058 and frozen
 RC preserved. Canonical cross-stack record remains Mobile
 docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md. No push/deployment/hosted access.
+
+## Selected branch operational toggle
+
+Separate confirmed source defect: top-bar open/closed status and mutation used
+profile.loungeId even when permission context selected another branch. It now
+reads the selected authorized lounge, hides unknown status instead of assuming
+open, checks loaded permission scope and captured revision before mutation, and
+refreshes Login.userLounge only for its own matching home lounge. A B toggle never
+replaces the login's recorded A lounge. Shared-guard widget test passed including
+actual B Switch value/tap, explicit B permission, A→B→A invalidation and logout.
+Two-item analysis0issues. Source/test verified; rebuilt/browser toggle acceptance
+still pending. Refund and shift-history sibling scope work remains open.

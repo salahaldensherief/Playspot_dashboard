@@ -1,5 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/widgets.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/local_translations_loader.dart';
+import 'package:flutter/material.dart';
+import 'package:play_spot_dashboard/art_core/layouts/top_bar/top_bar_lounge_status_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,6 +26,10 @@ class _Login extends Mock implements LoginCubit {}
 class _Lounges extends Mock implements LoungeCubit {}
 
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
   testWidgets(
     'selected permission branch wins over profile; old edit remains invalid after A→B→A',
     (tester) async {
@@ -29,7 +37,11 @@ void main() {
       for (final id in ['A', 'B']) {
         when(() => repo.getUserPermissions(loungeId: id)).thenAnswer(
           (_) async => Right([
-            for (final key in ['rooms_manage', 'sessions_control'])
+            for (final key in [
+              'rooms_manage',
+              'sessions_control',
+              'lounge_toggle_status',
+            ])
               PermissionItemModel(
                 key: key,
                 nameAr: '',
@@ -67,6 +79,7 @@ void main() {
               opensAt: '',
               closesAt: '',
               allowOpenTimeSessions: true,
+              isOpen: false,
             ),
           ],
         ),
@@ -100,7 +113,21 @@ void main() {
           child: Builder(
             builder: (context) {
               scope = context;
-              return const SizedBox();
+              return EasyLocalization(
+                supportedLocales: const [Locale('en'), Locale('ar')],
+                startLocale: const Locale('en'),
+                saveLocale: false,
+                path: 'assets/translations',
+                assetLoader: const LocalTranslationsLoader(),
+                child: Builder(
+                  builder: (localized) => MaterialApp(
+                    locale: localized.locale,
+                    supportedLocales: localized.supportedLocales,
+                    localizationsDelegates: localized.localizationDelegates,
+                    home: const Scaffold(body: TopBarLoungeStatusToggle()),
+                  ),
+                ),
+              );
             },
           ),
         ),
@@ -116,6 +143,15 @@ void main() {
       expect(scope.operationalLoungeId(), 'B');
       await loadB;
       final editB = BranchOperationGuard.capture(scope, 'B');
+      when(
+        () => lounges.toggleLoungeStatus('B', true),
+      ).thenAnswer((_) async {});
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      verify(() => lounges.toggleLoungeStatus('B', true)).called(1);
+      verifyNever(() => login.refreshUserLounge('B'));
       expect(editB.canManageRooms, isTrue);
       expect(editB.allows('sessions_control'), isTrue);
       expect(
