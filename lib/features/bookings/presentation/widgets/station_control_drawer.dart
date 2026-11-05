@@ -12,6 +12,7 @@ import '../../../permissions/presentation/cubit/permissions_cubit.dart';
 import '../../../permissions/presentation/cubit/permissions_state.dart';
 import '../../../requests/presentation/client_requests_cubit.dart';
 import '../../../requests/presentation/client_requests_state.dart';
+import '../../../shifts/presentation/shift_management/shift_cubit.dart';
 import '../../domain/entities/booking.dart';
 import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
@@ -43,6 +44,7 @@ class StationControlDrawer extends StatelessWidget {
               BlocProvider.value(value: parentContext.read<DashboardCubit>()),
               BlocProvider.value(value: parentContext.read<BookingCubit>()),
               BlocProvider.value(value: parentContext.read<RoomCubit>()),
+              BlocProvider.value(value: parentContext.read<ShiftCubit>()),
               BlocProvider.value(
                 value: parentContext.read<ClientRequestsCubit>(),
               ),
