@@ -22,6 +22,8 @@ import 'package:play_spot_dashboard/features/bookings/presentation/widgets/add_b
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/add_booking_schedule_picker.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/add_booking_summary_card.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
+import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
+import 'package:play_spot_dashboard/features/analytics/presentation/lounge_stats_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_cubit.dart';
 
 class AddBookingDialog extends StatefulWidget {
@@ -221,6 +223,14 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
       final success = await bookingCubit.createBooking(booking);
       if (!mounted || !_canCreate) return;
       if (success) {
+        // A confirmed start changes operational room state. Realtime delivery
+        // may be delayed/disconnected; discard the previous room watch before
+        // reading the same captured branch again.
+        context.read<RoomCubit>().watchRooms(
+          widget.loungeId,
+          forceRefresh: true,
+        );
+        context.read<LoungeStatsCubit?>()?.fetchStats(widget.loungeId);
         Navigator.pop(context);
       } else {
         setState(() => _submitError = bookingCubit.state.errorMessage);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ import 'package:play_spot_dashboard/features/permissions/domain/use_cases/get_us
 import 'package:play_spot_dashboard/features/permissions/domain/use_cases/update_role_permission_use_case.dart';
 import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
+import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
+import 'package:play_spot_dashboard/features/analytics/presentation/lounge_stats_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,6 +40,10 @@ class _Booking extends Fake implements Booking {}
 
 class _Shift extends Mock implements ShiftCubit {}
 
+class _Rooms extends Mock implements RoomCubit {}
+
+class _Stats extends Mock implements LoungeStatsCubit {}
+
 void main() {
   setUpAll(() async {
     registerFallbackValue(DateTime(2026));
@@ -45,13 +52,18 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
   for (final language in ['ar', 'en']) {
-    for (final mode in ['denied', 'error', 'stale']) {
+    for (final mode in ['denied', 'error', 'stale', 'success', 'late']) {
       testWidgets('manual booking $mode $language', (tester) async {
         final login = _Login(),
             bookings = _Bookings(),
             repository = _Repository();
         final permissionRepo = MockPermissionsRepository();
         final shifts = _Shift();
+        final rooms = _Rooms(), stats = _Stats();
+        when(() => rooms.stream).thenAnswer((_) => const Stream.empty());
+        when(() => stats.stream).thenAnswer((_) => const Stream.empty());
+        when(() => stats.fetchStats('A')).thenAnswer((_) async {});
+        final response = Completer<bool>();
         when(() => shifts.stream).thenAnswer((_) => const Stream.empty());
         when(
           () => shifts.state,
@@ -73,9 +85,11 @@ void main() {
           const BookingState(errorMessage: 'LOCAL_TEST_CREATE_DENIED'),
         );
         when(() => bookings.repository).thenReturn(repository);
-        when(
-          () => bookings.createBooking(any()),
-        ).thenAnswer((_) async => false);
+        when(() => bookings.createBooking(any())).thenAnswer(
+          (_) => mode == 'late'
+              ? response.future
+              : Future.value(mode == 'success'),
+        );
         for (final branch in ['A', 'B']) {
           when(
             () => permissionRepo.getUserPermissions(loungeId: branch),
@@ -117,6 +131,8 @@ void main() {
               BlocProvider<BookingCubit>.value(value: bookings),
               BlocProvider<PermissionsCubit>.value(value: permissions),
               BlocProvider<ShiftCubit>.value(value: shifts),
+              BlocProvider<RoomCubit>.value(value: rooms),
+              BlocProvider<LoungeStatsCubit>.value(value: stats),
             ],
             child: EasyLocalization(
               supportedLocales: const [Locale('ar'), Locale('en')],
@@ -131,20 +147,28 @@ void main() {
                     locale: context.locale,
                     supportedLocales: context.supportedLocales,
                     localizationsDelegates: context.localizationDelegates,
-                    home: const Scaffold(
-                      body: AddBookingDialog(
-                        loungeId: 'A',
-                        quickMode: true,
-                        initialRoom: RoomEntity(
-                          id: 'room',
-                          loungeId: 'A',
-                          nameAr: 'غرفة',
-                          nameEn: 'Room',
-                          isAvailable: true,
-                          images: [],
-                          featuresAr: [],
-                          featuresEn: [],
-                          pricePerHour: 100,
+                    home: Scaffold(
+                      body: Builder(
+                        builder: (context) => TextButton(
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => const AddBookingDialog(
+                              loungeId: 'A',
+                              quickMode: true,
+                              initialRoom: RoomEntity(
+                                id: 'room',
+                                loungeId: 'A',
+                                nameAr: 'غرفة',
+                                nameEn: 'Room',
+                                isAvailable: true,
+                                images: [],
+                                featuresAr: [],
+                                featuresEn: [],
+                                pricePerHour: 100,
+                              ),
+                            ),
+                          ),
+                          child: const Text('Open test dialog'),
                         ),
                       ),
                     ),
@@ -154,6 +178,8 @@ void main() {
             ),
           ),
         );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open test dialog'));
         await tester.pumpAndSettle();
         final submit = tester
             .widgetList<AppButton>(find.byType(AppButton))
@@ -182,20 +208,44 @@ void main() {
             );
           }
           await tester.tap(find.byType(FilledButton));
+          if (mode == 'late') {
+            await tester.pump();
+            await permissions.loadUserPermissions(
+              'cashier',
+              loungeId: 'B',
+              userId: 'cashier',
+            );
+            await permissions.loadUserPermissions(
+              'cashier',
+              loungeId: 'A',
+              userId: 'cashier',
+            );
+            response.complete(true);
+          }
           await tester.pumpAndSettle();
-          expect(
-            find.text(
-              mode == 'stale'
-                  ? 'booking_create_access_required'.tr()
-                  : 'LOCAL_TEST_CREATE_DENIED',
-            ),
-            findsOneWidget,
-          );
+          if (mode != 'success' && mode != 'late') {
+            expect(
+              find.text(
+                mode == 'stale'
+                    ? 'booking_create_access_required'.tr()
+                    : 'LOCAL_TEST_CREATE_DENIED',
+              ),
+              findsOneWidget,
+            );
+          }
         }
-        if (mode == 'error') {
+        if (mode == 'error' || mode == 'success' || mode == 'late') {
           verify(() => bookings.createBooking(any())).called(1);
         } else {
           verifyNever(() => bookings.createBooking(any()));
+        }
+        if (mode == 'success') {
+          verify(() => rooms.watchRooms('A', forceRefresh: true)).called(1);
+          verify(() => stats.fetchStats('A')).called(1);
+          expect(find.byType(AddBookingDialog), findsNothing);
+        } else {
+          verifyNever(() => rooms.watchRooms(any(), forceRefresh: true));
+          verifyNever(() => stats.fetchStats(any()));
         }
         verifyNever(
           () => repository.verifyAndHoldSlot(
