@@ -7,6 +7,9 @@ import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
+import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking_price_calculator.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
@@ -53,11 +56,17 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
   bool _startSessionImmediately = true;
   bool _isSubmitting = false;
   String _playMode = 'single';
+  String? _submitError;
+  late final BranchOperationGuard _guard;
+
+  bool get _canCreate =>
+      _guard.allows('bookings.manage') || _guard.allows('bookings_create');
 
   @override
   void initState() {
     super.initState();
     _selectedRoom = widget.initialRoom;
+    _guard = BranchOperationGuard.capture(context, widget.loungeId);
     context.read<BookingCubit>().updateSelectedDuration(60);
   }
 
@@ -88,8 +97,12 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
 
   Future<void> _submit() async {
     if (_isSubmitting) return;
+    if (!_canCreate || _selectedRoom?.loungeId != widget.loungeId) return;
     if (!_formKey.currentState!.validate() || _selectedRoom == null) return;
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _submitError = null;
+    });
     try {
       if (_startSessionImmediately) {
         final confirmed = await showDialog<bool>(
@@ -117,6 +130,7 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
         );
         if (!mounted || confirmed != true) return;
       }
+      if (!_canCreate) return;
 
       if (widget.quickMode) {
         final now = DateTime.now();
@@ -138,15 +152,6 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
       final bookingCubit = context.read<BookingCubit>();
       final selectedRoom = _selectedRoom!;
 
-      final startDateTime = DateTime(
-        _selectedDate.year,
-        _selectedDate.month,
-        _selectedDate.day,
-        _startTime.hour,
-        _startTime.minute,
-      );
-      final endDateTime = startDateTime.add(Duration(minutes: durationMinutes));
-
       // 1. Local time overlap check
       final isOverlapping = bookingCubit.state.bookings.any((b) {
         if (b.roomId != selectedRoom.id ||
@@ -162,48 +167,14 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
       });
 
       if (isOverlapping) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.overlappingBookingError),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+        setState(() => _submitError = AppStrings.overlappingBookingError);
         return;
       }
 
-      // 2. Server slot verification
-      try {
-        final holdResult = await bookingCubit.repository.verifyAndHoldSlot(
-          roomId: selectedRoom.id,
-          startTime: startDateTime,
-          endTime: endDateTime,
-          holdMinutes: 10,
-        );
-        if (!mounted) return;
-        final holdFailure = holdResult.fold((failure) => failure, (_) => null);
-        if (holdFailure != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(holdFailure.message),
-              backgroundColor: AppColors.danger,
-            ),
-          );
-          return;
-        }
-      } catch (e) {
-        if (mounted) {
-          final cleanMsg = e.toString().replaceFirst('Exception: ', '');
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(cleanMsg),
-              backgroundColor: AppColors.danger,
-            ),
-          );
-        }
-        return;
-      }
-
-      if (!mounted) return;
+      // The canonical manual writer locks/checks room capacity and active holds.
+      // Customer checkout holds cannot be consumed by a walk-in (user_id=NULL);
+      // acquiring one here makes this command conflict with its own hold.
+      if (!mounted || !_canCreate) return;
       final activeShiftId = context.read<ShiftCubit>().state.activeShift?.id;
 
       // Single source of truth calculation via BookingPriceCalculator
@@ -248,8 +219,11 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
       );
 
       final success = await bookingCubit.createBooking(booking);
-      if (success && mounted) {
+      if (!mounted || !_canCreate) return;
+      if (success) {
         Navigator.pop(context);
+      } else {
+        setState(() => _submitError = bookingCubit.state.errorMessage);
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -259,6 +233,8 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    context.watch<LoginCubit>();
+    context.watch<PermissionsCubit>();
     final screenSize = MediaQuery.sizeOf(context);
     final dialogWidth = math.min(560.0, screenSize.width - 32);
 
@@ -298,6 +274,19 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
               ),
             ),
             const Divider(height: 1, color: AppColors.borderDefault),
+            if (!_canCreate || _submitError != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.r, 12.r, 20.r, 0),
+                child: Semantics(
+                  liveRegion: true,
+                  child: AppText(
+                    !_canCreate
+                        ? AppStrings.bookingCreateAccessRequired
+                        : _submitError!,
+                    color: AppColors.danger,
+                  ),
+                ),
+              ),
             Flexible(
               child: Scrollbar(
                 thumbVisibility: true,
@@ -399,7 +388,8 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
                         : AppStrings.newBooking,
                     variant: AppButtonVariant.primary,
                     isLoading: _isSubmitting,
-                    onPressed: _selectedRoom == null || _isSubmitting
+                    onPressed:
+                        !_canCreate || _selectedRoom == null || _isSubmitting
                         ? null
                         : _submit,
                   ),

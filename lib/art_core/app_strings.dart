@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 
 class AppStrings {
+  static String get bookingCreateAccessRequired =>
+      'booking_create_access_required'.tr();
   static String get activityPricing => 'activityPricing'.tr();
   static String get activitySavedHourlyRate => 'activitySavedHourlyRate'.tr();
   static String get activityPricingMode => 'activityPricingMode'.tr();

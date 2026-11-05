@@ -78,22 +78,30 @@ class QuickActionsCard extends StatelessWidget {
   }
 
   List<Widget> _buildLoungeOwnerActions(BuildContext context) {
+    final branch = context.operationalLoungeId(watch: true);
+    final guard = branch == null
+        ? null
+        : BranchOperationGuard.capture(context, branch);
+    final canCreate =
+        guard != null &&
+        (guard.allows('bookings.manage') || guard.allows('bookings_create'));
     return [
-      ActionButton(
-        icon: Icons.add_circle_outline,
-        label: AppStrings.newBooking,
-        color: AppColors.neonBlue,
-        onTap: () {
-          final loungeId = context.operationalLoungeId();
-          if (loungeId != null) {
-            showDialog(
-              context: context,
-              useRootNavigator: false,
-              builder: (context) => AddBookingDialog(loungeId: loungeId),
-            );
-          }
-        },
-      ),
+      if (canCreate)
+        ActionButton(
+          icon: Icons.add_circle_outline,
+          label: AppStrings.newBooking,
+          color: AppColors.neonBlue,
+          onTap: () {
+            final loungeId = context.operationalLoungeId();
+            if (loungeId != null) {
+              showDialog(
+                context: context,
+                useRootNavigator: false,
+                builder: (context) => AddBookingDialog(loungeId: loungeId),
+              );
+            }
+          },
+        ),
       ActionButton(
         icon: Icons.fastfood_outlined,
         label: AppStrings.extras,

@@ -1,4 +1,5 @@
 {
+  "booking_create_access_required": "Booking creation is unavailable for this branch or your access has changed. Close this form and check your permissions.",
   "room_space_types_unavailable": "Room types are unavailable. Reload the catalogue before saving.",
   "pricing_invalid_adjustment": "Use a positive multiplier/fixed rate, or a percentage greater than -100.",
   "refund_manage": "Refunds and verified returns",
