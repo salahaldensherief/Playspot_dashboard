@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../core/utils/permission_extension.dart';
+import '../../../../core/utils/operational_branch.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/login/login_cubit.dart';
 import '../../../permissions/presentation/cubit/permissions_cubit.dart';
@@ -25,6 +26,8 @@ class BookingRefundButton extends StatelessWidget {
       icon: const Icon(Icons.currency_exchange),
       label: Text(AppStrings.refundManage),
       onPressed: () {
+        final guard = BranchOperationGuard.capture(context, booking.loungeId);
+        if (!guard.allows('billing_checkout')) return;
         final login = context.read<LoginCubit>();
         final shifts = context.read<ShiftCubit>();
         final permissions = context.read<PermissionsCubit?>();
@@ -41,6 +44,7 @@ class BookingRefundButton extends StatelessWidget {
                   GetIt.I<BookingRefundRepository>(),
                   booking.id,
                   booking.loungeId,
+                  canAccess: () => guard.allows('billing_checkout'),
                 )..load(),
               ),
             ],
@@ -56,8 +60,14 @@ bool _authorized(BuildContext context, UserEntity? user, String lounge) =>
     user != null &&
     user.isActive &&
     !user.isBanned &&
-    user.loungeId == lounge &&
-    (user.isLoungeAdmin || context.hasPermission('billing_checkout'));
+    context.operationalLoungeId() == lounge &&
+    context.read<PermissionsCubit?>()?.hasLoadedAccess(
+          user.role.name,
+          user.id,
+          lounge,
+        ) ==
+        true &&
+    context.hasPermission('billing_checkout');
 
 class BookingRefundDialog extends StatefulWidget {
   final Booking booking;
@@ -72,6 +82,7 @@ class _BookingRefundDialogState extends State<BookingRefundDialog> {
       _evidence = TextEditingController();
   String? _collection, _request;
   bool _override = false, _attested = false;
+  BranchOperationGuard? _guard;
   @override
   void dispose() {
     _amount.dispose();
@@ -94,7 +105,10 @@ class _BookingRefundDialogState extends State<BookingRefundDialog> {
         shift?.status == 'open' &&
         shift?.loungeId == widget.booking.loungeId &&
         shift?.cashierId == user?.id;
-    final allowed = _authorized(context, user, widget.booking.loungeId);
+    _guard ??= BranchOperationGuard.capture(context, widget.booking.loungeId);
+    final allowed =
+        _guard!.allows('billing_checkout') &&
+        _authorized(context, user, widget.booking.loungeId);
     return BlocBuilder<BookingRefundCubit, BookingRefundState>(
       builder: (context, state) {
         final cubit = context.read<BookingRefundCubit>(),
@@ -319,7 +333,7 @@ class _BookingRefundDialogState extends State<BookingRefundDialog> {
           ),
           actions: [
             TextButton(
-              onPressed: state.busy ? null : () => cubit.load(),
+              onPressed: state.busy || !allowed ? null : () => cubit.load(),
               child: Text(AppStrings.retry),
             ),
             TextButton(

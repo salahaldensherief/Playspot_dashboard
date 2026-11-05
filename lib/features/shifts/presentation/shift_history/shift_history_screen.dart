@@ -13,6 +13,8 @@ import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
 import 'package:play_spot_dashboard/core/utils/permission_extension.dart';
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
 
 import '../../domain/entities/shift_entity.dart';
@@ -33,15 +35,28 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
   String _filterPeriod = 'all';
   String _filterStatus = 'all';
   String _searchQuery = '';
+  String? _requestedScope;
+
+  void _refreshHistory() {
+    if (!mounted) return;
+    final user = context.read<LoginCubit>().state.user;
+    final scope = context.operationalLoungeId();
+    if (user == null ||
+        !user.isActive ||
+        user.isBanned ||
+        (!user.isSuperAdmin && scope == null) ||
+        !context.hasPermission('shifts_view')) {
+      return;
+    }
+    _requestedScope = scope ?? 'global';
+    context.read<ShiftCubit>().fetchShiftHistory(loungeId: scope);
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<LoginCubit>().state.user;
-      context.read<ShiftCubit>().fetchShiftHistory(
-        loungeId: user?.isStaff == true ? user?.loungeId : null,
-      );
+      _refreshHistory();
     });
   }
 
@@ -89,16 +104,41 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final scope = context.operationalLoungeId(watch: true);
+    final user = context.watch<LoginCubit>().state.user;
+    final permissions = context.watch<PermissionsCubit>();
+    final allowed =
+        user != null &&
+        user.isActive &&
+        !user.isBanned &&
+        context.hasPermission('shifts_view') &&
+        (user.isSuperAdmin ||
+            scope != null &&
+                permissions.hasLoadedAccess(user.role.name, user.id, scope));
+    if (!allowed) {
+      return Center(child: Text(AppStrings.unauthorizedAccessMsg));
+    }
+    if (_requestedScope != (scope ?? 'global')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshHistory());
+    }
     final isCompact = MediaQuery.sizeOf(context).width < 700;
     return Padding(
       padding: EdgeInsets.all(isCompact ? 12.r : 24.r),
       child: BlocBuilder<ShiftCubit, ShiftState>(
         builder: (context, state) {
-          if (state.status.isLoading && state.shifts.isEmpty) {
+          if (state.status.isLoading ||
+              _requestedScope != (scope ?? 'global')) {
             return const TableShimmer(columns: 9);
           }
 
-          final filteredShifts = _applyFilters(state.shifts);
+          final filteredShifts = _applyFilters(
+            state.shifts
+                .where(
+                  (s) =>
+                      scope != null ? s.loungeId == scope : user.isSuperAdmin,
+                )
+                .toList(),
+          );
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,19 +150,17 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
                   text: AppStrings.refresh,
                   icon: Icons.refresh,
                   variant: AppButtonVariant.outlined,
-                  onPressed: () {
-                    final user = context.read<LoginCubit>().state.user;
-                    context.read<ShiftCubit>().fetchShiftHistory(
-                      loungeId: user?.isStaff == true ? user?.loungeId : null,
-                    );
-                  },
+                  onPressed: _refreshHistory,
                 ),
               ),
               SizedBox(height: 16.h),
 
               ShiftKpiCards(
                 shifts: filteredShifts,
-                activeShift: state.activeShift,
+                activeShift:
+                    scope != null && state.activeShift?.loungeId != scope
+                    ? null
+                    : state.activeShift,
               ),
 
               ShiftFiltersBar(
@@ -141,14 +179,7 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
                         icon: Icons.history_toggle_off_rounded,
                         title: AppStrings.noShiftHistoryFound,
                         actionText: AppStrings.refresh,
-                        onActionTextPressed: () {
-                          final user = context.read<LoginCubit>().state.user;
-                          context.read<ShiftCubit>().fetchShiftHistory(
-                            loungeId: user?.isStaff == true
-                                ? user?.loungeId
-                                : null,
-                          );
-                        },
+                        onActionTextPressed: _refreshHistory,
                       )
                     : isCompact
                     ? ListView.separated(
@@ -408,6 +439,11 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
   }
 
   void _showDetailsModal(BuildContext context, ShiftEntity shift) {
+    final scope = context.operationalLoungeId();
+    if ((scope != null && scope != shift.loungeId) ||
+        !context.hasPermission('shifts_view')) {
+      return;
+    }
     final cubit = context.read<ShiftCubit>();
     showDialog(
       context: context,
@@ -422,6 +458,19 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
     var notes = '';
     final user = context.read<LoginCubit>().state.user;
     final cubit = context.read<ShiftCubit>();
+    final permissions = context.read<PermissionsCubit>();
+    final revision = permissions.state.accessRevision;
+    final scope = context.operationalLoungeId();
+    bool canApprove() =>
+        context.mounted &&
+        context.read<LoginCubit>().state.user?.isActive == true &&
+        context.read<LoginCubit>().state.user?.isBanned == false &&
+        context.read<LoginCubit>().state.user?.id == user?.id &&
+        permissions.state.accessRevision == revision &&
+        context.hasPermission('shifts_approve') &&
+        (scope == shift.loungeId ||
+            (scope == null && user?.isSuperAdmin == true));
+    if (!canApprove()) return;
 
     showDialog(
       context: context,
@@ -472,11 +521,12 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
                   AppButton(
                     text: AppStrings.approve,
                     onPressed: () {
+                      if (!canApprove()) return;
                       cubit.approveShift(
                         shift.id,
                         user?.id ?? '',
                         notes.trim().isEmpty ? null : notes.trim(),
-                        loungeId: user?.isStaff == true ? user?.loungeId : null,
+                        loungeId: scope,
                       );
                       Navigator.pop(dialogContext);
                     },

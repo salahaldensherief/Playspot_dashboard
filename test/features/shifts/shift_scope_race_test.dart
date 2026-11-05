@@ -46,6 +46,78 @@ void main() {
   });
 
   test(
+    'history A → B → A ignores earlier responses and filters foreign rows',
+    () async {
+      final old = Completer<Either<Failure, List<ShiftEntity>>>();
+      when(
+        () => repository.getShiftHistory(loungeId: 'A'),
+      ).thenAnswer((_) => old.future);
+      when(() => repository.getShiftHistory(loungeId: 'B')).thenAnswer(
+        (_) async => Right([
+          ShiftEntity(
+            id: 'B',
+            loungeId: 'B',
+            cashierId: 'cashier',
+            startingCash: 0,
+            status: 'closed',
+            startTime: DateTime(2030),
+          ),
+          ShiftEntity(
+            id: 'foreign',
+            loungeId: 'A',
+            cashierId: 'cashier',
+            startingCash: 0,
+            status: 'closed',
+            startTime: DateTime(2030),
+          ),
+        ]),
+      );
+      final pending = cubit.fetchShiftHistory(loungeId: 'A');
+      await cubit.fetchShiftHistory(loungeId: 'B');
+      expect(cubit.state.shifts.map((s) => s.id), ['B']);
+      when(() => repository.getShiftHistory(loungeId: 'A')).thenAnswer(
+        (_) async => Right([
+          ShiftEntity(
+            id: 'new-A',
+            loungeId: 'A',
+            cashierId: 'cashier',
+            startingCash: 0,
+            status: 'closed',
+            startTime: DateTime(2030),
+          ),
+        ]),
+      );
+      await cubit.fetchShiftHistory(loungeId: 'A');
+      old.complete(const Right([]));
+      await pending;
+      expect(cubit.state.shifts.map((s) => s.id), ['new-A']);
+    },
+  );
+  test('history response after logout reset is ignored', () async {
+    final response = Completer<Either<Failure, List<ShiftEntity>>>();
+    when(
+      () => repository.getShiftHistory(loungeId: 'A'),
+    ).thenAnswer((_) => response.future);
+    final pending = cubit.fetchShiftHistory(loungeId: 'A');
+    cubit.resetToInitial();
+    response.complete(
+      Right([
+        ShiftEntity(
+          id: 'A',
+          loungeId: 'A',
+          cashierId: 'cashier',
+          startingCash: 0,
+          status: 'closed',
+          startTime: DateTime(2030),
+        ),
+      ]),
+    );
+    await pending;
+    expect(cubit.state.shifts, isEmpty);
+    expect(cubit.state.status, ShiftStatus.initial);
+  });
+
+  test(
     'no active overview preserves the state that exposes owner open shift',
     () async {
       await cubit.checkActiveShift('lounge');

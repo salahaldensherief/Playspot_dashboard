@@ -84,6 +84,34 @@ Matcher failure(RefundFailureKind kind) =>
     isA<RefundFailure>().having((e) => e.kind, 'kind', kind);
 
 void main() {
+  test(
+    'refund guard revocation prevents subsequent writes and hides late reads',
+    () async {
+      final repository = _Repository();
+      var permitted = true;
+      final cubit = BookingRefundCubit(
+        repository,
+        'booking',
+        'lounge',
+        canAccess: () => permitted,
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.fresh, true);
+      permitted = false;
+      await cubit.initiate('collection', 2000, 'reason', false);
+      expect(repository.calls, 0);
+      await cubit.load();
+      expect(cubit.state.error, RefundFailureKind.denied);
+      expect(cubit.state.summary, isNull);
+      permitted = true;
+      final pending = cubit.load();
+      permitted = false;
+      await pending;
+      expect(cubit.state.error, RefundFailureKind.denied);
+      expect(cubit.state.summary, isNull);
+    },
+  );
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
   test(

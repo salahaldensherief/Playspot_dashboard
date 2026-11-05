@@ -18,10 +18,19 @@ class BookingRefundState {
 class BookingRefundCubit extends Cubit<BookingRefundState> {
   final BookingRefundRepository repository;
   final String bookingId, loungeId;
-  BookingRefundCubit(this.repository, this.bookingId, this.loungeId)
-    : super(const BookingRefundState());
+  final bool Function()? canAccess;
+  BookingRefundCubit(
+    this.repository,
+    this.bookingId,
+    this.loungeId, {
+    this.canAccess,
+  }) : super(const BookingRefundState());
 
   Future<void> load() async {
+    if (canAccess?.call() == false) {
+      emit(const BookingRefundState(error: RefundFailureKind.denied));
+      return;
+    }
     if (state.busy) return;
     emit(
       BookingRefundState(
@@ -34,8 +43,18 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
   }
 
   Future<void> _refresh(RefundReceipt? receipt) async {
+    if (canAccess?.call() == false) {
+      if (!isClosed) {
+        emit(const BookingRefundState(error: RefundFailureKind.denied));
+      }
+      return;
+    }
     try {
       final summary = await repository.summary(bookingId, loungeId);
+      if (!isClosed && canAccess?.call() == false) {
+        emit(const BookingRefundState(error: RefundFailureKind.denied));
+        return;
+      }
       if (!isClosed) {
         emit(
           BookingRefundState(summary: summary, receipt: receipt, fresh: true),
@@ -43,6 +62,10 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
       }
     } catch (e) {
       if (!isClosed) {
+        if (canAccess?.call() == false) {
+          emit(const BookingRefundState(error: RefundFailureKind.denied));
+          return;
+        }
         emit(
           BookingRefundState(
             summary: state.summary,
@@ -58,6 +81,7 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
     Future<RefundReceipt> Function(BookingRefundSummary) action,
   ) async {
     if (state.busy ||
+        canAccess?.call() == false ||
         !state.fresh ||
         state.summary == null ||
         !repository.writesEnabled) {

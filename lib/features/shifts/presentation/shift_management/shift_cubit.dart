@@ -24,6 +24,7 @@ class ShiftCubit extends Cubit<ShiftState> {
   int _scopeGeneration = 0;
   int _shiftGeneration = 0;
   int _overviewGeneration = 0;
+  int _historyGeneration = 0;
   String? _loungeScope;
 
   ShiftCubit({
@@ -93,6 +94,7 @@ class ShiftCubit extends Cubit<ShiftState> {
     ++_overviewGeneration;
     if (_loungeScope != loungeId) {
       ++_scopeGeneration;
+      ++_historyGeneration;
       _loungeScope = loungeId;
       emit(const ShiftState(status: ShiftStatus.loading));
     }
@@ -331,10 +333,11 @@ class ShiftCubit extends Cubit<ShiftState> {
 
   Future<void> fetchShiftHistory({String? loungeId}) async {
     if (isClosed) return;
-    emit(state.copyWith(status: ShiftStatus.loading));
+    final generation = ++_historyGeneration;
+    emit(state.copyWith(status: ShiftStatus.loading, shifts: const []));
     final result = await repository.getShiftHistory(loungeId: loungeId);
 
-    if (isClosed) return;
+    if (isClosed || generation != _historyGeneration) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -342,8 +345,14 @@ class ShiftCubit extends Cubit<ShiftState> {
           errorMessage: failure.message,
         ),
       ),
-      (shifts) =>
-          emit(state.copyWith(status: ShiftStatus.active, shifts: shifts)),
+      (shifts) => emit(
+        state.copyWith(
+          status: ShiftStatus.active,
+          shifts: shifts
+              .where((s) => loungeId == null || s.loungeId == loungeId)
+              .toList(),
+        ),
+      ),
     );
   }
 
@@ -354,7 +363,8 @@ class ShiftCubit extends Cubit<ShiftState> {
     String? cashierId,
   }) async {
     if (isClosed) return;
-    emit(state.copyWith(status: ShiftStatus.loading));
+    final generation = ++_historyGeneration;
+    emit(state.copyWith(status: ShiftStatus.loading, shifts: const []));
     final result = await repository.getShiftReport(
       loungeId: loungeId,
       startDate: startDate,
@@ -362,7 +372,7 @@ class ShiftCubit extends Cubit<ShiftState> {
       cashierId: cashierId,
     );
 
-    if (isClosed) return;
+    if (isClosed || generation != _historyGeneration) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -370,8 +380,14 @@ class ShiftCubit extends Cubit<ShiftState> {
           errorMessage: failure.message,
         ),
       ),
-      (shifts) =>
-          emit(state.copyWith(status: ShiftStatus.active, shifts: shifts)),
+      (shifts) => emit(
+        state.copyWith(
+          status: ShiftStatus.active,
+          shifts: shifts
+              .where((s) => loungeId == null || s.loungeId == loungeId)
+              .toList(),
+        ),
+      ),
     );
   }
 
@@ -506,10 +522,11 @@ class ShiftCubit extends Cubit<ShiftState> {
     String? loungeId,
   }) async {
     if (isClosed) return;
+    final scopeGeneration = _scopeGeneration;
     emit(state.copyWith(status: ShiftStatus.loading));
 
     final result = await repository.approveShift(shiftId, managerId, notes);
-    if (isClosed) return;
+    if (isClosed || scopeGeneration != _scopeGeneration) return;
 
     result.fold(
       (failure) => emit(
@@ -526,6 +543,7 @@ class ShiftCubit extends Cubit<ShiftState> {
   }
 
   void resetToInitial() {
+    ++_historyGeneration;
     ++_scopeGeneration;
     ++_shiftGeneration;
     ++_overviewGeneration;

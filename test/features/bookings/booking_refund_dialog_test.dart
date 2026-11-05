@@ -17,12 +17,16 @@ import 'package:play_spot_dashboard/features/bookings/presentation/widgets/booki
 import '../../support/local_translations_loader.dart';
 import 'booking_refund_contract_test.dart' show testSummary;
 import 'package:play_spot_dashboard/features/audit/presentation/widgets/audit_labels.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_state.dart';
 
 class _Login extends Mock implements LoginCubit {}
 
 class _Shifts extends Mock implements ShiftCubit {}
 
 class _Repository extends Mock implements BookingRefundRepository {}
+
+class _Permissions extends Mock implements PermissionsCubit {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +43,33 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         final login = _Login(), shifts = _Shifts(), repository = _Repository();
+        final permissions = _Permissions();
+        when(() => permissions.state).thenReturn(
+          const PermissionsState(
+            status: PermissionsStatus.success,
+            accessStatus: PermissionsStatus.success,
+            userRole: 'owner',
+            userId: 'owner',
+            loungeId: 'lounge',
+          ),
+        );
+        when(() => permissions.stream).thenAnswer((_) => const Stream.empty());
+        when(
+          () => permissions.accessLoungeIdFor(
+            'owner',
+            fallbackLoungeId: 'home-A',
+          ),
+        ).thenReturn('lounge');
+        when(
+          () => permissions.hasLoadedAccess('owner', 'owner', 'lounge'),
+        ).thenReturn(true);
+        when(
+          () => permissions.hasPermission(
+            'billing_checkout',
+            userRole: 'owner',
+            userId: 'owner',
+          ),
+        ).thenReturn(true);
         when(() => login.state).thenReturn(
           const LoginState(
             status: LoginStatus.authenticated,
@@ -47,7 +78,7 @@ void main() {
               email: 'synthetic@example.invalid',
               name: 'Synthetic',
               role: UserRole.owner,
-              loungeId: 'lounge',
+              loungeId: 'home-A',
             ),
           ),
         );
@@ -94,6 +125,7 @@ void main() {
                 home: MultiBlocProvider(
                   providers: [
                     BlocProvider<LoginCubit>.value(value: login),
+                    BlocProvider<PermissionsCubit>.value(value: permissions),
                     BlocProvider<ShiftCubit>.value(value: shifts),
                     BlocProvider.value(value: cubit),
                   ],
