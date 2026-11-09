@@ -13,6 +13,12 @@ class ShellRouteResolver {
     required String location,
     required bool isSuperAdmin,
   }) {
+    if (!isSuperAdmin && location.startsWith(RouterKeys.loungeAdminKnowledge)) {
+      return ShellRouteInfo(
+        activeRoute: RouterKeys.loungeAdminKnowledge,
+        title: AppStrings.knowledgeCatalog,
+      );
+    }
     if (isSuperAdmin) {
       if (location.startsWith(RouterKeys.superAdminDashboard)) {
         return ShellRouteInfo(

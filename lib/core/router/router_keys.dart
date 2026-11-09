@@ -20,6 +20,8 @@ class RouterKeys {
   static const String superAdminTickets = '/super-admin/tickets';
   static const String superAdminSystemSettings = '/super-admin/system-settings';
 
+  static const String loungeAdminKnowledge = '/lounge-admin/knowledge';
+
   // Lounge Admin
   static const String loungeOnboarding = '/onboarding';
   static const String kycPending = '/kyc-pending';

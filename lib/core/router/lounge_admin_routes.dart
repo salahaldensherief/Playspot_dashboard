@@ -1,3 +1,4 @@
+import '../../features/knowledge/presentation/knowledge_catalog_page.dart';
 import '../../features/offline_cashier/presentation/offline_workspace_page.dart';
 import '../../features/offline_cashier/presentation/offline_workspace_cubit.dart';
 import '../../features/offline_cashier/presentation/cashier_conflict_cubit.dart';
@@ -50,6 +51,15 @@ import 'package:play_spot_dashboard/features/pricing/presentation/pricing_screen
 
 List<RouteBase> getLoungeAdminRoutes(LoginCubit authCubit) {
   return [
+    GoRoute(
+      path: RouterKeys.loungeAdminKnowledge,
+      pageBuilder: (context, state) => NoTransitionPage(
+        child: KnowledgeCatalogPage(
+          role: authCubit.state.user?.role ?? UserRole.staff,
+          initialTopic: state.uri.queryParameters['topic'],
+        ),
+      ),
+    ),
     GoRoute(
       path: RouterKeys.loungeAdminDashboard,
       pageBuilder: (context, state) {

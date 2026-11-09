@@ -195,6 +195,12 @@ class SidebarNavigationItems extends StatelessWidget {
           onTap: () => context.go(RouterKeys.loungeAdminProfile),
         ),
       SidebarItem(
+        icon: Icons.menu_book_outlined,
+        label: AppStrings.knowledgeCatalog,
+        isActive: activeRoute == RouterKeys.loungeAdminKnowledge,
+        onTap: () => context.go(RouterKeys.loungeAdminKnowledge),
+      ),
+      SidebarItem(
         icon: Icons.headset_mic_outlined,
         label: AppStrings.supportAndHelp,
         isActive: activeRoute == RouterKeys.loungeAdminSupport,

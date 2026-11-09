@@ -1,3 +1,4 @@
+import '../../features/knowledge/presentation/contextual_knowledge_button.dart';
 import 'package:flutter/material.dart';
 import 'package:play_spot_dashboard/core/responsive/app_breakpoints.dart';
 import '../theme/app_colors.dart';
@@ -87,6 +88,7 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                         const TopBarAudioToggle(),
                         const TopBarNotificationBell(),
                       ],
+                      const ContextualKnowledgeButton(),
                       const TopBarUserProfile(),
                     ],
                   ),
@@ -159,6 +161,7 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                           const TopBarNotificationBell(),
                           const SizedBox(width: 12),
                         ],
+                        const ContextualKnowledgeButton(),
                         const TopBarUserProfile(),
                       ],
                     ),

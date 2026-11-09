@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 
 class AppStrings {
+  static String get knowledgeCatalog => 'knowledge_catalog'.tr();
+  static String knowledgeText(String key) => key.tr();
   static String get bookingCreateAccessRequired =>
       'booking_create_access_required'.tr();
   static String get activityPricing => 'activityPricing'.tr();
