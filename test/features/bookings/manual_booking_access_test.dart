@@ -23,6 +23,7 @@ import 'package:play_spot_dashboard/features/permissions/presentation/cubit/perm
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
 import 'package:play_spot_dashboard/features/analytics/presentation/lounge_stats_cubit.dart';
+import 'package:play_spot_dashboard/features/analytics/presentation/dashboard_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,6 +45,8 @@ class _Rooms extends Mock implements RoomCubit {}
 
 class _Stats extends Mock implements LoungeStatsCubit {}
 
+class _Dashboard extends Mock implements DashboardCubit {}
+
 void main() {
   setUpAll(() async {
     registerFallbackValue(DateTime(2026));
@@ -60,6 +63,8 @@ void main() {
         final permissionRepo = MockPermissionsRepository();
         final shifts = _Shift();
         final rooms = _Rooms(), stats = _Stats();
+        final dashboard = _Dashboard();
+        when(() => dashboard.stream).thenAnswer((_) => const Stream.empty());
         when(() => rooms.stream).thenAnswer((_) => const Stream.empty());
         when(() => stats.stream).thenAnswer((_) => const Stream.empty());
         when(() => stats.fetchStats('A')).thenAnswer((_) async {});
@@ -133,6 +138,7 @@ void main() {
               BlocProvider<ShiftCubit>.value(value: shifts),
               BlocProvider<RoomCubit>.value(value: rooms),
               BlocProvider<LoungeStatsCubit>.value(value: stats),
+              BlocProvider<DashboardCubit>.value(value: dashboard),
             ],
             child: EasyLocalization(
               supportedLocales: const [Locale('ar'), Locale('en')],
@@ -242,10 +248,22 @@ void main() {
         if (mode == 'success') {
           verify(() => rooms.watchRooms('A', forceRefresh: true)).called(1);
           verify(() => stats.fetchStats('A')).called(1);
+          verify(
+            () => dashboard.startWatchingActiveSessions(
+              loungeId: 'A',
+              forceRefresh: true,
+            ),
+          ).called(1);
           expect(find.byType(AddBookingDialog), findsNothing);
         } else {
           verifyNever(() => rooms.watchRooms(any(), forceRefresh: true));
           verifyNever(() => stats.fetchStats(any()));
+          verifyNever(
+            () => dashboard.startWatchingActiveSessions(
+              loungeId: any(named: 'loungeId'),
+              forceRefresh: true,
+            ),
+          );
         }
         verifyNever(
           () => repository.verifyAndHoldSlot(

@@ -24,6 +24,7 @@ import 'package:play_spot_dashboard/features/bookings/presentation/widgets/add_b
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
 import 'package:play_spot_dashboard/features/analytics/presentation/lounge_stats_cubit.dart';
+import 'package:play_spot_dashboard/features/analytics/presentation/dashboard_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_cubit.dart';
 
 class AddBookingDialog extends StatefulWidget {
@@ -231,6 +232,10 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
           forceRefresh: true,
         );
         context.read<LoungeStatsCubit?>()?.fetchStats(widget.loungeId);
+        context.read<DashboardCubit?>()?.startWatchingActiveSessions(
+          loungeId: widget.loungeId,
+          forceRefresh: true,
+        );
         Navigator.pop(context);
       } else {
         setState(() => _submitError = bookingCubit.state.errorMessage);
