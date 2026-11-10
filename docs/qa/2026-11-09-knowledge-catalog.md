@@ -1,7 +1,7 @@
 # Integrated Dashboard knowledge catalog — 9 November 2026
 
 Local implementation and isolated authenticated OWNER browser acceptance.
-No hosted compatibility, deployment or cashier-profile browser acceptance claimed.
+No hosted compatibility or deployment claimed. See fresh cashier acceptance below.
 12 AR/EN articles in the authenticated lounge shell, searchable by all query words,
 with topic filters, role relevance and contextual top-bar links. Owners/managers
 see configuration guidance; cashiers/staff see operational guidance. Help grants
@@ -32,3 +32,20 @@ Verification:
   895bb592822857a1d3d06ea8e415eb6633758e5a35e80ac3184cd221a141363e.
   Artifact metadata pins public local API56821; known hosted/service-role refs absent.
 - No CI/remote/hosted compatibility or Android acceptance claimed.
+
+## Fresh cashier browser acceptance — 10 November 2026
+
+Authenticated using the existing private synthetic cashier at local API56821,
+in the real main.dart build6ff8dd2a on127.0.0.1:51780. No account/permission change.
+Sidebar help is visible. Actual /lounge-admin/knowledge displays9 operational
+articles; owner-only room setup, pricing configuration and employee permissions
+are absent. Expanded Cash collection and receipts renders correctly in Arabic
+RTL and English LTR at1280×800, including own open shift, canonical server receipt
+and reuse of the same operation after a lost response. No collection executed.
+
+Inspected captures: D:/PlaySpotFilmCapture/M55-20261110/
+core-cashier-knowledge-ar-6ff8dd2a.png and
+core-cashier-knowledge-en-6ff8dd2a.png. Owner contextual-link/search acceptance
+above remains unchanged. Existing5 tests/analysis/build are reused because no
+runtime source changed. This verifies help visibility/role presentation, not
+backend authorization enforcement or a new financial journey. No CI/hosted claim.
