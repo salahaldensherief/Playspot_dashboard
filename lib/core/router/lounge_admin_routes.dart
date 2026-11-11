@@ -57,6 +57,7 @@ List<RouteBase> getLoungeAdminRoutes(LoginCubit authCubit) {
         child: KnowledgeCatalogPage(
           role: authCubit.state.user?.role ?? UserRole.staff,
           initialTopic: state.uri.queryParameters['topic'],
+          initialArticleId: state.uri.queryParameters['article'],
         ),
       ),
     ),

@@ -1,7 +1,8 @@
-import '../../features/knowledge/presentation/contextual_knowledge_button.dart';
+﻿import '../../features/knowledge/presentation/contextual_knowledge_button.dart';
 import 'package:flutter/material.dart';
 import 'package:play_spot_dashboard/core/responsive/app_breakpoints.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
+import '../theme/theme_mode_controller.dart';
 import 'top_bar/top_bar_audio_toggle.dart';
 import 'top_bar/top_bar_branch_switcher.dart';
 import 'top_bar/top_bar_lounge_status_toggle.dart';
@@ -27,6 +28,7 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final isMobile = AppBreakpoints.isMobile(context);
     final isCompact = MediaQuery.sizeOf(context).width < 1024;
     final horizontalPadding = isMobile ? 12.0 : 24.0;
@@ -34,9 +36,9 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 64),
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      decoration: const BoxDecoration(
-        color: AppColors.scaffoldBackground,
-        border: Border(bottom: BorderSide(color: AppColors.divider)),
+      decoration: BoxDecoration(
+        color: colors.canvas,
+        border: Border(bottom: BorderSide(color: colors.border)),
       ),
       child: isCompact
           ? Padding(
@@ -49,9 +51,9 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       if (showMenuButton)
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.menu,
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                           ),
                           onPressed: () => Scaffold.of(context).openDrawer(),
                         ),
@@ -61,10 +63,10 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontFamily: 'Tajawal',
                           ),
                         ),
@@ -88,6 +90,7 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                         const TopBarAudioToggle(),
                         const TopBarNotificationBell(),
                       ],
+                      const _ThemeModeButton(),
                       const ContextualKnowledgeButton(),
                       const TopBarUserProfile(),
                     ],
@@ -105,9 +108,9 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       if (showMenuButton) ...[
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.menu,
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                           ),
                           onPressed: () => Scaffold.of(context).openDrawer(),
                         ),
@@ -122,10 +125,10 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                           title,
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontFamily: 'Orbitron',
                             fontFamilyFallback: ['Tajawal'],
                           ),
@@ -161,7 +164,8 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                           const TopBarNotificationBell(),
                           const SizedBox(width: 12),
                         ],
-                        const ContextualKnowledgeButton(),
+                        const _ThemeModeButton(),
+                      const ContextualKnowledgeButton(),
                         const TopBarUserProfile(),
                       ],
                     ),
@@ -175,3 +179,29 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(_defaultHeight);
 }
+
+class _ThemeModeButton extends StatelessWidget {
+  const _ThemeModeButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ThemeModeController.instance,
+      builder: (context, _) {
+        final mode = ThemeModeController.instance.mode;
+        final (icon, label) = switch (mode) {
+          ThemeMode.system => (Icons.brightness_auto, 'System theme'),
+          ThemeMode.light => (Icons.light_mode, 'Light theme'),
+          ThemeMode.dark => (Icons.dark_mode, 'Dark theme'),
+        };
+        return IconButton(
+          tooltip: label,
+          onPressed: () => ThemeModeController.instance.cycle(),
+          icon: Icon(icon),
+        );
+      },
+    );
+  }
+}
+
+

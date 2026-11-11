@@ -1,15 +1,97 @@
+import 'package:equatable/equatable.dart';
+import '../../../core/router/router_keys.dart';
 import '../../auth/domain/entities/user_entity.dart';
+import 'entities/knowledge_revision_meta.dart';
+import 'entities/knowledge_screenshot_meta.dart';
+import 'entities/knowledge_verification_status.dart';
+import 'knowledge_search_service.dart';
 
 /// Local teaching content. Reading it never grants permission to an operation.
-class KnowledgeArticle {
-  const KnowledgeArticle(this.id, this.topic, {this.ownerOnly = false});
+class KnowledgeArticle extends Equatable {
+  const KnowledgeArticle(
+    this.id,
+    this.topic, {
+    this.ownerOnly = false,
+    this.applicableRoles = const [
+      UserRole.superAdmin,
+      UserRole.owner,
+      UserRole.manager,
+      UserRole.cashier,
+      UserRole.staff,
+    ],
+    this.applicablePermissions = const [],
+    this.relatedRoutes = const [],
+    this.relatedTopicIds = const [],
+    this.keywordsAr = const [],
+    this.keywordsEn = const [],
+    this.screenshots = const [],
+    this.verificationStatus =
+        KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    this.maintainerReferences = const [],
+    this.revision = const KnowledgeRevisionMeta(
+      version: '2.0.0',
+      updatedDate: '2026-11-10',
+      baselineCommit: 'f16d21fae11a6b2c7f421a21c5549fa91fe6ea15',
+    ),
+  });
+
   final String id;
   final String topic;
   final bool ownerOnly;
+  final List<UserRole> applicableRoles;
+  final List<String> applicablePermissions;
+  final List<String> relatedRoutes;
+  final List<String> relatedTopicIds;
+  final List<String> keywordsAr;
+  final List<String> keywordsEn;
+  final List<KnowledgeScreenshotMeta> screenshots;
+  final KnowledgeVerificationStatus verificationStatus;
+  final List<String> maintainerReferences;
+  final KnowledgeRevisionMeta revision;
+
   String get titleKey => 'knowledge_${id}_title';
   String get bodyKey => 'knowledge_${id}_body';
-  bool relevantTo(UserRole role) =>
-      !ownerOnly || role == UserRole.owner || role == UserRole.manager;
+  String get whatCanIDoKey => 'knowledge_${id}_what_can_i_do';
+  String get prerequisitesKey => 'knowledge_${id}_prerequisites';
+  String get stepsKey => 'knowledge_${id}_steps';
+  String get expectedResultKey => 'knowledge_${id}_expected';
+  String get warningsKey => 'knowledge_${id}_warnings';
+  String get commonErrorsKey => 'knowledge_${id}_errors';
+  String get troubleshootingKey => 'knowledge_${id}_troubleshooting';
+
+  bool relevantTo(
+    UserRole role, {
+    bool Function(String permissionKey)? hasPermission,
+  }) {
+    if (role == UserRole.user) return false;
+    if (!ownerOnly ||
+        role == UserRole.owner ||
+        role == UserRole.manager ||
+        role == UserRole.superAdmin) {
+      return true;
+    }
+    if (hasPermission != null && applicablePermissions.isNotEmpty) {
+      return applicablePermissions.any(hasPermission);
+    }
+    return false;
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    topic,
+    ownerOnly,
+    applicableRoles,
+    applicablePermissions,
+    relatedRoutes,
+    relatedTopicIds,
+    keywordsAr,
+    keywordsEn,
+    screenshots,
+    verificationStatus,
+    maintainerReferences,
+    revision,
+  ];
 }
 
 const knowledgeTopics = [
@@ -22,42 +104,726 @@ const knowledgeTopics = [
   'permissions',
   'recovery',
 ];
+
 const knowledgeArticles = [
-  KnowledgeArticle('rooms', 'rooms', ownerOnly: true),
-  KnowledgeArticle('branches', 'rooms'),
-  KnowledgeArticle('pricing', 'pricing', ownerOnly: true),
-  KnowledgeArticle('bookings', 'bookings'),
-  KnowledgeArticle('manual', 'bookings'),
-  KnowledgeArticle('sessions', 'sessions'),
-  KnowledgeArticle('collection', 'payments'),
-  KnowledgeArticle('proof', 'payments'),
-  KnowledgeArticle('refunds', 'payments'),
-  KnowledgeArticle('shifts', 'shifts'),
-  KnowledgeArticle('permissions', 'permissions', ownerOnly: true),
-  KnowledgeArticle('recovery', 'recovery'),
+  KnowledgeArticle(
+    'rooms',
+    'rooms',
+    ownerOnly: true,
+    applicableRoles: [UserRole.superAdmin, UserRole.owner, UserRole.manager],
+    applicablePermissions: ['rooms_manage', 'rooms_view'],
+    relatedRoutes: [RouterKeys.loungeAdminRooms],
+    relatedTopicIds: ['branches', 'pricing', 'sessions'],
+    keywordsAr: [
+      'غرفة',
+      'غرف',
+      'أوضة',
+      'اوضه',
+      'أوض',
+      'معدات',
+      'شاشة',
+      'ذراع',
+      'دراعات',
+      'بلايستيشن',
+      'كمبيوتر',
+      'بلياردو',
+      'سعة',
+      'صيانة',
+      'نوع المساحة',
+    ],
+    keywordsEn: [
+      'room',
+      'rooms',
+      'station',
+      'equipment',
+      'console',
+      'pc',
+      'screen',
+      'controller',
+      'capacity',
+      'maintenance',
+      'space type',
+      'vip',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_rooms_en',
+        topicId: 'rooms',
+        sourceScreen: '/lounge-admin/rooms (RoomDialog & RoomManagementPage)',
+        language: 'en',
+        role: 'owner',
+        captureDate: '2026-11-03',
+        applicableVersion: 'f16d21fa',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'rooms_B_en.jpg',
+        captionKey: 'knowledge_rooms_shot_caption',
+      ),
+      KnowledgeScreenshotMeta(
+        id: 'shot_rooms_ar',
+        topicId: 'rooms',
+        sourceScreen: '/lounge-admin/rooms (RoomDialog & RoomManagementPage)',
+        language: 'ar',
+        role: 'owner',
+        captureDate: '2026-11-03',
+        applicableVersion: 'f16d21fa',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'rooms_B_ar.jpg',
+        captionKey: 'knowledge_rooms_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/rooms/presentation/pages/room_management_page.dart',
+      'lib/features/rooms/presentation/widgets/room_dialog.dart',
+      'lib/features/rooms/presentation/widgets/room_resource_type.dart',
+      'lib/features/rooms/domain/entities/room_entity.dart',
+    ],
+  ),
+  KnowledgeArticle(
+    'branches',
+    'rooms',
+    ownerOnly: false,
+    applicablePermissions: ['lounge_toggle_status', 'lounge_profile_edit'],
+    relatedRoutes: [
+      RouterKeys.loungeAdminDashboard,
+      RouterKeys.loungeAdminProfile,
+    ],
+    relatedTopicIds: ['rooms', 'permissions', 'shifts', 'recovery'],
+    keywordsAr: [
+      'فرع',
+      'فروع',
+      'صالة',
+      'تبديل الفرع',
+      'بداية العمل',
+      'تسجيل الدخول',
+      'مفتوح',
+      'مغلق',
+      'لوحة التحكم',
+      'مؤشرات',
+      'أوضة',
+      'غرفة',
+    ],
+    keywordsEn: [
+      'branch',
+      'branches',
+      'lounge',
+      'switch branch',
+      'getting started',
+      'initial setup',
+      'open closed status',
+      'dashboard',
+      'kpi',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_branch_switch_en',
+        topicId: 'branches',
+        sourceScreen: '/lounge-admin/dashboard (TopBarBranchSwitcher)',
+        language: 'en',
+        role: 'owner',
+        captureDate: '2026-11-03',
+        applicableVersion: 'f16d21fa',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'branch_A_after_B_en.jpg',
+        captionKey: 'knowledge_branches_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/art_core/layouts/top_bar/top_bar_branch_switcher.dart',
+      'lib/art_core/layouts/top_bar/top_bar_lounge_status_toggle.dart',
+      'lib/core/utils/operational_branch.dart',
+    ],
+  ),
+  KnowledgeArticle(
+    'pricing',
+    'pricing',
+    ownerOnly: true,
+    applicableRoles: [UserRole.superAdmin, UserRole.owner, UserRole.manager],
+    applicablePermissions: ['pricing.manage', 'pricing_manage', 'rooms_manage'],
+    relatedRoutes: [RouterKeys.loungeAdminPricing, RouterKeys.loungeAdminRooms],
+    relatedTopicIds: ['rooms', 'bookings', 'manual'],
+    keywordsAr: [
+      'سعر',
+      'أسعار',
+      'اسعار',
+      'تسعير',
+      'نشاط',
+      'أنشطة',
+      'انشطه',
+      'لعبة',
+      'ألعاب',
+      'العاب',
+      'موحد',
+      'مختلط',
+      'عربون',
+      'تأمين',
+      'تامين',
+      'كوتشينة',
+    ],
+    keywordsEn: [
+      'price',
+      'pricing',
+      'rate',
+      'activity',
+      'activities',
+      'game',
+      'games',
+      'unified',
+      'mixed',
+      'activity_specific',
+      'deposit',
+      'snapshot',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_pricing_mixed_en',
+        topicId: 'pricing',
+        sourceScreen: '/lounge-admin/rooms (RoomActivityPricingDialog)',
+        language: 'en',
+        role: 'owner',
+        captureDate: '2026-11-05',
+        applicableVersion: 'f16d21fa',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'owner-custom-mixed80-20261105.jpg',
+        captionKey: 'knowledge_pricing_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/rooms/presentation/widgets/room_activity_pricing_dialog.dart',
+      'lib/features/pricing/presentation/pricing_screen.dart',
+      'docs/qa/2026-11-02-activity-pricing.md',
+    ],
+  ),
+  KnowledgeArticle(
+    'bookings',
+    'bookings',
+    ownerOnly: false,
+    applicablePermissions: ['bookings.view', 'bookings_view', 'reports.view'],
+    relatedRoutes: [
+      RouterKeys.loungeAdminLiveOps,
+      RouterKeys.loungeAdminReports,
+      RouterKeys.loungeAdminDashboard,
+    ],
+    relatedTopicIds: ['manual', 'pricing', 'sessions', 'collection'],
+    keywordsAr: [
+      'حجز',
+      'حجوزات',
+      'غرفة',
+      'أوضة',
+      'اوضه',
+      'نشاط',
+      'لعبة',
+      'سعر',
+      'عربون',
+      'تأمين',
+      'تامين',
+      'تقارير',
+      'تقرير',
+      'إيراد',
+      'اشغال',
+      'إشغال',
+      'فاتورة',
+    ],
+    keywordsEn: [
+      'booking',
+      'bookings',
+      'room-first',
+      'room',
+      'activity',
+      'deposit',
+      'quote',
+      'reports',
+      'monthly reports',
+      'kpi',
+      'occupancy',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_bookings_kpi_en',
+        topicId: 'bookings',
+        sourceScreen: '/lounge-admin/live-operations (BookingsPage & KPI bar)',
+        language: 'en',
+        role: 'owner',
+        captureDate: '2026-11-09',
+        applicableVersion: 'fc23eb53',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'fc23-owner-live-kpi-3-without-refresh-20261109.jpg',
+        captionKey: 'knowledge_bookings_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/bookings/presentation/pages/bookings_page.dart',
+      'lib/features/bookings/presentation/pages/booking_history_page.dart',
+      'lib/features/analytics/presentation/widgets/cockpit_kpi_grid.dart',
+    ],
+  ),
+  KnowledgeArticle(
+    'manual',
+    'bookings',
+    ownerOnly: false,
+    applicablePermissions: ['bookings.manage', 'bookings_manage'],
+    relatedRoutes: [RouterKeys.loungeAdminLiveOps],
+    relatedTopicIds: ['bookings', 'sessions', 'collection', 'permissions'],
+    keywordsAr: [
+      'حجز',
+      'حجز يدوي',
+      'يدوي',
+      'عميل مباشر',
+      'حجز جديد',
+      'غرفة',
+      'أوضة',
+      'اوضه',
+      'جلسة',
+      'تشغيل',
+      'دفع',
+      'سعر',
+      'تأمين',
+      'صلاحيات',
+    ],
+    keywordsEn: [
+      'manual',
+      'manual booking',
+      'walk-in',
+      'new booking',
+      'room',
+      'duration',
+      'immediate start',
+      'unpaid',
+      'bookings.manage',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_manual_guard_en',
+        topicId: 'manual',
+        sourceScreen: '/lounge-admin/live-operations (AddBookingDialog)',
+        language: 'en',
+        role: 'cashier',
+        captureDate: '2026-11-09',
+        applicableVersion: 'fc23eb53',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'fc23-manual-permission-guard-20261109.jpg',
+        captionKey: 'knowledge_manual_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/bookings/presentation/widgets/add_booking_dialog.dart',
+      'docs/qa/2026-11-05-manual-booking-command.md',
+    ],
+  ),
+  KnowledgeArticle(
+    'sessions',
+    'sessions',
+    ownerOnly: false,
+    applicablePermissions: [
+      'bookings_view',
+      'sessions_control',
+      'rooms_manage',
+    ],
+    relatedRoutes: [
+      RouterKeys.loungeAdminLiveOps,
+      RouterKeys.loungeAdminDashboard,
+    ],
+    relatedTopicIds: ['manual', 'collection', 'rooms', 'recovery'],
+    keywordsAr: [
+      'جلسة',
+      'جلسات',
+      'تشغيل',
+      'بدء',
+      'إنهاء',
+      'انهاء',
+      'قفل الجلسة',
+      'وقت مفتوح',
+      'تمديد',
+      'تبديل الغرفة',
+      'غرفة',
+      'أوضة',
+      'اوضه',
+      'العمليات الحية',
+      'إدارة الجلسة',
+    ],
+    keywordsEn: [
+      'session',
+      'sessions',
+      'start',
+      'end',
+      'open time',
+      'extend',
+      'swap room',
+      'live operations',
+      'manage session',
+      'occupied',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_session_ended_unpaid',
+        topicId: 'sessions',
+        sourceScreen: '/lounge-admin/live-operations (StationControlDrawer)',
+        language: 'en',
+        role: 'cashier',
+        captureDate: '2026-11-05',
+        applicableVersion: '28618fe4',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'cashier-completed-unpaid-28618fe4-20261105.jpg',
+        captionKey: 'knowledge_sessions_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/bookings/presentation/widgets/station_control_drawer.dart',
+      'lib/features/bookings/presentation/widgets/session_control_actions_state.dart',
+      'lib/features/bookings/presentation/widgets/open_time_session_dialog.dart',
+    ],
+  ),
+  KnowledgeArticle(
+    'collection',
+    'payments',
+    ownerOnly: false,
+    applicablePermissions: [
+      'billing_checkout',
+      'pos_checkout',
+      'billing_apply_discount',
+    ],
+    relatedRoutes: [
+      RouterKeys.loungeAdminLiveOps,
+      RouterKeys.loungeAdminShifts,
+      RouterKeys.loungeAdminPayouts,
+    ],
+    relatedTopicIds: ['shifts', 'proof', 'refunds', 'sessions', 'recovery'],
+    keywordsAr: [
+      'تحصيل',
+      'قبض',
+      'دفع',
+      'كاش',
+      'نقدي',
+      'إيصال',
+      'ايصال',
+      'فاتورة',
+      'فاتوره',
+      'وردية',
+      'شيفت',
+      'خصم',
+      'جلسة',
+      'إنهاء',
+    ],
+    keywordsEn: [
+      'collect',
+      'collection',
+      'cash',
+      'payment',
+      'receipt',
+      'server receipt',
+      'invoice',
+      'discount',
+      'shift',
+      'checkout_booking_cash_atomic',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_collection_paid_drawer',
+        topicId: 'collection',
+        sourceScreen:
+            '/lounge-admin/live-operations (StationControlDrawer Paid)',
+        language: 'en',
+        role: 'cashier',
+        captureDate: '2026-11-05',
+        applicableVersion: '24e78730',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename:
+            'cashier-drawer-paid-no-recollect-24e78730-20261105.jpg',
+        captionKey: 'knowledge_collection_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/bookings/presentation/widgets/booking_details_dialog.dart',
+      'lib/features/bookings/presentation/widgets/session_control_actions_state.dart',
+      'lib/features/bookings/data/datasources/cash_checkout_operation_store.dart',
+      'docs/qa/2026-10-25-atomic-cash-checkout-integration.md',
+    ],
+  ),
+  KnowledgeArticle(
+    'proof',
+    'payments',
+    ownerOnly: false,
+    applicablePermissions: ['billing_checkout', 'pos_checkout'],
+    relatedRoutes: [
+      RouterKeys.loungeAdminLiveOps,
+      RouterKeys.loungeAdminProfile,
+    ],
+    relatedTopicIds: ['collection', 'bookings', 'refunds', 'recovery'],
+    keywordsAr: [
+      'إثبات',
+      'اثبات',
+      'تحويل',
+      'انستاباي',
+      'محفظة',
+      'سكرين',
+      'صورة التحويل',
+      'عربون',
+      'تأمين',
+      'تامين',
+      'تحصيل',
+      'قبض',
+      'دفع',
+      'إيصال',
+      'فاتورة',
+      'وردية',
+      'شيفت',
+    ],
+    keywordsEn: [
+      'proof',
+      'transfer',
+      'instapay',
+      'wallet',
+      'screenshot',
+      'deposit',
+      'verification',
+      'destination',
+      'receipt',
+      'payment',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_proof_recovered_en',
+        topicId: 'proof',
+        sourceScreen: 'ManualPaymentVerificationDialog / Proof Viewer',
+        language: 'en',
+        role: 'cashier',
+        captureDate: '2026-11-05',
+        applicableVersion: 'f4abadd0',
+        requiresRecaptureAfterRedesign: true,
+        captureFilename: 'room-first-proof-recovered-en-20261105.jpg',
+        captionKey: 'knowledge_proof_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/bookings/presentation/widgets/manual_payment_verification_dialog.dart',
+      'docs/qa/2026-10-25-atomic-cash-checkout-integration.md',
+    ],
+  ),
+  KnowledgeArticle(
+    'refunds',
+    'payments',
+    ownerOnly: false,
+    applicablePermissions: ['billing_checkout', 'pos_checkout'],
+    relatedRoutes: [RouterKeys.loungeAdminLiveOps, RouterKeys.loungeAdminAudit],
+    relatedTopicIds: ['collection', 'proof', 'shifts', 'recovery'],
+    keywordsAr: [
+      'استرداد',
+      'مرتجع',
+      'استرجاع',
+      'رد الفلوس',
+      'إلغاء',
+      'الغاء',
+      'دفع',
+      'إيصال',
+      'فاتورة',
+      'وردية',
+      'شيفت',
+    ],
+    keywordsEn: [
+      'refund',
+      'refunds',
+      'return',
+      'cancellation',
+      'cancel',
+      'cash return',
+      'receipt',
+      'payment',
+    ],
+    screenshots: [],
+    verificationStatus: KnowledgeVerificationStatus.incompleteFeature,
+    maintainerReferences: [
+      'lib/features/bookings/presentation/widgets/booking_refund_dialog.dart',
+      'lib/features/bookings/data/repositories/booking_refund_repository_impl.dart',
+      'docs/qa/2026-11-01-canonical-refunds.md',
+    ],
+  ),
+  KnowledgeArticle(
+    'shifts',
+    'shifts',
+    ownerOnly: false,
+    applicablePermissions: [
+      'shift_start',
+      'shifts_open_own',
+      'shift_close',
+      'shifts_blind_close',
+      'shifts_view',
+      'shifts_approve',
+    ],
+    relatedRoutes: [
+      RouterKeys.loungeAdminShifts,
+      RouterKeys.loungeAdminLiveOps,
+    ],
+    relatedTopicIds: ['collection', 'refunds', 'permissions', 'recovery'],
+    keywordsAr: [
+      'وردية',
+      'ورديات',
+      'شيفت',
+      'شفت',
+      'فتح وردية',
+      'إغلاق الوردية',
+      'قفل الشيفت',
+      'مطابقة',
+      'عهدة',
+      'عهده',
+      'درج',
+      'مصروفات',
+      'تحصيل',
+      'قبض',
+      'إيصال',
+      'موظف',
+    ],
+    keywordsEn: [
+      'shift',
+      'shifts',
+      'open shift',
+      'close shift',
+      'blind close',
+      'reconciliation',
+      'starting cash',
+      'expenses',
+      'discrepancy',
+      'approve shift',
+    ],
+    screenshots: [
+      KnowledgeScreenshotMeta(
+        id: 'shot_cashier_shift_ar',
+        topicId: 'shifts',
+        sourceScreen: '/lounge-admin/knowledge (Active Shift Banner AR)',
+        language: 'ar',
+        role: 'cashier',
+        captureDate: '2026-11-10',
+        applicableVersion: '6ff8dd2a',
+        requiresRecaptureAfterRedesign: false,
+        captureFilename: 'core-cashier-knowledge-ar-6ff8dd2a.png',
+        captionKey: 'knowledge_shifts_shot_caption',
+      ),
+    ],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/shifts/presentation/shift_history/shift_history_screen.dart',
+      'lib/features/shifts/presentation/shift_management/widgets/open_shift_dialog.dart',
+      'lib/features/shifts/presentation/shift_management/widgets/close_shift_dialog.dart',
+      'lib/art_core/layouts/top_bar/top_bar_shift_indicator.dart',
+    ],
+  ),
+  KnowledgeArticle(
+    'permissions',
+    'permissions',
+    ownerOnly: true,
+    applicableRoles: [UserRole.superAdmin, UserRole.owner, UserRole.manager],
+    applicablePermissions: ['staff_management', 'staff_manage'],
+    relatedRoutes: [RouterKeys.loungeAdminStaff],
+    relatedTopicIds: ['branches', 'shifts', 'manual', 'recovery'],
+    keywordsAr: [
+      'صلاحيات',
+      'صلاحية',
+      'موظف',
+      'موظفين',
+      'فريق العمل',
+      'أدوار',
+      'دور',
+      'مالك',
+      'مدير',
+      'كاشير',
+      'حظر',
+      'وصول',
+    ],
+    keywordsEn: [
+      'permission',
+      'permissions',
+      'staff',
+      'employee',
+      'employees',
+      'role',
+      'roles',
+      'owner',
+      'manager',
+      'cashier',
+      'access',
+    ],
+    screenshots: [],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/staff/presentation/staff_management/staff_screen.dart',
+      'lib/features/staff/presentation/staff_management/widgets/staff_permissions_dialog.dart',
+      'lib/features/permissions/data/data_sources/default_role_permissions_catalog.dart',
+      'docs/qa/2026-10-25-owner-staff-permissions.md',
+    ],
+  ),
+  KnowledgeArticle(
+    'recovery',
+    'recovery',
+    ownerOnly: false,
+    applicablePermissions: ['bookings_view', 'billing_checkout'],
+    relatedRoutes: [
+      RouterKeys.loungeAdminLiveOps,
+      RouterKeys.loungeAdminOffline,
+      RouterKeys.loungeAdminSupport,
+    ],
+    relatedTopicIds: ['collection', 'proof', 'shifts', 'branches', 'sessions'],
+    keywordsAr: [
+      'خطأ',
+      'أخطاء',
+      'مشكلة',
+      'استرجاع',
+      'تعليق',
+      'فصل النت',
+      'أوفلاين',
+      'تحديث',
+      'صلاحيات',
+      'شيفت',
+      'تحصيل',
+      'إيصال',
+    ],
+    keywordsEn: [
+      'error',
+      'errors',
+      'recovery',
+      'troubleshooting',
+      'timeout',
+      'offline',
+      'network',
+      'retry',
+      'denied',
+      'stale',
+    ],
+    screenshots: [],
+    verificationStatus: KnowledgeVerificationStatus.verifiedCurrentBehavior,
+    maintainerReferences: [
+      'lib/features/offline_cashier/presentation/offline_workspace_page.dart',
+      'lib/core/utils/operational_branch.dart',
+      'docs/qa/2026-11-05-branch-financial-context.md',
+    ],
+  ),
 ];
+
+KnowledgeArticle? findKnowledgeArticleById(String? id) {
+  if (id == null || id.trim().isEmpty) return null;
+  for (final article in knowledgeArticles) {
+    if (article.id == id.trim()) return article;
+  }
+  return null;
+}
 
 List<KnowledgeArticle> searchKnowledge({
   required UserRole role,
   required String query,
   String? topic,
   required String Function(String) translate,
+  bool Function(String permissionKey)? hasPermission,
 }) {
-  final words = query
-      .trim()
-      .toLowerCase()
-      .split(RegExp(r'\s+'))
-      .where((word) => word.isNotEmpty);
-  return knowledgeArticles
-      .where((article) {
-        if (!article.relevantTo(role) ||
-            (topic != null && article.topic != topic)) {
-          return false;
-        }
-        final text =
-            '${translate(article.titleKey)} ${translate(article.bodyKey)}'
-                .toLowerCase();
-        return words.every(text.contains);
-      })
-      .toList(growable: false);
+  return KnowledgeSearchService.search(
+    role: role,
+    query: query,
+    topic: topic,
+    translate: translate,
+    hasPermission: hasPermission,
+  );
 }

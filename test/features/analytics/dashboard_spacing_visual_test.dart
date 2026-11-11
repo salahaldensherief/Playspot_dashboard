@@ -26,6 +26,8 @@ import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_state.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_cubit.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_cubit.dart';
+import 'package:play_spot_dashboard/features/permissions/presentation/cubit/permissions_state.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_state.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_cubit.dart';
 import 'package:play_spot_dashboard/features/shifts/presentation/shift_management/shift_state.dart';
@@ -43,6 +45,8 @@ class _Rooms extends Mock implements RoomCubit {}
 class _Requests extends Mock implements ClientRequestsCubit {}
 
 class _Shift extends Mock implements ShiftCubit {}
+
+class _Permissions extends Mock implements PermissionsCubit {}
 
 class _Translations extends AssetLoader {
   static final data = <String, Map<String, dynamic>>{};
@@ -87,7 +91,7 @@ void main() {
             user: UserEntity(
               id: 'fixture-owner',
               email: 'fixture@example.invalid',
-              name: 'مالك الصالة',
+              name: 'Ã™â€¦Ã˜Â§Ã™â€žÃ™Æ’ Ã˜Â§Ã™â€žÃ˜ÂµÃ˜Â§Ã™â€žÃ˜Â©',
               role: UserRole.owner,
               loungeId: 'fixture-lounge',
             ),
@@ -156,6 +160,21 @@ void main() {
           () => shifts.state,
         ).thenReturn(const ShiftState(status: ShiftStatus.initial));
         when(() => shifts.stream).thenAnswer((_) => const Stream.empty());
+        final permissions = _Permissions();
+        when(() => permissions.state).thenReturn(
+          const PermissionsState(
+            status: PermissionsStatus.success,
+            accessStatus: PermissionsStatus.success,
+            userRole: 'owner',
+            userId: 'fixture-owner',
+            loungeId: 'fixture-lounge',
+            userPermissions: {
+              'bookings.manage': true,
+              'bookings_create': true,
+            },
+          ),
+        );
+        when(() => permissions.stream).thenAnswer((_) => const Stream.empty());
         final capture = GlobalKey();
         final design = width < 600
             ? const Size(390, 844)
@@ -197,17 +216,20 @@ void main() {
                           value: requests,
                         ),
                         BlocProvider<ShiftCubit>.value(value: shifts),
+                        BlocProvider<PermissionsCubit>.value(value: permissions),
                       ],
-                      child: Scaffold(
-                        body: SingleChildScrollView(
-                          child: RepaintBoundary(
-                            key: capture,
-                            child: ColoredBox(
-                              color: AppColors.scaffoldBackground,
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: LoungeDashboardSections(
-                                  onRefresh: () {},
+                      child: RepaintBoundary(
+                        key: capture,
+                        child: Scaffold(
+                          body: SingleChildScrollView(
+                            child: RepaintBoundary(
+                              child: ColoredBox(
+                                color: AppColors.scaffoldBackground,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: LoungeDashboardSections(
+                                    onRefresh: () {},
+                                  ),
                                 ),
                               ),
                             ),
@@ -222,6 +244,24 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final earlyOutput = Platform.environment['PLAYSPOT_SCREENSHOT_DIR'];
+        if (earlyOutput != null) {
+          await tester.runAsync(() async {
+            final boundary =
+                capture.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            final image = await boundary.toImage(pixelRatio: 1);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            final dir = Directory(earlyOutput);
+            await dir.create(recursive: true);
+            await File(
+              '${dir.path}/live-operations-rtl-${width.toInt()}-text-$scale.png',
+            ).writeAsBytes(bytes!.buffer.asUint8List());
+            image.dispose();
+          });
+        }
         expect(tester.takeException(), isNull);
         expect(
           Directionality.of(
@@ -256,3 +296,5 @@ void main() {
     }
   }
 }
+
+

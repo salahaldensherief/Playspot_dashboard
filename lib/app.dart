@@ -2,7 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'art_core/theme/app_colors.dart';
+import 'art_core/theme/play_spot_theme.dart';
+import 'art_core/theme/theme_mode_controller.dart';
 import 'core/router/app_router.dart';
 import 'features/auth/presentation/login/login_cubit.dart';
 import 'core/di/di.dart';
@@ -32,6 +33,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    ThemeModeController.instance.load();
     final loginCubit = sl<LoginCubit>();
     loginCubit.checkInitialAuth();
     _appRouter = AppRouter(loginCubit);
@@ -56,28 +58,20 @@ class _MyAppState extends State<MyApp> {
           minTextAdapt: true,
           splitScreenMode: true,
           builder: (context, child) {
-            return MaterialApp.router(
-              title: 'PlaySpot Dashboard',
-              debugShowCheckedModeBanner: false,
-              scrollBehavior: const AppScrollBehavior(),
-              localizationsDelegates: context.localizationDelegates,
-              supportedLocales: context.supportedLocales,
-              locale: context.locale,
-              theme: ThemeData(
-                scaffoldBackgroundColor: AppColors.scaffoldBackground,
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: AppColors.primary,
-                  primary: AppColors.primary,
-                  onPrimary: AppColors.onPrimary,
-                  brightness: Brightness.dark,
-                ),
-                useMaterial3: true,
-                fontFamily: 'Tajawal',
-                textTheme: ThemeData.dark().textTheme.apply(
-                  fontFamily: 'Tajawal',
-                ),
+            return AnimatedBuilder(
+              animation: ThemeModeController.instance,
+              builder: (context, _) => MaterialApp.router(
+                title: 'PlaySpot Dashboard',
+                debugShowCheckedModeBanner: false,
+                scrollBehavior: const AppScrollBehavior(),
+                localizationsDelegates: context.localizationDelegates,
+                supportedLocales: context.supportedLocales,
+                locale: context.locale,
+                theme: PlaySpotTheme.light,
+                darkTheme: PlaySpotTheme.dark,
+                themeMode: ThemeModeController.instance.mode,
+                routerConfig: _appRouter.router,
               ),
-              routerConfig: _appRouter.router,
             );
           },
         );

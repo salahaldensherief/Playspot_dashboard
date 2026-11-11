@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 enum AppButtonVariant { primary, gradient, outlined, danger, text }
 
@@ -43,6 +43,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final bool isGradient = variant == AppButtonVariant.gradient;
     final bool isPrimary = variant == AppButtonVariant.primary;
     final bool isDanger = variant == AppButtonVariant.danger;
@@ -52,20 +53,20 @@ class AppButton extends StatelessWidget {
     final Color effectiveBg =
         backgroundColor ??
         (isPrimary
-            ? AppColors.neonBlue
+            ? colors.accent
             : isDanger
-            ? AppColors.danger
+            ? colors.danger
             : Colors.transparent);
 
     final Color effectiveFg =
         foregroundColor ??
-        (isPrimary && effectiveBg == AppColors.primary
-            ? AppColors.onPrimary
+        (isPrimary && effectiveBg == colors.accent
+            ? colors.onAccent
             : isPrimary || isDanger || isGradient
-            ? AppColors.textPrimary
+            ? (isDanger ? Colors.white : colors.onAccent)
             : isText
-            ? AppColors.neonBlue
-            : AppColors.textPrimary);
+            ? colors.accent
+            : colors.ink);
 
     final double effectiveRadius = borderRadius ?? 8.r;
 
@@ -108,8 +109,8 @@ class AppButton extends StatelessWidget {
     if (isGradient) {
       final Gradient effectiveGradient =
           gradient ??
-          const LinearGradient(
-            colors: [AppColors.neonBlue, AppColors.neonPurple],
+          LinearGradient(
+            colors: [colors.accent, const Color(0xFFA855F7)],
             begin: AlignmentDirectional.centerStart,
             end: AlignmentDirectional.centerEnd,
           );
@@ -122,7 +123,7 @@ class AppButton extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: onPressed == null || isLoading ? null : effectiveGradient,
             color: onPressed == null || isLoading
-                ? (disabledBackgroundColor ?? AppColors.cardBackground)
+                ? (disabledBackgroundColor ?? colors.surfaceRaised)
                 : null,
             borderRadius: BorderRadius.circular(effectiveRadius),
           ),
@@ -151,15 +152,15 @@ class AppButton extends StatelessWidget {
           backgroundColor: effectiveBg,
           foregroundColor: effectiveFg,
           disabledBackgroundColor:
-              disabledBackgroundColor ?? AppColors.cardBackground,
+              disabledBackgroundColor ?? colors.surfaceRaised,
           disabledForegroundColor:
-              disabledForegroundColor ?? AppColors.textMuted,
+              disabledForegroundColor ?? colors.inkMuted,
           padding: defaultPadding,
           minimumSize: Size(width ?? 0, math.max(height ?? 48, 48)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(effectiveRadius),
             side: isOutlined
-                ? const BorderSide(color: AppColors.borderDefault)
+                ? BorderSide(color: colors.border)
                 : BorderSide.none,
           ),
           elevation: 0,
@@ -169,3 +170,4 @@ class AppButton extends StatelessWidget {
     );
   }
 }
+

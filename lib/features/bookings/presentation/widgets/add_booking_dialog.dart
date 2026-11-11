@@ -1,3 +1,6 @@
+import '../../../auth/domain/entities/user_entity.dart';
+import '../../../knowledge/presentation/contextual_knowledge_button.dart';
+import '../../../knowledge/domain/entities/knowledge_workflow_context.dart';
 import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -275,6 +278,12 @@ class _AddBookingDialogState extends State<AddBookingDialog> {
                           : AppStrings.detailedBooking,
                       fontSize: 22.sp,
                     ),
+                  ),
+                  ContextualKnowledgeButton(
+                    workflow: KnowledgeWorkflowContext.manualBooking,
+                    role:
+                        context.read<LoginCubit>().state.user?.role ??
+                        UserRole.staff,
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),

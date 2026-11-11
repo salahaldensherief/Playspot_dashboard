@@ -1,6 +1,6 @@
+import '../../support/booking_test_access.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'dart:async';
-import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/core/error/failures.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/repositories/booking_repository.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
@@ -80,6 +79,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final access = await BookingTestAccess.create();
+    addTearDown(access.close);
     await tester.pumpWidget(
       EasyLocalization(
         supportedLocales: const [Locale('ar'), Locale('en')],
@@ -99,10 +100,12 @@ void main() {
                   BlocProvider<BookingCubit>.value(value: bookings),
                   BlocProvider<RoomCubit>.value(value: rooms),
                 ],
-                child: AddBookingDialog(
-                  loungeId: 'lounge',
-                  initialRoom: room,
-                  quickMode: quickMode,
+                child: access.wrap(
+                  AddBookingDialog(
+                    loungeId: 'lounge',
+                    initialRoom: room,
+                    quickMode: quickMode,
+                  ),
                 ),
               ),
             ),
@@ -133,14 +136,9 @@ void main() {
     testWidgets(
       'cash submission $scenario never collects or creates implicitly',
       (tester) async {
-        final delayed = Completer<Either<Failure, Map<String, dynamic>>>();
+        final delayed = Completer<bool>();
         when(
-          () => repository.verifyAndHoldSlot(
-            roomId: any(named: 'roomId'),
-            startTime: any(named: 'startTime'),
-            endTime: any(named: 'endTime'),
-            holdMinutes: 10,
-          ),
+          () => bookings.createBooking(any()),
         ).thenAnswer((_) => delayed.future);
         await mount(tester, quickMode: scenario == 'quick-cancel');
         expect(
@@ -168,15 +166,8 @@ void main() {
         await tester.tap(find.text('booking_cash_confirmation_action'.tr()));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        verify(
-          () => repository.verifyAndHoldSlot(
-            roomId: any(named: 'roomId'),
-            startTime: any(named: 'startTime'),
-            endTime: any(named: 'endTime'),
-            holdMinutes: 10,
-          ),
-        ).called(1);
-        // Repeat taps while awaiting the hold must not start another operation.
+        verify(() => bookings.createBooking(any())).called(1);
+        // Repeat taps while awaiting the canonical writer must not start another operation.
         await tester.tap(
           find.byWidgetPredicate(
             (widget) =>
@@ -196,9 +187,15 @@ void main() {
         if (scenario == 'disposed') {
           await tester.pumpWidget(const SizedBox.shrink());
         }
-        delayed.complete(const Left(ServerFailure('Slot unavailable')));
+        when(() => bookings.state).thenReturn(
+          const BookingState(
+            selectedDurationMinutes: 60,
+            errorMessage: 'Slot unavailable',
+          ),
+        );
+        delayed.complete(false);
         await tester.pump();
-        noCreate();
+        verifyNever(() => bookings.createBooking(any()));
         if (scenario == 'denied') {
           expect(find.text('Slot unavailable'), findsOneWidget);
         }

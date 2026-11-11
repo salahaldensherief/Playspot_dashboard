@@ -34,7 +34,7 @@ class BookingsCockpitStatsBar extends StatelessWidget {
           buildWhen: (prev, curr) => prev.activeShift != curr.activeShift,
           builder: (context, shiftState) {
             final activeShift = shiftState.activeShift;
-            final activeCount = bookingState.activeBookings.length;
+            final activeCount = bookingState.runningSessionCount;
             final pendingCount = bookingState.pendingBookings.length;
             final totalRevenue = bookingState.currentShiftRevenue(
               activeShift: activeShift,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 import '../../core/utils/app_validator.dart';
 import '../../core/utils/text_field_language.dart';
 
@@ -73,6 +73,7 @@ class AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveLabel = labelText ?? label;
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -80,7 +81,7 @@ class AppTextField extends StatelessWidget {
           Text(
             effectiveLabel,
             style: TextStyle(
-              color: enabled ? AppColors.textPrimary : AppColors.textSecondary,
+              color: enabled ? colors.ink : colors.inkMuted,
               fontSize: fontSize ?? 14.sp,
               fontWeight: FontWeight.w500,
             ),
@@ -117,13 +118,13 @@ class AppTextField extends StatelessWidget {
           minLines: minLines,
           maxLength: maxLength,
           style: TextStyle(
-            color: enabled ? AppColors.textPrimary : AppColors.textSecondary,
+            color: enabled ? colors.ink : colors.inkMuted,
             fontSize: fontSize ?? 14.sp,
           ),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: TextStyle(
-              color: AppColors.textSecondary,
+              color: colors.inkMuted,
               fontSize: fontSize ?? 14.sp,
             ),
             prefixIcon:
@@ -131,7 +132,7 @@ class AppTextField extends StatelessWidget {
                 (prefixIcon != null
                     ? Icon(
                         prefixIcon,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         size: 20.r,
                       )
                     : null),
@@ -139,26 +140,22 @@ class AppTextField extends StatelessWidget {
             filled: true,
             fillColor:
                 fillColor ??
-                (enabled
-                    ? AppColors.mutedBackground
-                    : AppColors.cardBackground.withAlpha(128)),
+                (enabled ? colors.surfaceSunken : colors.surfaceRaised),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.borderDefault),
+              borderSide: BorderSide(color: colors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.borderDefault),
+              borderSide: BorderSide(color: colors.border),
             ),
             disabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: BorderSide(
-                color: AppColors.borderDefault.withAlpha(128),
-              ),
+              borderSide: BorderSide(color: colors.border.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.neonBlue),
+              borderSide: BorderSide(color: colors.accent),
             ),
             contentPadding:
                 contentPadding ??

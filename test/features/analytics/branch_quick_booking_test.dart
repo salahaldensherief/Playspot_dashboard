@@ -1,3 +1,4 @@
+import '../../support/booking_test_access.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ void main() {
         final repo = MockPermissionsRepository();
         when(
           () => repo.getUserPermissions(loungeId: 'B'),
-        ).thenAnswer((_) async => const Right([]));
+        ).thenAnswer((_) async => const Right([bookingPermission]));
         final permissions = PermissionsCubit(
           getRolePermissionsUseCase: GetRolePermissionsUseCase(repo),
           getUserPermissionsUseCase: GetUserPermissionsUseCase(repo),

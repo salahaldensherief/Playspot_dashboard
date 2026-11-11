@@ -1,3 +1,4 @@
+import '../../support/booking_test_access.dart';
 import 'package:flutter/services.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_state.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_cubit.dart';
@@ -239,6 +240,8 @@ void main() {
           final rooms = _Rooms();
           when(() => rooms.state).thenReturn(const RoomState(rooms: [room]));
           when(() => rooms.stream).thenAnswer((_) => const Stream.empty());
+          final access = await BookingTestAccess.create();
+          addTearDown(access.close);
           await tester.pumpWidget(
             EasyLocalization(
               supportedLocales: const [Locale('ar'), Locale('en')],
@@ -270,9 +273,11 @@ void main() {
                             BlocProvider<RoomCubit>.value(value: rooms),
                             BlocProvider<BookingCubit>.value(value: bookings),
                           ],
-                          child: const AddBookingDialog(
-                            loungeId: 'lounge',
-                            initialRoom: room,
+                          child: access.wrap(
+                            const AddBookingDialog(
+                              loungeId: 'lounge',
+                              initialRoom: room,
+                            ),
                           ),
                         ),
                       ),

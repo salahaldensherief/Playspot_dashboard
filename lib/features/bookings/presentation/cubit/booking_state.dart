@@ -44,6 +44,9 @@ class BookingState extends Equatable {
   bool get hasPreviousPage => page > 1;
   int get totalPages => pageSize > 0 ? (totalCount / pageSize).ceil() : 0;
 
+  int get runningSessionCount =>
+      bookings.where((booking) => booking.isBookingActive()).length;
+
   /// Active Bookings: currently in-progress or upcoming (and not expired)
   List<Booking> get activeBookings => bookings
       .where(

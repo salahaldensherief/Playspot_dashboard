@@ -1,8 +1,8 @@
-import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+﻿import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class StatCard extends StatelessWidget {
   final String title;
@@ -27,16 +27,17 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final bool isPositive = (trendValue ?? 0) >= 0;
     final String trendText =
         '${isPositive ? '+' : ''}${trendValue?.toStringAsFixed(1)}%';
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -50,9 +51,9 @@ class StatCard extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                    color: colors.inkSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -60,16 +61,18 @@ class StatCard extends StatelessWidget {
                   value,
                   textDirection: valueTextDirection,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                    color: colors.ink,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 SizedBox(height: 2.h),
                 if (subtitle != null) ...[
                   Text(
                     subtitle!,
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                    style: TextStyle(color: colors.inkMuted, fontSize: 12),
                   ),
                 ] else if (trendValue != null) ...[
                   Row(
@@ -77,18 +80,14 @@ class StatCard extends StatelessWidget {
                     children: [
                       Icon(
                         isPositive ? Icons.trending_up : Icons.trending_down,
-                        color: isPositive
-                            ? AppColors.success
-                            : AppColors.danger,
+                        color: isPositive ? colors.success : colors.danger,
                         size: 13.r,
                       ),
                       SizedBox(width: 4.w),
                       Text(
                         trendText,
                         style: TextStyle(
-                          color: isPositive
-                              ? AppColors.success
-                              : AppColors.danger,
+                          color: isPositive ? colors.success : colors.danger,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -97,8 +96,8 @@ class StatCard extends StatelessWidget {
                       Text(
                         AppStrings.vsLastMonth,
                         style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 14,
+                          color: colors.inkMuted,
+                          fontSize: 12,
                         ),
                       ),
                     ],
@@ -125,3 +124,6 @@ class StatCard extends StatelessWidget {
     );
   }
 }
+
+
+
