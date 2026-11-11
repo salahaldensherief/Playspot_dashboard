@@ -1,3 +1,4 @@
+import '../../domain/services/session_clock.dart';
 import '../../domain/entities/booking.dart';
 import 'booking_json_parser.dart';
 
@@ -316,7 +317,7 @@ class BookingModel extends Booking {
       serverClockOffset:
           DateTime.tryParse(
             json['server_now_utc']?.toString() ?? '',
-          )?.difference(DateTime.now().toUtc()) ??
+          )?.difference(SessionClock.shared.now().toUtc()) ??
           Duration.zero,
       isOpenTime: json['is_open_time'] == true,
       openTimeStartedAt: json['open_time_started_at'] != null

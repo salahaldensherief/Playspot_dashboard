@@ -1,3 +1,4 @@
+import '../../domain/services/session_clock.dart';
 import 'package:flutter/material.dart';
 import 'session_ticker_notifier.dart';
 export 'session_ticker_notifier.dart';
@@ -22,5 +23,5 @@ class SessionTickerScope extends InheritedNotifier<SessionTickerNotifier> {
           .getInheritedWidgetOfExactType<SessionTickerScope>()
           ?.notifier
           ?.clock ??
-      DateTime.now;
+      SessionClock.shared.now;
 }

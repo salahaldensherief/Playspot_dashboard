@@ -1,3 +1,4 @@
+import '../services/session_clock.dart';
 import 'package:equatable/equatable.dart';
 import 'booking_status.dart';
 import 'payment_enums.dart';
@@ -432,7 +433,9 @@ class Booking extends Equatable {
     DateTime? now,
     Duration gracePeriod = const Duration(minutes: 5),
   ]) {
-    final currentTime = (now ?? DateTime.now()).add(serverClockOffset);
+    final currentTime = (now ?? SessionClock.shared.now()).add(
+      serverClockOffset,
+    );
     final holdExpiry = expiresAt;
     if (status == BookingStatus.pending && holdExpiry != null) {
       return currentTime.isAfter(holdExpiry) ||
@@ -454,12 +457,16 @@ class Booking extends Equatable {
     if (isOpenEnded) {
       final start = openTimeStartedAt ?? startDateTime;
       if (start == null) return Duration.zero;
-      final currentTime = (now ?? DateTime.now()).add(serverClockOffset);
+      final currentTime = (now ?? SessionClock.shared.now()).add(
+        serverClockOffset,
+      );
       return currentTime.difference(start);
     }
     final end = endDateTime;
     if (end == null) return Duration.zero;
-    final currentTime = (now ?? DateTime.now()).add(serverClockOffset);
+    final currentTime = (now ?? SessionClock.shared.now()).add(
+      serverClockOffset,
+    );
     return end.difference(currentTime);
   }
 }

@@ -1,3 +1,4 @@
+import '../../domain/services/session_clock.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -14,7 +15,7 @@ class SessionTickerNotifier extends ChangeNotifier {
     DateTime Function()? clock,
     Duration interval = const Duration(seconds: 1),
     bool enabled = true,
-  }) : _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? SessionClock.shared.now,
        _interval = interval {
     _now = _clock();
     setEnabled(enabled);
