@@ -135,6 +135,16 @@ void main() {
     );
     expect(SessionTimerReading.at(b, now).kind, SessionTimerKind.unavailable);
   });
+  test('impossible calendar dates do not normalize into a live session', () {
+    final b = BookingModel.fromJson({
+      'id': 'bad',
+      'date': '2026-02-30',
+      'start_time': '11:00',
+      'end_time': '12:00',
+      'status': 'in_progress',
+    });
+    expect(SessionTimerReading.at(b, now).kind, SessionTimerKind.unavailable);
+  });
   test('missing RPC schedule is unavailable instead of using today', () {
     final b = BookingModel.fromJson({
       'id': 'missing',

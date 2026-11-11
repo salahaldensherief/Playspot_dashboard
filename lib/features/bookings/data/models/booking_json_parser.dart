@@ -1,6 +1,21 @@
 import 'dart:convert';
 
 class BookingJsonParser {
+  /// Dart normalizes impossible dates; reject them before showing a live clock.
+  static DateTime? tryCalendarDate(Object? value) {
+    final raw = value?.toString() ?? '';
+    final parsed = DateTime.tryParse(raw);
+    final parts = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(raw);
+    if (parsed == null || parts == null) return null;
+    final year = int.parse(parts[1]!);
+    final month = int.parse(parts[2]!);
+    final day = int.parse(parts[3]!);
+    final check = DateTime.utc(year, month, day);
+    if (check.year != year || check.month != month || check.day != day)
+      return null;
+    return parsed;
+  }
+
   static double parseDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is num) return value.toDouble();

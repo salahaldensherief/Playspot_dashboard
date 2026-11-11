@@ -214,19 +214,19 @@ class BookingModel extends Booking {
       ),
       screenSize: (json['screen_size'] ?? roomData?['screen_size'] ?? '')
           .toString(),
-      date: DateTime.parse(
-        json['out_booking_date'] ??
-            json['date'] ??
-            DateTime.now().toIso8601String(),
-      ),
+      date:
+          BookingJsonParser.tryCalendarDate(
+            json['out_booking_date'] ?? json['date'],
+          ) ??
+          DateTime(1970),
       startTime: (json['out_start_time'] ?? json['start_time'] ?? '')
           .toString(),
       endTime: (json['out_end_time'] ?? json['end_time'] ?? '').toString(),
-      scheduledStartUtc: DateTime.tryParse(
-        json['scheduled_start_utc']?.toString() ?? '',
+      scheduledStartUtc: BookingJsonParser.tryCalendarDate(
+        json['scheduled_start_utc'],
       ),
-      scheduledEndUtc: DateTime.tryParse(
-        json['scheduled_end_utc']?.toString() ?? '',
+      scheduledEndUtc: BookingJsonParser.tryCalendarDate(
+        json['scheduled_end_utc'],
       ),
       durationMinutes: BookingJsonParser.parseInt(
         json['duration_minutes'] ??
@@ -308,11 +308,11 @@ class BookingModel extends Booking {
                 ? DateTime.tryParse(json['out_cancelled_at'].toString())
                 : null),
       hasSessionTiming:
-          DateTime.tryParse(
-                (json['date'] ?? json['out_booking_date'] ?? '').toString(),
+          BookingJsonParser.tryCalendarDate(
+                json['out_booking_date'] ?? json['date'],
               ) !=
               null ||
-          DateTime.tryParse(json['scheduled_start_utc']?.toString() ?? '') !=
+          BookingJsonParser.tryCalendarDate(json['scheduled_start_utc']) !=
               null,
       serverClockOffset:
           DateTime.tryParse(
@@ -321,10 +321,10 @@ class BookingModel extends Booking {
           Duration.zero,
       isOpenTime: json['is_open_time'] == true,
       openTimeStartedAt: json['open_time_started_at'] != null
-          ? DateTime.tryParse(json['open_time_started_at'].toString())
+          ? BookingJsonParser.tryCalendarDate(json['open_time_started_at'])
           : null,
       openTimeEndedAt: json['open_time_closed_at'] != null
-          ? DateTime.tryParse(json['open_time_closed_at'].toString())
+          ? BookingJsonParser.tryCalendarDate(json['open_time_closed_at'])
           : null,
       openTimePricingSnapshot: json['open_time_pricing_snapshot'] is Map
           ? Map<String, dynamic>.from(json['open_time_pricing_snapshot'] as Map)
