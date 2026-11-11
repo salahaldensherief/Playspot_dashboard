@@ -1,3 +1,5 @@
+import '../../domain/services/session_timer_reading.dart';
+import 'session_ticker.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -42,30 +44,26 @@ class LiveSessionTimerBox extends StatelessWidget {
     }
   }
 
-  String _formatDuration(Duration duration) {
-    final totalSeconds = duration.inSeconds.abs();
-    final hours = (totalSeconds ~/ 3600).toString().padLeft(2, '0');
-    final minutes = ((totalSeconds % 3600) ~/ 60).toString().padLeft(2, '0');
-    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-    if (totalSeconds >= 3600) {
-      return '$hours:$minutes:$seconds';
-    }
-    return '$minutes:$seconds';
-  }
-
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
-    final formattedTime = _formatDuration(remaining);
+    final reading = SessionTimerReading.at(
+      booking,
+      SessionTickerScope.nowOf(context),
+    );
+    final isExpired = reading.kind == SessionTimerKind.overtime;
+    final remaining = reading.duration;
+    final formattedTime = reading.text;
     final String durationHrs = (booking.durationMinutes / 60.0)
         .toStringAsFixed(1)
         .replaceAll('.0', '');
 
-    final String timerHeaderTitle = isExpired
-        ? AppStrings.timeExpired
-        : (booking.isOpenEnded
-              ? AppStrings.elapsedTime
-              : AppStrings.remainingTime);
+    final String timerHeaderTitle = switch (reading.kind) {
+      SessionTimerKind.elapsed => AppStrings.elapsedTime,
+      SessionTimerKind.overtime => 'cashier.overtime'.tr(),
+      SessionTimerKind.remaining => AppStrings.remainingTime,
+      SessionTimerKind.unavailable => 'cashier.unavailable'.tr(),
+    };
 
     final String subtitleText = booking.isOpenEnded
         ? '${_formatTime12Hour(booking.startTime)} • ${'cashier.open'.tr()}'
@@ -126,7 +124,7 @@ class LiveSessionTimerBox extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: AppText.subHeading(
-                      isExpired ? '-$formattedTime' : formattedTime,
+                      formattedTime,
                       fontSize: 22.sp,
                       color: accent,
                       fontWeight: FontWeight.bold,

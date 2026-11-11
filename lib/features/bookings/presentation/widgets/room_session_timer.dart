@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import '../../domain/services/session_timer_reading.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
 import '../../domain/entities/booking.dart';
@@ -12,21 +14,18 @@ class RoomSessionTimer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SessionTimeBuilder(
     builder: (context, now) {
-      final open = booking.isOpenEnded;
-      final expired = booking.isSessionExpired(now);
-      final duration = booking.remainingDuration(now);
-      final seconds = duration.inSeconds.abs();
-      final hours = (seconds ~/ 3600).toString().padLeft(2, '0');
-      final minutes = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
-      final secs = (seconds % 60).toString().padLeft(2, '0');
-      final value =
-          '${!open && duration.isNegative ? '-' : ''}'
-          '${seconds >= 3600 ? '$hours:' : ''}$minutes:$secs';
-      final label = open
-          ? '${AppStrings.openTime} · ${AppStrings.elapsedTime}'
-          : expired
-          ? AppStrings.timeExpired
-          : AppStrings.remainingTime;
+      final reading = SessionTimerReading.at(booking, now);
+      final value = reading.text;
+      final expired = reading.kind == SessionTimerKind.overtime;
+      final label = switch (reading.kind) {
+        SessionTimerKind.elapsed => [
+          AppStrings.openTime,
+          AppStrings.elapsedTime,
+        ].join(' · '),
+        SessionTimerKind.remaining => AppStrings.remainingTime,
+        SessionTimerKind.overtime => 'cashier.overtime'.tr(),
+        SessionTimerKind.unavailable => 'cashier.unavailable'.tr(),
+      };
       return Semantics(
         label: '$label $value',
         child: ExcludeSemantics(
@@ -41,7 +40,7 @@ class RoomSessionTimer extends StatelessWidget {
                   height: 1.15,
                   fontWeight: FontWeight.w800,
                   fontFeatures: const [FontFeature.tabularFigures()],
-                  color: expired && !open ? AppColors.warning : Colors.white,
+                  color: expired ? AppColors.warning : Colors.white,
                 ),
               ),
               const SizedBox(height: 3),

@@ -49,6 +49,8 @@ class BookingModel extends Booking {
     super.rejectionReason,
     super.cancelledBy,
     super.cancelledAt,
+    super.hasSessionTiming,
+    super.serverClockOffset,
     super.isOpenTime,
     super.openTimeStartedAt,
     super.openTimeEndedAt,
@@ -304,6 +306,18 @@ class BookingModel extends Booking {
           : (json['out_cancelled_at'] != null
                 ? DateTime.tryParse(json['out_cancelled_at'].toString())
                 : null),
+      hasSessionTiming:
+          DateTime.tryParse(
+                (json['date'] ?? json['out_booking_date'] ?? '').toString(),
+              ) !=
+              null ||
+          DateTime.tryParse(json['scheduled_start_utc']?.toString() ?? '') !=
+              null,
+      serverClockOffset:
+          DateTime.tryParse(
+            json['server_now_utc']?.toString() ?? '',
+          )?.difference(DateTime.now().toUtc()) ??
+          Duration.zero,
       isOpenTime: json['is_open_time'] == true,
       openTimeStartedAt: json['open_time_started_at'] != null
           ? DateTime.tryParse(json['open_time_started_at'].toString())

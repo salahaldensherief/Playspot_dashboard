@@ -1,3 +1,4 @@
+import '../../domain/services/session_timer_reading.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../domain/entities/booking.dart';
@@ -14,7 +15,9 @@ class SessionLiveClock extends StatelessWidget {
     final start = booking.startDateTime;
     if (booking.status != BookingStatus.inProgress) {
       final waiting = booking.status == BookingStatus.upcoming;
-      if (!waiting || start == null || !now.isBefore(start)) {
+      if (!waiting ||
+          start == null ||
+          !now.add(booking.serverClockOffset).isBefore(start)) {
         return SessionFact(
           label: 'cashier.sessionState'.tr(),
           value: waiting
@@ -23,24 +26,26 @@ class SessionLiveClock extends StatelessWidget {
         );
       }
     }
-    final upcoming = start != null && now.isBefore(start);
-    final duration = upcoming
-        ? start.difference(now)
-        : booking.remainingDuration(now);
-    final seconds = duration.inSeconds.abs();
-    final value =
-        '${seconds ~/ 3600}:${((seconds ~/ 60) % 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+    if (booking.status == BookingStatus.upcoming &&
+        start != null &&
+        now.add(booking.serverClockOffset).isBefore(start)) {
+      return SessionFact(
+        label: 'starts_in'.tr(),
+        value: SessionTimerReading(
+          SessionTimerKind.remaining,
+          start.difference(now.add(booking.serverClockOffset)),
+        ).text,
+      );
+    }
+    final reading = SessionTimerReading.at(booking, now);
     return SessionFact(
-      label:
-          (upcoming
-                  ? 'starts_in'
-                  : booking.isOpenEnded
-                  ? 'cashier.elapsed'
-                  : duration.isNegative
-                  ? 'cashier.overtime'
-                  : 'cashier.remaining')
-              .tr(),
-      value: value,
+      label: switch (reading.kind) {
+        SessionTimerKind.elapsed => 'cashier.elapsed'.tr(),
+        SessionTimerKind.overtime => 'cashier.overtime'.tr(),
+        SessionTimerKind.remaining => 'cashier.remaining'.tr(),
+        SessionTimerKind.unavailable => 'cashier.unavailable'.tr(),
+      },
+      value: reading.text,
     );
   }
 }

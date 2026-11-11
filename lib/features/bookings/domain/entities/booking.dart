@@ -53,6 +53,8 @@ class Booking extends Equatable {
   final String? rejectionReason;
   final String? cancelledBy;
   final DateTime? cancelledAt;
+  final bool hasSessionTiming;
+  final Duration serverClockOffset;
   final bool isOpenTime;
   final DateTime? openTimeStartedAt;
   final DateTime? openTimeEndedAt;
@@ -113,6 +115,8 @@ class Booking extends Equatable {
     this.rejectionReason,
     this.cancelledBy,
     this.cancelledAt,
+    this.hasSessionTiming = true,
+    this.serverClockOffset = Duration.zero,
     this.isOpenTime = false,
     this.openTimeStartedAt,
     this.openTimeEndedAt,
@@ -309,6 +313,8 @@ class Booking extends Equatable {
       rejectionReason: rejectionReason ?? this.rejectionReason,
       cancelledBy: cancelledBy ?? this.cancelledBy,
       cancelledAt: cancelledAt ?? this.cancelledAt,
+      hasSessionTiming: hasSessionTiming,
+      serverClockOffset: serverClockOffset,
       isOpenTime: isOpenTime ?? this.isOpenTime,
       openTimeStartedAt: openTimeStartedAt ?? this.openTimeStartedAt,
       openTimeEndedAt: openTimeEndedAt ?? this.openTimeEndedAt,
@@ -402,17 +408,12 @@ class Booking extends Equatable {
           final parsed = DateTime.tryParse(cleanEndTime);
           if (parsed != null) return parsed.toLocal();
         }
-        final parts = cleanEndTime.split(':');
-        if (parts.length >= 2) {
-          final hour = int.tryParse(parts[0]) ?? 0;
-          final minute = int.tryParse(parts[1]) ?? 0;
-          var end = DateTime(date.year, date.month, date.day, hour, minute);
-          if (start != null &&
-              (end.isBefore(start) || end.isAtSameMomentAs(start))) {
-            end = end.add(const Duration(days: 1));
-          }
-          return end;
+        var end = BookingSchedule.startAt(date, cleanEndTime);
+        if (end == null) return null;
+        if (start != null && !end.isAfter(start)) {
+          end = end.add(const Duration(days: 1));
         }
+        return end;
       } catch (_) {}
     }
 
@@ -431,7 +432,7 @@ class Booking extends Equatable {
     DateTime? now,
     Duration gracePeriod = const Duration(minutes: 5),
   ]) {
-    final currentTime = now ?? DateTime.now();
+    final currentTime = (now ?? DateTime.now()).add(serverClockOffset);
     final holdExpiry = expiresAt;
     if (status == BookingStatus.pending && holdExpiry != null) {
       return currentTime.isAfter(holdExpiry) ||
@@ -453,12 +454,12 @@ class Booking extends Equatable {
     if (isOpenEnded) {
       final start = openTimeStartedAt ?? startDateTime;
       if (start == null) return Duration.zero;
-      final currentTime = now ?? DateTime.now();
+      final currentTime = (now ?? DateTime.now()).add(serverClockOffset);
       return currentTime.difference(start);
     }
     final end = endDateTime;
     if (end == null) return Duration.zero;
-    final currentTime = now ?? DateTime.now();
+    final currentTime = (now ?? DateTime.now()).add(serverClockOffset);
     return end.difference(currentTime);
   }
 }

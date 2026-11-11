@@ -25,6 +25,7 @@ class BookingCountdownTimer extends StatelessWidget {
 
   Widget _buildCountdown(BuildContext context, DateTime now) {
     EasyLocalization.of(context);
+    now = now.add(booking.serverClockOffset);
     final start = booking.startDateTime;
     if (start == null) return const SizedBox.shrink();
 
