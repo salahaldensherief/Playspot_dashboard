@@ -166,7 +166,6 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
                     _buildFilterChip(
                       label: '${AppStrings.viewAll} (${rooms.length})',
                       value: 'all',
-                      color: AppColors.neonBlue,
                     ),
                     SizedBox(width: 8.w),
                     _buildFilterChip(
@@ -174,7 +173,6 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
                         args: [(availableCount).toString()],
                       ),
                       value: 'available',
-                      color: AppColors.success,
                     ),
                     SizedBox(width: 8.w),
                     _buildFilterChip(
@@ -182,7 +180,6 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
                         args: [(occupiedCount).toString()],
                       ),
                       value: 'occupied',
-                      color: AppColors.danger,
                     ),
                     if (maintenanceCount > 0) ...[
                       SizedBox(width: 8.w),
@@ -191,7 +188,6 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
                           args: [(maintenanceCount).toString()],
                         ),
                         value: 'maintenance',
-                        color: AppColors.warning,
                       ),
                     ],
                   ],
@@ -245,37 +241,12 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
     );
   }
 
-  Widget _buildFilterChip({
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    final isSelected = _filterType == value;
-    return InkWell(
-      onTap: () => setState(() => _filterType = value),
-      borderRadius: BorderRadius.circular(20.r),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.2)
-              : AppColors.cardBackground,
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(
-            color: isSelected ? color : AppColors.borderDefault,
-            width: isSelected ? 1.5 : 1.0,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? color : AppColors.textSecondary,
-          ),
-        ),
-      ),
+  Widget _buildFilterChip({required String label, required String value}) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: _filterType == value,
+      onSelected: (_) => setState(() => _filterType = value),
+      showCheckmark: true,
     );
   }
 }

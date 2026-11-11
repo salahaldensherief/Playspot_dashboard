@@ -122,35 +122,57 @@ class _KnowledgeCatalogPageState extends State<KnowledgeCatalogPage> {
                     AppStrings.knowledgeText('knowledge_empty'),
                   ),
                 ),
-              for (final article in results)
-                Card(
-                  child: ExpansionTile(
-                    key: ValueKey(
-                      '${context.locale}/${article.id}/${_search.text}',
+              for (final topic in knowledgeTopics)
+                if (results.any((article) => article.topic == topic))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            AppStrings.knowledgeText('knowledge_topic_$topic'),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Divider(height: 1),
+                        for (final article in results.where(
+                          (a) => a.topic == topic,
+                        ))
+                          ExpansionTile(
+                            key: ValueKey(
+                              '${context.locale}/${article.id}/${_search.text}',
+                            ),
+                            initiallyExpanded:
+                                _search.text.isNotEmpty || _topic != null,
+                            tilePadding: const EdgeInsetsDirectional.only(
+                              start: 4,
+                              end: 8,
+                            ),
+                            title: Text(
+                              AppStrings.knowledgeText(article.titleKey),
+                            ),
+                            childrenPadding:
+                                const EdgeInsetsDirectional.fromSTEB(
+                                  4,
+                                  0,
+                                  24,
+                                  16,
+                                ),
+                            expandedAlignment: AlignmentDirectional.centerStart,
+                            children: [
+                              Text(AppStrings.knowledgeText(article.bodyKey)),
+                            ],
+                          ),
+                      ],
                     ),
-                    initiallyExpanded:
-                        _search.text.isNotEmpty || _topic != null,
-                    leading: const Icon(Icons.menu_book_outlined),
-                    title: AppText.subHeading(
-                      AppStrings.knowledgeText(article.titleKey),
-                    ),
-                    subtitle: AppText.body(
-                      AppStrings.knowledgeText(
-                        'knowledge_topic_${article.topic}',
-                      ),
-                    ),
-                    childrenPadding: const EdgeInsetsDirectional.fromSTEB(
-                      16,
-                      0,
-                      16,
-                      20,
-                    ),
-                    expandedAlignment: AlignmentDirectional.centerStart,
-                    children: [
-                      AppText(AppStrings.knowledgeText(article.bodyKey)),
-                    ],
                   ),
-                ),
             ],
           ),
         ),

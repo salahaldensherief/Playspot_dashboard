@@ -1,9 +1,7 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/live_indicator_badge.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
@@ -42,258 +40,110 @@ class BookingsCockpitStatsBar extends StatelessWidget {
               activeShift: activeShift,
               userLounge: userLounge,
             );
-            final isSmallScreen = MediaQuery.sizeOf(context).width < 900;
-
-            if (isSmallScreen) {
-              return Container(
-                padding: EdgeInsets.all(14.r),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(color: AppColors.borderDefault),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const LiveIndicatorBadge(),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (onOpenRequests != null)
-                              Padding(
-                                padding: EdgeInsetsDirectional.only(end: 8.w),
-                                child: InkWell(
-                                  onTap: onOpenRequests,
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  child: Container(
-                                    padding: EdgeInsets.all(8.r),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.mutedBackground,
-                                      borderRadius: BorderRadius.circular(10.r),
-                                      border: Border.all(
-                                        color: AppColors.borderDefault,
+            final metrics = [
+              _Metric(label: AppStrings.activeSessions, value: '$activeCount'),
+              _Metric(
+                label: AppStrings.pendingRequests,
+                value: '$pendingCount',
+              ),
+              _Metric(
+                label: AppStrings.shiftRevenue,
+                value: '${totalRevenue.toStringAsFixed(0)} ${AppStrings.egp}',
+              ),
+            ];
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final wide =
+                    constraints.maxWidth >=
+                    760 * MediaQuery.textScalerOf(context).scale(14) / 14;
+                final newBooking = AppButton(
+                  text: AppStrings.newBooking,
+                  icon: Icons.add_rounded,
+                  variant: AppButtonVariant.primary,
+                  height: 44,
+                  onPressed: onNewBooking,
+                );
+                return Material(
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: wide
+                        ? Row(
+                            children: [
+                              const LiveIndicatorBadge(),
+                              const SizedBox(width: 24),
+                              for (final metric in metrics)
+                                Expanded(child: metric),
+                              newBooking,
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Wrap(
+                                spacing: 12,
+                                runSpacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  const LiveIndicatorBadge(),
+                                  if (onOpenRequests != null)
+                                    IconButton(
+                                      tooltip: AppStrings.pendingRequests,
+                                      onPressed: onOpenRequests,
+                                      icon: const Icon(
+                                        Icons.notifications_active_outlined,
                                       ),
                                     ),
-                                    child: const Icon(
-                                      Icons.notifications_active_outlined,
-                                      color: AppColors.neonBlue,
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
+                                  newBooking,
+                                ],
                               ),
-                            AppButton(
-                              text: AppStrings.newBooking,
-                              icon: Icons.add_rounded,
-                              variant: AppButtonVariant.primary,
-                              height: 38.h,
-                              onPressed: onNewBooking,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildCompactMetricCard(
-                            AppStrings.activeSessions,
-                            '$activeCount',
-                            AppColors.neonBlue,
-                            Icons.sports_esports_rounded,
+                              const Divider(height: 24),
+                              Wrap(
+                                spacing: 24,
+                                runSpacing: 12,
+                                children: metrics,
+                              ),
+                            ],
                           ),
-                          SizedBox(width: 8.w),
-                          _buildCompactMetricCard(
-                            AppStrings.pendingRequests,
-                            '$pendingCount',
-                            AppColors.warning,
-                            Icons.access_time_filled_rounded,
-                          ),
-                          SizedBox(width: 8.w),
-                          _buildCompactMetricCard(
-                            AppStrings.shiftRevenue,
-                            '${totalRevenue.toStringAsFixed(0)} ${AppStrings.egp}',
-                            AppColors.neonGreen,
-                            Icons.account_balance_wallet_rounded,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            return Container(
-              padding: EdgeInsets.all(16.r),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.cardBackground,
-                    AppColors.cardBackground.withValues(alpha: 0.9),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.borderDefault),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.neonBlue.withValues(alpha: 0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const LiveIndicatorBadge(),
-                  SizedBox(width: 14.w),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        _buildModernMetricCard(
-                          AppStrings.activeSessions,
-                          '$activeCount',
-                          AppColors.neonBlue,
-                          Icons.sports_esports_rounded,
-                        ),
-                        SizedBox(width: 12.w),
-                        _buildModernMetricCard(
-                          AppStrings.pendingRequests,
-                          '$pendingCount',
-                          AppColors.warning,
-                          Icons.access_time_filled_rounded,
-                        ),
-                        SizedBox(width: 12.w),
-                        _buildModernMetricCard(
-                          AppStrings.shiftRevenue,
-                          '${totalRevenue.toStringAsFixed(0)} ${AppStrings.egp}',
-                          AppColors.neonGreen,
-                          Icons.account_balance_wallet_rounded,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 14.w),
-                  AppButton(
-                    text: AppStrings.newBooking,
-                    icon: Icons.add_rounded,
-                    variant: AppButtonVariant.primary,
-                    height: 42.h,
-                    onPressed: onNewBooking,
-                  ),
-                ],
-              ),
+                );
+              },
             );
           },
         );
       },
     );
   }
+}
 
-  Widget _buildCompactMetricCard(
-    String title,
-    String value,
-    Color accentColor,
-    IconData icon,
-  ) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: accentColor.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16.r, color: accentColor),
-          SizedBox(width: 8.w),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 10.sp,
-                ),
-              ),
-              Text(
-                value,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12.sp,
-                ),
-              ),
-            ],
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value});
+  final String label;
+  final String value;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModernMetricCard(
-    String title,
-    String value,
-    Color accentColor,
-    IconData icon,
-  ) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: AppColors.scaffoldBackground.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: accentColor.withValues(alpha: 0.3)),
         ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(6.r),
-              decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Icon(icon, size: 16.r, color: accentColor),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10.sp,
-                    ),
-                    maxLines: 1,
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    value,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13.sp,
-                    ),
-                    maxLines: 1,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
