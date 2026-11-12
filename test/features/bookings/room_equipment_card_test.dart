@@ -295,12 +295,14 @@ void main() {
       await tester.pump();
       expect(find.text('43:00'), findsOneWidget);
       expect(find.text('17:00'), findsOneWidget);
-      expect(find.text('-01:00'), findsOneWidget);
+      expect(find.text('01:00'), findsOneWidget);
+      expect(find.text('cashier.overtime'.tr()), findsOneWidget);
+      expect(find.text('-01:00'), findsNothing);
       now = now.add(const Duration(minutes: 1));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('44:00'), findsOneWidget);
       expect(find.text('16:00'), findsOneWidget);
-      expect(find.text('-02:00'), findsOneWidget);
+      expect(find.text('02:00'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
