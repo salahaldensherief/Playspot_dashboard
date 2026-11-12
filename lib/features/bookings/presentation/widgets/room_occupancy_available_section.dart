@@ -1,12 +1,11 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
-import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
+import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/add_booking_dialog.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/open_time_session_dialog.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
@@ -24,9 +23,9 @@ class RoomOccupancyAvailableSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
-    final allowOpenTimePolicy = context.select<LoginCubit, bool>(
-      (c) => c.state.userLounge?.allowOpenTimeSessions ?? false,
-    );
+    final branch = room.openTimeEnabled ? context.operationalLounge() : null;
+    final allowOpenTimePolicy =
+        branch?.id == loungeId && branch?.allowOpenTimeSessions == true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
