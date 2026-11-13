@@ -1157,6 +1157,7 @@
   "lounge_details": "Lounge Details",
   "contact_phone": "Contact Phone",
   "owner_phone": "Owner Phone",
+  "displayed_completed_booking_value": "Displayed completed bookings value",
   "shift_revenue": "Shift Revenue",
   "start_session_immediately_title": "Start Session & Game Timer Immediately",
   "start_session_immediately_sub": "Mark the room occupied and start play immediately, without recording cash collection.",

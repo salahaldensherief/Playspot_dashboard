@@ -36,7 +36,7 @@ class BookingsCockpitStatsBar extends StatelessWidget {
             final activeShift = shiftState.activeShift;
             final activeCount = bookingState.runningSessionCount;
             final pendingCount = bookingState.pendingBookings.length;
-            final totalRevenue = bookingState.currentShiftRevenue(
+            final completedBookingValue = bookingState.currentShiftRevenue(
               activeShift: activeShift,
               userLounge: userLounge,
             );
@@ -47,8 +47,9 @@ class BookingsCockpitStatsBar extends StatelessWidget {
                 value: '$pendingCount',
               ),
               _Metric(
-                label: AppStrings.shiftRevenue,
-                value: '${totalRevenue.toStringAsFixed(0)} ${AppStrings.egp}',
+                label: AppStrings.displayedCompletedBookingValue,
+                value:
+                    '${completedBookingValue.toStringAsFixed(0)} ${AppStrings.egp}',
               ),
             ];
             return LayoutBuilder(

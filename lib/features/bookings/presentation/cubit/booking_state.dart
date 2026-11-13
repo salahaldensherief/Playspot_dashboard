@@ -110,7 +110,8 @@ class BookingState extends Equatable {
         .toList();
   }
 
-  /// Current Shift / Today Revenue
+  /// Face value of loaded completed bookings, including unpaid bookings.
+  /// This is not verified collections or shift ledger revenue.
   double currentShiftRevenue({dynamic activeShift, Lounge? userLounge}) {
     return currentShiftBookings(
       activeShift: activeShift,

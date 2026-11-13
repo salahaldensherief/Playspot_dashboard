@@ -645,6 +645,8 @@ class AppStrings {
   static String get shiftActive => 'shift_active'.tr();
   static String get noActiveShift => 'no_active_shift'.tr();
   static String get shiftRevenue => 'shift_revenue'.tr();
+  static String get displayedCompletedBookingValue =>
+      'displayed_completed_booking_value'.tr();
   static String get cashier => 'cashier.label'.tr();
   static String get startTimeLabel => 'start_time'.tr();
   static String get closeShift => 'close_shift'.tr();

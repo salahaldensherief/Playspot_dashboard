@@ -1152,6 +1152,7 @@
   "lounge_details": "بيانات الفرع",
   "contact_phone": "رقم هاتف الفرع",
   "owner_phone": "رقم هاتف المالك",
+  "displayed_completed_booking_value": "قيمة الحجوزات المنتهية المعروضة",
   "shift_revenue": "إيراد الوردية",
   "start_session_immediately_title": "بدء الجلسة وعّد الوقت فوراً عند الحفظ",
   "start_session_immediately_sub": "ستصبح الغرفة مشغولة ويبدأ الوقت فورًا، دون تسجيل تحصيل نقدي.",
