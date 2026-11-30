@@ -119,7 +119,7 @@ class ShellRouteResolver {
       } else if (location.startsWith(RouterKeys.loungeAdminRooms)) {
         return ShellRouteInfo(
           activeRoute: RouterKeys.loungeAdminRooms,
-          title: AppStrings.manageRoomsDesc,
+          title: AppStrings.rooms,
         );
       } else if (location.startsWith(RouterKeys.loungeAdminExtras)) {
         return ShellRouteInfo(

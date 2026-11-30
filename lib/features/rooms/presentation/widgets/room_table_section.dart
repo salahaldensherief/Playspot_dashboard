@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import '../cubit/room_cubit.dart';
 import '../cubit/room_state.dart';
@@ -54,7 +54,7 @@ class _RoomTableSectionState extends State<RoomTableSection> {
               return Center(
                 child: Text(
                   state.errorMessage?.tr() ?? AppStrings.error,
-                  style: const TextStyle(color: AppColors.danger),
+                  style: TextStyle(color: PlaySpotColors.of(context).danger),
                 ),
               );
             }
@@ -67,6 +67,7 @@ class _RoomTableSectionState extends State<RoomTableSection> {
   }
 
   Widget _buildFilterChips() {
+    final colors = PlaySpotColors.of(context);
     final filters = {
       'all': AppStrings.all,
       'open_area': AppStrings.openArea,
@@ -76,6 +77,7 @@ class _RoomTableSectionState extends State<RoomTableSection> {
 
     return Wrap(
       spacing: 12.w,
+      runSpacing: 8.h,
       children: filters.entries.map((entry) {
         final isSelected = _selectedFilter == entry.key;
         return ChoiceChip(
@@ -86,11 +88,13 @@ class _RoomTableSectionState extends State<RoomTableSection> {
               setState(() => _selectedFilter = entry.key);
             }
           },
-          backgroundColor: AppColors.mutedBackground,
-          selectedColor: AppColors.neonBlue,
+          backgroundColor: colors.surface,
+          selectedColor: colors.accent,
+          checkmarkColor: colors.onAccent,
+          side: BorderSide(color: isSelected ? colors.accent : colors.border),
           labelStyle: TextStyle(
-            color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? colors.onAccent : colors.ink,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         );
       }).toList(),

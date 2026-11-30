@@ -70,10 +70,10 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
                       Expanded(
                         child: Text(
                           title,
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: isMobile ? 16 : 20,
                             fontWeight: FontWeight.bold,
                             color: colors.ink,
                             fontFamily: 'Tajawal',

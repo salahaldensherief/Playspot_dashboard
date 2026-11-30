@@ -5,7 +5,7 @@ import '../../../permissions/presentation/cubit/permissions_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
@@ -23,6 +23,7 @@ class RoomsDataTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.locale;
+    final colors = PlaySpotColors.of(context);
     final user = context.watch<LoginCubit>().state.user;
     final permissions = context.watch<PermissionsCubit>();
     final loungeId = context.operationalLoungeId(watch: true) ?? '';
@@ -74,8 +75,8 @@ class RoomsDataTable extends StatelessWidget {
                             : (room.nameEn.isNotEmpty
                                   ? room.nameEn
                                   : room.nameAr),
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: colors.ink,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -83,7 +84,7 @@ class RoomsDataTable extends StatelessWidget {
                         Text(
                           room.nameEn,
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             fontSize: 11.sp,
                           ),
                         ),
@@ -100,15 +101,15 @@ class RoomsDataTable extends StatelessWidget {
                     children: [
                       Text(
                         '${AppStrings.singlePrice}: ${room.hourlyRateSingle.toStringAsFixed(0)} ${AppStrings.egpPerHour}',
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: colors.ink,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         '${AppStrings.multiPrice}: ${room.hourlyRateMulti.toStringAsFixed(0)} ${AppStrings.egpPerHour}',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: 11.sp,
                         ),
                       ),
@@ -119,7 +120,7 @@ class RoomsDataTable extends StatelessWidget {
                   Text(
                     '+${room.extraControllerPrice.toStringAsFixed(0)} ${AppStrings.egpPerHour}',
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                     ),
                   ),
@@ -129,7 +130,7 @@ class RoomsDataTable extends StatelessWidget {
                   DataCell(
                     Switch(
                       value: room.status == RoomStatusEnum.available,
-                      activeThumbColor: AppColors.neonBlue,
+                      activeThumbColor: colors.accent,
                       onChanged: room.status == RoomStatusEnum.occupied
                           ? null
                           : (_) => roomCubit.toggleRoomStatus(
@@ -145,7 +146,7 @@ class RoomsDataTable extends StatelessWidget {
                         IconButton(
                           icon: Icon(
                             Icons.edit_outlined,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             size: 20.r,
                           ),
                           constraints: const BoxConstraints(
@@ -163,7 +164,7 @@ class RoomsDataTable extends StatelessWidget {
                         IconButton(
                           icon: Icon(
                             Icons.delete_outline,
-                            color: AppColors.danger,
+                            color: colors.danger,
                             size: 20.r,
                           ),
                           constraints: const BoxConstraints(
@@ -191,19 +192,21 @@ class RoomsDataTable extends StatelessWidget {
     CategoryCubit categoryCubit,
     String loungeId,
   ) {
+    final colors = PlaySpotColors.of(context);
     final isOccupied = room.status == RoomStatusEnum.occupied;
     final isAvailable = room.status == RoomStatusEnum.available;
 
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12.r),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: isOccupied
-              ? AppColors.danger.withValues(alpha: 0.5)
-              : AppColors.borderDefault,
+              ? colors.danger.withValues(alpha: 0.45)
+              : colors.border,
         ),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +220,7 @@ class RoomsDataTable extends StatelessWidget {
                       ? (room.nameAr.isNotEmpty ? room.nameAr : room.nameEn)
                       : (room.nameEn.isNotEmpty ? room.nameEn : room.nameAr),
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 15.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -235,14 +238,14 @@ class RoomsDataTable extends StatelessWidget {
               Text(
                 '${AppStrings.singlePrice}: ${room.hourlyRateSingle.toStringAsFixed(0)} ${AppStrings.egpPerHour}',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 12.sp,
                 ),
               ),
               Text(
                 '${AppStrings.multiPrice}: ${room.hourlyRateMulti.toStringAsFixed(0)} ${AppStrings.egpPerHour}',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 12.sp,
                 ),
               ),
@@ -263,14 +266,14 @@ class RoomsDataTable extends StatelessWidget {
                     Text(
                       AppStrings.onlineAvailable,
                       style: TextStyle(
-                        color: AppColors.textMuted,
+                        color: colors.inkMuted,
                         fontSize: 11.sp,
                       ),
                     ),
                     SizedBox(width: 4.w),
                     Switch(
                       value: isAvailable,
-                      activeThumbColor: AppColors.neonBlue,
+                      activeThumbColor: colors.accent,
                       onChanged: isOccupied
                           ? null
                           : (_) => cubit.toggleRoomStatus(room.id, room.status),
@@ -281,14 +284,14 @@ class RoomsDataTable extends StatelessWidget {
           ),
           if (canEdit) ...[
             SizedBox(height: 12.h),
-            const Divider(color: AppColors.divider),
+            Divider(color: colors.border),
             SizedBox(height: 8.h),
             Row(
               children: [
                 IconButton(
                   icon: Icon(
                     Icons.edit_outlined,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     size: 22.r,
                   ),
                   constraints: const BoxConstraints(
@@ -306,7 +309,7 @@ class RoomsDataTable extends StatelessWidget {
                 IconButton(
                   icon: Icon(
                     Icons.delete_outline,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     size: 22.r,
                   ),
                   constraints: const BoxConstraints(
@@ -366,7 +369,7 @@ class RoomsDataTable extends StatelessWidget {
       title: AppStrings.deleteConfirmation,
       message: '${AppStrings.deleteWarning} "${room.nameEn}"?',
       confirmText: AppStrings.delete,
-      confirmColor: AppColors.danger,
+      confirmColor: PlaySpotColors.of(context).danger,
     );
 
     if (confirmed == true && guard.canManageRooms) {
