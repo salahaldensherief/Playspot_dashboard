@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../art_core/theme/operations_tokens.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/widgets/operations_section.dart';
 import '../../../requests/domain/entities/client_request_entity.dart';
@@ -39,15 +39,24 @@ class CashierSessionDetails extends StatelessWidget {
         if (order['note']?.toString().trim().isNotEmpty == true)
           order['note'].toString().trim(),
     };
+    final colors = PlaySpotColors.of(context);
+    final panelDecoration = BoxDecoration(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(OperationsTokens.radius),
+      border: Border.all(color: colors.border),
+    );
     final customer = _sectionCard(
+      context,
       OperationsSection(
         title: 'cashier.sessionSection'.tr(),
         child: SessionCustomerFacts(booking: booking),
       ),
     );
     final bill = Container(
-      decoration: OperationsTokens.panel.copyWith(
-        color: OperationsTokens.surfaceRaised,
+      decoration: BoxDecoration(
+        color: colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(OperationsTokens.radius),
+        border: Border.all(color: colors.border),
       ),
       padding: const EdgeInsets.all(OperationsTokens.padding),
       child: OperationsSection(
@@ -56,13 +65,14 @@ class CashierSessionDetails extends StatelessWidget {
       ),
     );
     final activity = _sectionCard(
+      context,
       OperationsSection(
         title: 'cashier.activitySection'.tr(),
         child: SessionActivityFacts(summary: summary, requests: requests),
       ),
     );
     return Container(
-      decoration: OperationsTokens.panel,
+      decoration: panelDecoration,
       padding: const EdgeInsets.all(OperationsTokens.padding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,19 +84,19 @@ class CashierSessionDetails extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.08),
+                color: colors.warningSoft,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AppColors.warning.withValues(alpha: 0.28),
+                  color: colors.warning.withValues(alpha: 0.35),
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.sticky_note_2_outlined,
                     size: 20,
-                    color: AppColors.warning,
+                    color: colors.warning,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -95,8 +105,8 @@ class CashierSessionDetails extends StatelessWidget {
                       children: [
                         Text(
                           AppStrings.notes,
-                          style: const TextStyle(
-                            color: AppColors.warning,
+                          style: TextStyle(
+                            color: colors.warning,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -105,8 +115,8 @@ class CashierSessionDetails extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               note,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
+                              style: TextStyle(
+                                color: colors.ink,
                                 height: 1.4,
                               ),
                             ),
@@ -175,12 +185,17 @@ class CashierSessionDetails extends StatelessWidget {
     );
   }
 
-  Widget _sectionCard(Widget child) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(16),
-    decoration: OperationsTokens.panel.copyWith(
-      color: OperationsTokens.surfaceRaised,
-    ),
-    child: child,
-  );
+  Widget _sectionCard(BuildContext context, Widget child) {
+    final colors = PlaySpotColors.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(OperationsTokens.radius),
+        border: Border.all(color: colors.border),
+      ),
+      child: child,
+    );
+  }
 }

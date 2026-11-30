@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/core/router/router_keys.dart';
@@ -27,6 +27,7 @@ class RecentActivityCard extends StatelessWidget {
         return BlocBuilder<BookingCubit, BookingState>(
           buildWhen: (prev, curr) => prev.bookings != curr.bookings,
           builder: (context, bookingState) {
+            final colors = PlaySpotColors.of(context);
             final requests = isSuperAdmin
                 ? requestsState.requests.take(0)
                 : requestsState.requests;
@@ -55,7 +56,7 @@ class RecentActivityCard extends StatelessWidget {
                   icon: req.isCanteenOrder
                       ? Icons.fastfood_outlined
                       : Icons.notifications_active_outlined,
-                  iconColor: AppColors.warning,
+                  iconColor: colors.warning,
                 ),
               );
             }
@@ -73,7 +74,7 @@ class RecentActivityCard extends StatelessWidget {
                       ? AppStrings.requestRejected
                       : b.status.toDbString().tr(),
                   icon: Icons.event_available_outlined,
-                  iconColor: AppColors.neonBlue,
+                  iconColor: colors.accent,
                 ),
               );
             }
@@ -81,9 +82,9 @@ class RecentActivityCard extends StatelessWidget {
             return Container(
               padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.borderDefault),
+                border: Border.all(color: colors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +120,7 @@ class RecentActivityCard extends StatelessWidget {
                           Icon(
                             Icons.history_toggle_off_outlined,
                             size: 40.r,
-                            color: AppColors.textMuted,
+                            color: colors.inkMuted,
                           ),
                           SizedBox(height: 12.h),
                           AppText.body(
@@ -127,7 +128,7 @@ class RecentActivityCard extends StatelessWidget {
                               "\"{}\"",
                               "",
                             ),
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             fontSize: 13.sp,
                           ),
                           SizedBox(height: 12.h),

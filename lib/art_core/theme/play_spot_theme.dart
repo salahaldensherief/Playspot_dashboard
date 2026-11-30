@@ -63,22 +63,37 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   );
 
   static const light = PlaySpotColors(
-    canvas: Color(0xFFF5F7FA),
+    canvas: Color(0xFFF6F8FB),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFE9EEF5),
-    border: Color(0xFFD7DFE9),
-    borderStrong: Color(0xFFB6C2D2),
-    ink: Color(0xFF101722),
-    inkSecondary: Color(0xFF4B5A6D),
-    inkMuted: Color(0xFF66758A),
-    accent: Color(0xFF38658F),
-    accentSoft: Color(0xFFE3EDF7),
-    success: Color(0xFF15803D),
-    warning: Color(0xFF9A6700),
-    danger: Color(0xFFB42318),
+    surfaceSunken: Color(0xFFF1F5F9),
+    border: Color(0xFFE2E8F0),
+    borderStrong: Color(0xFFCBD5E1),
+    ink: Color(0xFF0F172A),
+    inkSecondary: Color(0xFF475569),
+    inkMuted: Color(0xFF64748B),
+    accent: Color(0xFF2B5B84),
+    accentSoft: Color(0xFFE6F0FA),
+    success: Color(0xFF047857),
+    warning: Color(0xFFB45309),
+    danger: Color(0xFFB91C1C),
     onAccent: Color(0xFFFFFFFF),
   );
+
+  bool get isDark => canvas.computeLuminance() < 0.2;
+  Color get info => accent;
+  Color get purple => isDark ? const Color(0xFFA855F7) : const Color(0xFF6D28D9);
+  Color get cyan => isDark ? const Color(0xFF22D3EE) : const Color(0xFF0E7490);
+  Color get successSoft =>
+      isDark ? success.withValues(alpha: 0.14) : const Color(0xFFECFDF5);
+  Color get warningSoft =>
+      isDark ? warning.withValues(alpha: 0.14) : const Color(0xFFFFFBEB);
+  Color get dangerSoft =>
+      isDark ? danger.withValues(alpha: 0.14) : const Color(0xFFFEF2F2);
+  Color get infoSoft =>
+      isDark ? accent.withValues(alpha: 0.14) : accentSoft;
+  Color get purpleSoft =>
+      isDark ? purple.withValues(alpha: 0.14) : const Color(0xFFF5F3FF);
 
   @override
   PlaySpotColors copyWith({
@@ -153,8 +168,11 @@ class PlaySpotTheme {
       onPrimary: colors.onAccent,
       surface: colors.surface,
       onSurface: colors.ink,
+      onSurfaceVariant: colors.inkSecondary,
       error: colors.danger,
       outline: colors.borderStrong,
+      outlineVariant: colors.border,
+      surfaceContainerLow: colors.surfaceSunken,
       surfaceContainerHighest: colors.surfaceRaised,
     );
     final base = ThemeData(

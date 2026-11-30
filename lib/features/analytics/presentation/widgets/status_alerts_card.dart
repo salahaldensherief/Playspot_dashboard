@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'alert_item.dart';
 
 class StatusAlertsCard extends StatelessWidget {
@@ -18,12 +18,13 @@ class StatusAlertsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -36,7 +37,7 @@ class StatusAlertsCard extends StatelessWidget {
             Text(
               AppStrings.systemHealth,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w500,
               ),
@@ -46,14 +47,14 @@ class StatusAlertsCard extends StatelessWidget {
               icon: Icons.access_time_filled_outlined,
               label: AppStrings.shiftActive,
               value: openShifts.toString(),
-              color: openShifts > 0 ? AppColors.success : AppColors.warning,
+              color: openShifts > 0 ? colors.success : colors.warning,
             ),
             SizedBox(height: 6.h),
             AlertItem(
               icon: Icons.inventory_2_outlined,
               label: AppStrings.lowStock,
               value: lowStock.toString(),
-              color: lowStock > 0 ? AppColors.danger : AppColors.success,
+              color: lowStock > 0 ? colors.danger : colors.success,
             ),
           ],
         ),

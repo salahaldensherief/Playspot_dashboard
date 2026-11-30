@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../art_core/theme/operations_tokens.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/app_button.dart';
 
 class CashierSessionHeader extends StatelessWidget {
@@ -14,6 +15,7 @@ class CashierSessionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final colors = PlaySpotColors.of(context);
       final scale =
           (MediaQuery.textScalerOf(
                     context,
@@ -22,7 +24,15 @@ class CashierSessionHeader extends StatelessWidget {
               .clamp(1.0, 3.0);
       final compact =
           constraints.maxWidth < OperationsTokens.headerMinimumWidth * scale;
-      final title = Text(roomName, style: OperationsTokens.title);
+      final title = Text(
+        roomName,
+        style: TextStyle(
+          color: colors.ink,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          height: 1.3,
+        ),
+      );
       if (onManage == null) return title;
       return Flex(
         direction: compact ? Axis.vertical : Axis.horizontal,
@@ -39,8 +49,8 @@ class CashierSessionHeader extends StatelessWidget {
             text: 'cashier.manage'.tr(),
             onPressed: onManage,
             variant: AppButtonVariant.outlined,
-            foregroundColor: OperationsTokens.accent,
-            fontSize: OperationsTokens.value.fontSize,
+            foregroundColor: colors.accent,
+            fontSize: OperationsTokens.valueFontSize,
             height: OperationsTokens.actionHeight,
             width: compact
                 ? constraints.maxWidth

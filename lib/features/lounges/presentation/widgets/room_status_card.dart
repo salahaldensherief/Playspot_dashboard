@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_state.dart';
@@ -11,50 +11,53 @@ import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_state
 class RoomStatusCard extends StatelessWidget {
   const RoomStatusCard({super.key});
   @override
-  Widget build(BuildContext context) => BlocBuilder<RoomCubit, RoomState>(
-    buildWhen: (previous, current) =>
-        previous.rooms != current.rooms || previous.status != current.status,
-    builder: (context, state) => Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderDefault),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'room_operational_status'.tr(),
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+  Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    return BlocBuilder<RoomCubit, RoomState>(
+      buildWhen: (previous, current) =>
+          previous.rooms != current.rooms || previous.status != current.status,
+      builder: (context, state) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: colors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'room_operational_status'.tr(),
+              style: TextStyle(
+                color: colors.ink,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          if (state.status == RoomStatus.failure)
-            Text(
-              'dashboard_data_unavailable'.tr(),
-              style: const TextStyle(color: AppColors.warning),
-            )
-          else if (state.status == RoomStatus.initial ||
-              state.status == RoomStatus.loading)
-            const LinearProgressIndicator()
-          else if (state.rooms.isEmpty)
-            Text(
-              AppStrings.noRoomsAdded,
-              style: const TextStyle(color: AppColors.textSecondary),
-            )
-          else
-            for (var i = 0; i < state.rooms.length; i++) ...[
-              if (i > 0) const Divider(height: 20, color: AppColors.divider),
-              _RoomStatusRow(room: state.rooms[i]),
-            ],
-        ],
+            const SizedBox(height: 12),
+            if (state.status == RoomStatus.failure)
+              Text(
+                'dashboard_data_unavailable'.tr(),
+                style: TextStyle(color: colors.warning),
+              )
+            else if (state.status == RoomStatus.initial ||
+                state.status == RoomStatus.loading)
+              const LinearProgressIndicator()
+            else if (state.rooms.isEmpty)
+              Text(
+                AppStrings.noRoomsAdded,
+                style: TextStyle(color: colors.inkSecondary),
+              )
+            else
+              for (var i = 0; i < state.rooms.length; i++) ...[
+                if (i > 0) Divider(height: 20, color: colors.border),
+                _RoomStatusRow(room: state.rooms[i]),
+              ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _RoomStatusRow extends StatelessWidget {
@@ -62,23 +65,24 @@ class _RoomStatusRow extends StatelessWidget {
   final RoomEntity room;
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final status = room.status == RoomStatusEnum.occupied
         ? RoomStatusEnum.occupied
         : (!room.isAvailable ? RoomStatusEnum.maintenance : room.status);
     final (label, color, icon) = switch (status) {
       RoomStatusEnum.available => (
         AppStrings.availableStatus,
-        AppColors.success,
+        colors.success,
         Icons.check_circle_outline,
       ),
       RoomStatusEnum.maintenance => (
         AppStrings.maintenanceStatus,
-        AppColors.warning,
+        colors.warning,
         Icons.build_outlined,
       ),
       RoomStatusEnum.occupied => (
         AppStrings.occupiedStatus,
-        AppColors.neonPurple,
+        colors.purple,
         Icons.sports_esports_outlined,
       ),
     };
@@ -95,7 +99,7 @@ class _RoomStatusRow extends StatelessWidget {
         Expanded(
           child: Text(
             preferred.trim().isEmpty ? fallback : preferred,
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(color: colors.ink, fontSize: 14),
           ),
         ),
         const SizedBox(width: 8),

@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_section_header.dart';
 import 'package:play_spot_dashboard/core/router/router_keys.dart';
@@ -79,20 +79,21 @@ class NeedsAttentionPanel extends StatelessWidget {
                         (lowStockCount > 0 ? 1 : 0) +
                         (hasNoActiveShift ? 1 : 0);
 
+                    final colors = PlaySpotColors.of(context);
                     return Container(
                       padding: EdgeInsets.all(20.r),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBackground,
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(
                           color: totalAlerts > 0
-                              ? AppColors.warning.withValues(alpha: 0.4)
-                              : AppColors.borderDefault,
+                              ? colors.warning.withValues(alpha: 0.45)
+                              : colors.border,
                         ),
                         boxShadow: [
                           if (totalAlerts > 0)
                             BoxShadow(
-                              color: AppColors.warning.withValues(alpha: 0.08),
+                              color: colors.warning.withValues(alpha: 0.08),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -101,12 +102,12 @@ class NeedsAttentionPanel extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildHeader(totalAlerts),
+                          _buildHeader(colors, totalAlerts),
                           SizedBox(height: 16.h),
                           if (!dataVerified) ...[
                             Text(
                               'dashboard_data_unavailable'.tr(),
-                              style: const TextStyle(color: AppColors.warning),
+                              style: TextStyle(color: colors.warning),
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -117,7 +118,7 @@ class NeedsAttentionPanel extends StatelessWidget {
                               _AttentionTile(
                                 icon: Icons.access_time_filled_outlined,
                                 title: AppStrings.noActiveShiftAlert,
-                                color: AppColors.warning,
+                                color: colors.warning,
                                 actionText: AppStrings.openShiftNow,
                                 onAction: () => _handleOpenShift(
                                   context,
@@ -131,7 +132,7 @@ class NeedsAttentionPanel extends StatelessWidget {
                                 title: AppStrings.paymentProofsAlert(
                                   pendingProofs.length,
                                 ),
-                                color: AppColors.neonCyan,
+                                color: colors.cyan,
                                 actionText: AppStrings.verifyNow,
                                 onAction: () =>
                                     context.push(RouterKeys.loungeAdminLiveOps),
@@ -145,7 +146,7 @@ class NeedsAttentionPanel extends StatelessWidget {
                                 title: AppStrings.unattendedRequestsAlert(
                                   unattendedRequests.length,
                                 ),
-                                color: AppColors.warning,
+                                color: colors.warning,
                                 actionText: AppStrings.attendNow,
                                 onAction: () =>
                                     context.push(RouterKeys.loungeAdminLiveOps),
@@ -159,7 +160,7 @@ class NeedsAttentionPanel extends StatelessWidget {
                               _AttentionTile(
                                 icon: Icons.inventory_2_outlined,
                                 title: AppStrings.lowStockAlert(lowStockCount),
-                                color: AppColors.danger,
+                                color: colors.danger,
                                 actionText: AppStrings.manageStock,
                                 onAction: () =>
                                     context.push(RouterKeys.loungeAdminExtras),
@@ -179,15 +180,15 @@ class NeedsAttentionPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(int totalAlerts) {
+  Widget _buildHeader(PlaySpotColors colors, int totalAlerts) {
     return AppSectionHeader(
       title: AppStrings.needsAttention,
       icon: totalAlerts > 0
           ? Icons.warning_amber_rounded
           : Icons.check_circle_outline,
-      iconColor: totalAlerts > 0 ? AppColors.warning : AppColors.success,
+      iconColor: totalAlerts > 0 ? colors.warning : colors.success,
       badgeCount: totalAlerts > 0 ? totalAlerts : null,
-      badgeColor: AppColors.warning,
+      badgeColor: colors.warning,
     );
   }
 
@@ -229,10 +230,11 @@ class _AttentionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground.withValues(alpha: 0.6),
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
@@ -246,7 +248,7 @@ class _AttentionTile extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.ink,
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
               ),
@@ -270,6 +272,7 @@ class _AllClearState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 12.h),
       child: Row(
@@ -277,12 +280,12 @@ class _AllClearState extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(10.r),
             decoration: BoxDecoration(
-              color: AppColors.success.withValues(alpha: 0.12),
+              color: colors.successSoft,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.task_alt_rounded,
-              color: AppColors.success,
+              color: colors.success,
               size: 26.r,
             ),
           ),
@@ -294,7 +297,7 @@ class _AllClearState extends StatelessWidget {
                 Text(
                   AppStrings.noPendingActions,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -303,7 +306,7 @@ class _AllClearState extends StatelessWidget {
                 Text(
                   AppStrings.noPendingActionsSubtitle,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 12.sp,
                   ),
                 ),

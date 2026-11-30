@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class ActionButton extends StatefulWidget {
   final IconData icon;
@@ -79,7 +79,7 @@ class _ActionButtonState extends State<ActionButton> {
               Text(
                 widget.label,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: PlaySpotColors.of(context).ink,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),

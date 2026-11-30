@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
@@ -68,9 +68,10 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
           previous.status != current.status ||
           previous.liveOverview != current.liveOverview,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         if (state.status == ShiftStatus.loading && state.liveOverview == null) {
-          return const LinearProgressIndicator(
-            color: AppColors.neonBlue,
+          return LinearProgressIndicator(
+            color: colors.accent,
             backgroundColor: Colors.transparent,
           );
         }
@@ -80,13 +81,13 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
             padding: const EdgeInsets.all(12),
             child: Text(
               'shift_overview_unavailable'.tr(),
-              style: const TextStyle(color: AppColors.warning),
+              style: TextStyle(color: colors.warning),
             ),
           );
         }
         final overview = state.liveOverview;
         if (overview == null || !overview.hasActiveShift) {
-          return _buildNoActiveShiftWarning();
+          return _buildNoActiveShiftWarning(context);
         }
 
         return _buildMonitoringBanner(context, overview);
@@ -94,27 +95,28 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
     );
   }
 
-  Widget _buildNoActiveShiftWarning() {
+  Widget _buildNoActiveShiftWarning(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: 0.1),
+        color: colors.dangerSoft,
         border: Border(
-          bottom: BorderSide(color: AppColors.danger.withValues(alpha: 0.2)),
+          bottom: BorderSide(color: colors.danger.withValues(alpha: 0.25)),
         ),
       ),
       child: Row(
         children: [
           Icon(
             Icons.warning_amber_rounded,
-            color: AppColors.danger,
+            color: colors.danger,
             size: 20.r,
           ),
           SizedBox(width: 12.w),
           AppText.body(
             'no_active_shift_running'.tr(),
-            color: AppColors.danger,
+            color: colors.danger,
             fontWeight: FontWeight.bold,
           ),
           const Spacer(),
@@ -122,7 +124,8 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
             text: 'open_shift_now'.tr(),
             icon: Icons.flash_on_rounded,
             variant: AppButtonVariant.primary,
-            backgroundColor: AppColors.success,
+            backgroundColor: colors.success,
+            foregroundColor: colors.onAccent,
             height: 32.h,
             onPressed: () async {
               final user = context.read<LoginCubit>().state.user;
@@ -131,21 +134,21 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
                   user!.loungeId!,
                   0.0,
                 );
-                if (mounted && success) {
+                if (context.mounted && success) {
                   _refreshOverview();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.check_circle_outline,
-                            color: AppColors.textPrimary,
+                            color: colors.onAccent,
                           ),
                           const SizedBox(width: 8),
                           Text(AppStrings.shiftOpenedSuccess),
                         ],
                       ),
-                      backgroundColor: AppColors.success,
+                      backgroundColor: colors.success,
                     ),
                   );
                 }
@@ -154,7 +157,7 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
           ),
           SizedBox(width: 8.w),
           IconButton(
-            icon: Icon(Icons.refresh, color: AppColors.danger, size: 20.r),
+            icon: Icon(Icons.refresh, color: colors.danger, size: 20.r),
             onPressed: _refreshOverview,
           ),
         ],
@@ -182,15 +185,16 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
       );
     }
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        border: Border(bottom: BorderSide(color: AppColors.borderDefault)),
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.border)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.2 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -204,10 +208,10 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
               return AppAvatar(
                 radius: 24.r,
                 imageUrl: overview.cashierAvatar,
-                backgroundColor: AppColors.neonBlue.withValues(alpha: 0.1),
+                backgroundColor: colors.infoSoft,
                 fallback: Icon(
                   Icons.person,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 24.r,
                 ),
               );
@@ -223,13 +227,13 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
               ),
               AppText.body(
                 overview.cashierPhone ?? '',
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 fontSize: 12.sp,
               ),
             ],
           ),
 
-          VerticalDivider(width: 40.w, color: AppColors.borderDefault),
+          VerticalDivider(width: 40.w, color: colors.border),
 
           // Time Info
           Column(
@@ -237,21 +241,21 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
             children: [
               AppText.body(
                 "Started at $startTimeStr",
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 fontSize: 12.sp,
               ),
               Row(
                 children: [
                   Icon(
                     Icons.timer_outlined,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 14.r,
                   ),
                   SizedBox(width: 4.w),
                   AppText.body(
                     elapsed,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                   ),
                 ],
               ),
@@ -262,16 +266,19 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
 
           // Stats
           _buildStatItem(
+            context,
             "Cash",
             "${overview.cashInDrawer?.toStringAsFixed(0) ?? '—'} ${AppStrings.egp}",
           ),
           SizedBox(width: 24.w),
           _buildStatItem(
+            context,
             "Digital",
             "${overview.digitalPayments?.toStringAsFixed(0) ?? '—'} ${AppStrings.egp}",
           ),
           SizedBox(width: 24.w),
           _buildStatItem(
+            context,
             "Sessions",
             overview.activeSessions?.toString() ?? '—',
             icon: Icons.videogame_asset_outlined,
@@ -298,12 +305,13 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
     String startTime,
     String elapsed,
   ) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        border: Border(bottom: BorderSide(color: AppColors.borderDefault)),
+        color: colors.surface,
+        border: Border(bottom: BorderSide(color: colors.border)),
       ),
       child: Column(
         children: [
@@ -330,7 +338,7 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
                     ),
                     AppText.body(
                       "Since $startTime ($elapsed)",
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 11.sp,
                     ),
                   ],
@@ -349,14 +357,17 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildStatItem(
+                context,
                 "Cash",
                 overview.cashInDrawer?.toStringAsFixed(0) ?? '—',
               ),
               _buildStatItem(
+                context,
                 "Digital",
                 overview.digitalPayments?.toStringAsFixed(0) ?? '—',
               ),
               _buildStatItem(
+                context,
                 "Active",
                 overview.activeSessions?.toString() ?? '—',
                 icon: Icons.videogame_asset_outlined,
@@ -368,15 +379,21 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
     );
   }
 
-  Widget _buildStatItem(String label, String value, {IconData? icon}) {
+  Widget _buildStatItem(
+    BuildContext context,
+    String label,
+    String value, {
+    IconData? icon,
+  }) {
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText.body(label, color: AppColors.textSecondary, fontSize: 10.sp),
+        AppText.body(label, color: colors.inkSecondary, fontSize: 10.sp),
         Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14.r, color: AppColors.textPrimary),
+              Icon(icon, size: 14.r, color: colors.ink),
               SizedBox(width: 4.w),
             ],
             AppText.body(value, fontWeight: FontWeight.bold),
@@ -390,13 +407,14 @@ class _AdminShiftMonitoringBarState extends State<AdminShiftMonitoringBar> {
     BuildContext context,
     LiveShiftOverviewEntity overview,
   ) {
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (diagContext) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: colors.surface,
         title: Text(
           AppStrings.forceCloseShift,
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: colors.ink),
         ),
         content: Text(
           AppStrings.confirmForceCloseMsg(overview.cashierName ?? ''),

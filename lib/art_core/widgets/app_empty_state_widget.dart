@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 
@@ -22,6 +22,7 @@ class AppEmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 20.w),
@@ -32,11 +33,11 @@ class AppEmptyStateWidget extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
-                color: AppColors.mutedBackground.withValues(alpha: 0.5),
+                color: colors.surfaceSunken,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.borderDefault),
+                border: Border.all(color: colors.border),
               ),
-              child: Icon(icon, color: AppColors.neonBlue, size: 48.r),
+              child: Icon(icon, color: colors.accent, size: 48.r),
             ),
             SizedBox(height: 16.h),
             AppText.heading(
@@ -49,7 +50,7 @@ class AppEmptyStateWidget extends StatelessWidget {
               AppText.body(
                 subtitle!,
                 fontSize: 13.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 textAlign: TextAlign.center,
               ),
             ],

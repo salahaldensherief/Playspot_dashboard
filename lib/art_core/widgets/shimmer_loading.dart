@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class ShimmerLoading extends StatelessWidget {
   final double? width;
@@ -29,14 +29,15 @@ class ShimmerLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Shimmer.fromColors(
-      baseColor: AppColors.cardBackground,
-      highlightColor: AppColors.mutedBackground.withValues(alpha: 0.5),
+      baseColor: colors.surfaceSunken,
+      highlightColor: colors.surface,
       child: Container(
         width: width,
         height: height,
         decoration: ShapeDecoration(
-          color: Colors.grey[400]!,
+          color: colors.surfaceSunken,
           shape: shapeBorder,
         ),
       ),
@@ -52,13 +53,14 @@ class TableShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         children: [

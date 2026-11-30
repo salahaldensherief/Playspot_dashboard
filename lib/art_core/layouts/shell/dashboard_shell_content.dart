@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/core/responsive/responsive.dart';
 import 'package:play_spot_dashboard/core/router/router_keys.dart';
 import 'package:play_spot_dashboard/features/auth/domain/entities/user_entity.dart';
@@ -133,23 +133,23 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.lock_outline_rounded,
-                  color: AppColors.textPrimary,
+                  color: PlaySpotColors.of(context).onAccent,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     AppStrings.unauthorizedAccessMsg,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: PlaySpotColors.of(context).onAccent,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ],
             ),
-            backgroundColor: AppColors.danger,
+            backgroundColor: PlaySpotColors.of(context).danger,
             duration: const Duration(seconds: 5),
           ),
         );
@@ -173,7 +173,7 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
                   content: Text(
                     AppStrings.errorCheckingShift(state.errorMessage ?? ''),
                   ),
-                  backgroundColor: AppColors.danger,
+                  backgroundColor: PlaySpotColors.of(context).danger,
                 ),
               );
             }
@@ -192,7 +192,7 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(AppStrings.shiftClosedSuccess),
-                    backgroundColor: AppColors.success,
+                    backgroundColor: PlaySpotColors.of(context).success,
                   ),
                 );
                 context.read<ShiftCubit>().resetToInitial();
@@ -261,8 +261,9 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
               appStatusState.appStatus.isMaintenanceMode &&
               !widget.isSuperAdmin;
 
+          final colors = PlaySpotColors.of(context);
           return Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
+            backgroundColor: colors.canvas,
             drawer: !Responsive.isDesktop(context)
                 ? Drawer(
                     child: DashboardSidebar(activeRoute: widget.activeRoute),
@@ -283,9 +284,9 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
                             actions: widget.activeRoute == RouterKeys.profile
                                 ? [
                                     IconButton(
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.edit_outlined,
-                                        color: AppColors.textPrimary,
+                                        color: colors.ink,
                                       ),
                                       onPressed: () {
                                         ScaffoldMessenger.of(

@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import '../dashboard_cubit.dart';
@@ -16,12 +16,13 @@ class TopLoungesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: BlocBuilder<DashboardCubit, DashboardState>(
         buildWhen: (prev, curr) =>
@@ -59,12 +60,12 @@ class TopLoungesCard extends StatelessWidget {
                     Icon(
                       Icons.business_outlined,
                       size: 36.r,
-                      color: AppColors.textMuted,
+                      color: colors.inkMuted,
                     ),
                     SizedBox(height: 10.h),
                     AppText.body(
                       AppStrings.noResultsMatching.replaceFirst("\"{}\"", ""),
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                   ],
                 ),
@@ -89,7 +90,7 @@ class TopLoungesCard extends StatelessWidget {
                     ? 5
                     : state.topLounges.length,
                 separatorBuilder: (context, index) =>
-                    Divider(color: AppColors.borderDefault, height: 24.h),
+                    Divider(color: colors.border, height: 24.h),
                 itemBuilder: (context, index) {
                   final lounge = state.topLounges[index];
                   return LoungePerformanceItem(

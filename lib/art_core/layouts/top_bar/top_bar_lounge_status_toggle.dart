@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_state.dart';
 import 'package:play_spot_dashboard/features/lounges/domain/entities/lounge.dart';
@@ -60,7 +60,9 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
             final isOpen = currentLounge.isOpen;
             final guard = BranchOperationGuard.capture(context, loungeId);
             final bool isMobile = MediaQuery.sizeOf(context).width < 600;
-            final color = isOpen ? AppColors.success : AppColors.danger;
+            final colors = PlaySpotColors.of(context);
+            final color = isOpen ? colors.success : colors.danger;
+            final bg = isOpen ? colors.successSoft : colors.dangerSoft;
 
             return Container(
               padding: EdgeInsets.symmetric(
@@ -68,9 +70,9 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
                 vertical: 4,
               ),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: bg,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withValues(alpha: 0.3)),
+                border: Border.all(color: color.withValues(alpha: 0.35)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -100,12 +102,12 @@ class TopBarLoungeStatusToggle extends StatelessWidget {
                     scale: 0.75,
                     child: Switch(
                       value: isOpen,
-                      activeTrackColor: AppColors.success.withValues(
-                        alpha: 0.5,
+                      activeTrackColor: colors.success.withValues(
+                        alpha: 0.45,
                       ),
-                      activeThumbColor: AppColors.success,
-                      inactiveThumbColor: AppColors.danger,
-                      inactiveTrackColor: AppColors.danger.withValues(
+                      activeThumbColor: colors.success,
+                      inactiveThumbColor: colors.danger,
+                      inactiveTrackColor: colors.danger.withValues(
                         alpha: 0.3,
                       ),
                       onChanged: (val) async {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class SidebarItem extends StatelessWidget {
   final IconData icon;
@@ -18,15 +18,16 @@ class SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
       child: Container(
         decoration: BoxDecoration(
-          color: isActive ? AppColors.sidebarActiveBg : Colors.transparent,
+          color: isActive ? colors.accentSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(12.r),
           border: isActive
               ? Border.all(
-                  color: AppColors.sidebarActiveBorder.withValues(alpha: 0.5),
+                  color: colors.accent.withValues(alpha: 0.3),
                 )
               : null,
         ),
@@ -39,15 +40,13 @@ class SidebarItem extends StatelessWidget {
           child: ListTile(
             leading: Icon(
               icon,
-              color: isActive ? AppColors.neonBlue : AppColors.textSecondary,
+              color: isActive ? colors.accent : colors.inkSecondary,
               size: 20.r,
             ),
             title: Text(
               label,
               style: TextStyle(
-                color: isActive
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
+                color: isActive ? colors.ink : colors.inkSecondary,
                 fontSize: 14,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
               ),

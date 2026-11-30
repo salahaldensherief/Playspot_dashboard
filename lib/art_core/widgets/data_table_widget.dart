@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class DataTableWidget extends StatelessWidget {
   final List<String> columns;
@@ -47,6 +47,7 @@ class DataTableWidget extends StatelessWidget {
   }
 
   Widget _buildDefaultCard(BuildContext context, int index) {
+    final colors = PlaySpotColors.of(context);
     final row = rows[index];
     final cellCount = row.cells.length < columns.length
         ? row.cells.length
@@ -56,32 +57,32 @@ class DataTableWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             columns.first,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: colors.inkMuted,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 6),
           DefaultTextStyle.merge(
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: colors.ink,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
             child: row.cells.first.child,
           ),
           if (cellCount > 1) ...[
-            const Divider(height: 24, color: AppColors.divider),
+            Divider(height: 24, color: colors.border),
             for (var cellIndex = 1; cellIndex < cellCount; cellIndex++)
               Padding(
                 padding: EdgeInsets.only(
@@ -94,8 +95,8 @@ class DataTableWidget extends StatelessWidget {
                       width: 104,
                       child: Text(
                         columns[cellIndex],
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: colors.inkSecondary,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -150,6 +151,7 @@ class _DesktopDataTableState extends State<_DesktopDataTable> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableWidth = constraints.hasBoundedWidth
@@ -160,12 +162,12 @@ class _DesktopDataTableState extends State<_DesktopDataTable> {
           width: double.infinity,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
           ),
           child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: AppColors.divider),
+            data: Theme.of(context).copyWith(dividerColor: colors.border),
             child: Scrollbar(
               controller: _horizontalController,
               thumbVisibility: true,
@@ -179,11 +181,11 @@ class _DesktopDataTableState extends State<_DesktopDataTable> {
                   child: DataTable(
                     showCheckboxColumn: false,
                     headingRowColor: WidgetStateProperty.all(
-                      AppColors.mutedBackground,
+                      colors.surfaceSunken,
                     ),
                     dataRowColor: WidgetStateProperty.resolveWith((states) {
                       if (states.contains(WidgetState.hovered)) {
-                        return AppColors.mutedBackground;
+                        return colors.surfaceSunken;
                       }
                       return Colors.transparent;
                     }),
@@ -201,7 +203,7 @@ class _DesktopDataTableState extends State<_DesktopDataTable> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: AppColors.textPrimary,
+                                color: colors.ink,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                               ),

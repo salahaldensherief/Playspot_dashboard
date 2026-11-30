@@ -2,8 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/operations_tokens.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/app_button.dart';
 import '../../domain/entities/booking.dart';
 import '../cubit/booking_cubit.dart';
@@ -25,17 +25,17 @@ class CashierSessionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final paid = booking.paymentStatus == PaymentStatus.paid;
     return Semantics(
       selected: selected,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        decoration: OperationsTokens.panel.copyWith(
-          color: selected
-              ? OperationsTokens.selected
-              : OperationsTokens.surface,
+        decoration: BoxDecoration(
+          color: selected ? colors.accentSoft : colors.surface,
+          borderRadius: BorderRadius.circular(OperationsTokens.radius),
           border: Border.all(
-            color: selected ? OperationsTokens.accent : OperationsTokens.border,
+            color: selected ? colors.accent : colors.border,
           ),
         ),
         child: Material(
@@ -55,14 +55,24 @@ class CashierSessionTile extends StatelessWidget {
                         : booking.roomName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: OperationsTokens.value,
+                    style: TextStyle(
+                      color: colors.ink,
+                      fontSize: OperationsTokens.valueFontSize,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     booking.userName ?? AppStrings.anonymous,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: OperationsTokens.label,
+                    style: TextStyle(
+                      color: colors.inkSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.35,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Wrap(
@@ -70,11 +80,17 @@ class CashierSessionTile extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       _tag(
+                        context,
                         paid ? AppStrings.paid : AppStrings.unpaid,
-                        color: paid ? AppColors.success : AppColors.warning,
+                        color: paid ? colors.success : colors.warning,
+                        bgColor: paid ? colors.successSoft : colors.warningSoft,
                       ),
                       if (booking.isOpenEnded)
-                        _tag('cashier.open'.tr(), color: AppColors.neonCyan),
+                        _tag(
+                          context,
+                          'cashier.open'.tr(),
+                          color: colors.cyan,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -84,7 +100,7 @@ class CashierSessionTile extends StatelessWidget {
                     AppButton(
                       text: AppStrings.pendingVerification,
                       variant: AppButtonVariant.outlined,
-                      foregroundColor: AppColors.warning,
+                      foregroundColor: colors.warning,
                       icon: Icons.verified_user_rounded,
                       height: 48,
                       onPressed: () => showDialog<void>(
@@ -106,7 +122,8 @@ class CashierSessionTile extends StatelessWidget {
                     AppButton(
                       text: AppStrings.confirmBooking,
                       variant: AppButtonVariant.primary,
-                      backgroundColor: AppColors.success,
+                      backgroundColor: colors.success,
+                      foregroundColor: colors.onAccent,
                       icon: Icons.check_circle_outline_rounded,
                       height: 48,
                       onPressed: () => context
@@ -118,7 +135,7 @@ class CashierSessionTile extends StatelessWidget {
                       text: AppStrings.reject,
                       height: 48,
                       variant: AppButtonVariant.outlined,
-                      foregroundColor: AppColors.danger,
+                      foregroundColor: colors.danger,
                       icon: Icons.cancel_outlined,
                       onPressed: () => context
                           .read<BookingCubit>()
@@ -134,26 +151,33 @@ class CashierSessionTile extends StatelessWidget {
     );
   }
 
-  Widget _tag(String text, {Color? color}) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      color: color != null
-          ? color.withValues(alpha: 0.12)
-          : OperationsTokens.surfaceRaised,
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(
-        color: color != null
-            ? color.withValues(alpha: 0.3)
-            : OperationsTokens.border,
+  Widget _tag(
+    BuildContext context,
+    String text, {
+    Color? color,
+    Color? bgColor,
+  }) {
+    final colors = PlaySpotColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor ??
+            (color != null ? color.withValues(alpha: 0.12) : colors.surfaceSunken),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: color != null
+              ? color.withValues(alpha: 0.35)
+              : colors.border,
+        ),
       ),
-    ),
-    child: Text(
-      text,
-      style: OperationsTokens.label.copyWith(
-        fontSize: 12,
-        color: color ?? OperationsTokens.label.color,
-        fontWeight: color != null ? FontWeight.bold : FontWeight.normal,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          color: color ?? colors.inkSecondary,
+          fontWeight: color != null ? FontWeight.bold : FontWeight.normal,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_avatar.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_state.dart';
@@ -10,32 +10,33 @@ import 'package:play_spot_dashboard/features/auth/presentation/login/login_state
 class TopBarUserProfile extends StatelessWidget {
   const TopBarUserProfile({super.key});
 
-  Widget _buildAvatar(String? url) {
+  Widget _buildAvatar(PlaySpotColors colors, String? url) {
     return AppAvatar(
       radius: 18,
       imageUrl: url,
-      backgroundColor: AppColors.neonPurple.withValues(alpha: 0.2),
-      fallback: const Icon(Icons.person, color: AppColors.neonPurple, size: 20),
+      backgroundColor: colors.purpleSoft,
+      fallback: Icon(Icons.person, color: colors.purple, size: 20),
     );
   }
 
-  Widget _buildDefaultAvatar() {
-    return const CircleAvatar(
+  Widget _buildDefaultAvatar(PlaySpotColors colors) {
+    return CircleAvatar(
       radius: 18,
-      backgroundColor: AppColors.neonPurple,
-      child: Icon(Icons.person, color: AppColors.textPrimary, size: 20),
+      backgroundColor: colors.purple,
+      child: Icon(Icons.person, color: colors.onAccent, size: 20),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     context.locale; // Localized labels also change without a Cubit emission.
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<LoginCubit, LoginState>(
       buildWhen: (prev, curr) => prev.user != curr.user,
       builder: (context, state) {
         context.locale;
         final user = state.user;
-        if (user == null) return _buildDefaultAvatar();
+        if (user == null) return _buildDefaultAvatar(colors);
 
         final bool isMobile = MediaQuery.sizeOf(context).width < 600;
 
@@ -53,8 +54,8 @@ class TopBarUserProfile extends StatelessWidget {
                     user.name,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: colors.ink,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
@@ -68,8 +69,8 @@ class TopBarUserProfile extends StatelessWidget {
                               : (user.isCashier
                                     ? AppStrings.cashierLabel
                                     : AppStrings.loungeManager)),
-                    style: const TextStyle(
-                      color: AppColors.neonPurple,
+                    style: TextStyle(
+                      color: colors.purple,
                       fontSize: 14,
                     ),
                   ),
@@ -77,7 +78,7 @@ class TopBarUserProfile extends StatelessWidget {
               ),
               const SizedBox(width: 12),
             ],
-            _buildAvatar(user.avatarUrl),
+            _buildAvatar(colors, user.avatarUrl),
           ],
         );
       },

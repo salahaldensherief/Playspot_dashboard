@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/core/router/router_keys.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_cubit.dart';
@@ -15,6 +15,7 @@ class TopBarNotificationBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.locale; // Localized labels also change without a Cubit emission.
+    final colors = PlaySpotColors.of(context);
     final user = context.read<LoginCubit>().state.user;
     if (user == null || user.isSuperAdmin) {
       return const SizedBox.shrink();
@@ -38,9 +39,9 @@ class TopBarNotificationBell extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.notifications_outlined,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     size: 24,
                   ),
                   if (pendingCount > 0)
@@ -49,8 +50,8 @@ class TopBarNotificationBell extends StatelessWidget {
                       right: -2,
                       child: Container(
                         padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: AppColors.danger,
+                        decoration: BoxDecoration(
+                          color: colors.danger,
                           shape: BoxShape.circle,
                         ),
                         constraints: const BoxConstraints(
@@ -60,8 +61,8 @@ class TopBarNotificationBell extends StatelessWidget {
                         child: Text(
                           '$pendingCount',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: colors.onAccent,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),

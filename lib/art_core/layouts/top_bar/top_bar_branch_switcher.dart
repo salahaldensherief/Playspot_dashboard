@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
@@ -47,6 +47,7 @@ class TopBarBranchSwitcher extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
+        final colors = PlaySpotColors.of(context);
         final selectedLounge = state.selectedLounge ?? lounges.firstOrNull;
         final selectedName = selectedLounge?.name ?? AppStrings.allBranches;
 
@@ -56,16 +57,16 @@ class TopBarBranchSwitcher extends StatelessWidget {
             constraints: BoxConstraints(minHeight: 40.h),
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: AppColors.borderDefault),
+              border: Border.all(color: colors.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.storefront_rounded,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 16.r,
                 ),
                 SizedBox(width: 8.w),
@@ -76,7 +77,7 @@ class TopBarBranchSwitcher extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w600,
                     ),
@@ -97,15 +98,15 @@ class TopBarBranchSwitcher extends StatelessWidget {
               constraints: BoxConstraints(minHeight: 40.h),
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
-                  color: AppColors.neonBlue.withValues(alpha: 0.5),
+                  color: colors.accent.withValues(alpha: 0.45),
                   width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.neonBlue.withValues(alpha: 0.1),
+                    color: colors.accent.withValues(alpha: 0.08),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -117,12 +118,12 @@ class TopBarBranchSwitcher extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.all(4.r),
                     decoration: BoxDecoration(
-                      color: AppColors.neonBlue.withValues(alpha: 0.15),
+                      color: colors.infoSoft,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.storefront_rounded,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       size: 14.r,
                     ),
                   ),
@@ -138,7 +139,7 @@ class TopBarBranchSwitcher extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
                           ),
@@ -146,7 +147,7 @@ class TopBarBranchSwitcher extends StatelessWidget {
                         Text(
                           '${lounges.length} ${AppStrings.allBranches}',
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             fontSize: 10.sp,
                           ),
                         ),
@@ -156,7 +157,7 @@ class TopBarBranchSwitcher extends StatelessWidget {
                   SizedBox(width: 6.w),
                   Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 18.r,
                   ),
                 ],
@@ -237,6 +238,7 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final filtered = widget.lounges.where((l) {
       if (_searchQuery.isEmpty) return true;
       final name = l.name.toLowerCase();
@@ -245,10 +247,10 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
     }).toList();
 
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20.r),
-        side: const BorderSide(color: AppColors.borderDefault),
+        side: BorderSide(color: colors.border),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 440.w, maxHeight: 520.h),
@@ -267,12 +269,12 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                       Container(
                         padding: EdgeInsets.all(8.r),
                         decoration: BoxDecoration(
-                          color: AppColors.neonBlue.withValues(alpha: 0.15),
+                          color: colors.infoSoft,
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                         child: Icon(
                           Icons.account_tree_rounded,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           size: 20.r,
                         ),
                       ),
@@ -281,9 +283,9 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -313,7 +315,7 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                           padding: EdgeInsets.all(24.r),
                           child: AppText.body(
                             AppStrings.noBranchesFound,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                         ),
                       )
@@ -340,15 +342,13 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppColors.neonBlue.withValues(
-                                          alpha: 0.1,
-                                        )
-                                      : AppColors.mutedBackground,
+                                      ? colors.accentSoft
+                                      : colors.surfaceSunken,
                                   borderRadius: BorderRadius.circular(12.r),
                                   border: Border.all(
                                     color: isSelected
-                                        ? AppColors.neonBlue
-                                        : AppColors.borderDefault,
+                                        ? colors.accent
+                                        : colors.border,
                                     width: isSelected ? 1.5 : 1.0,
                                   ),
                                 ),
@@ -359,10 +359,8 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                                       height: 36.r,
                                       decoration: BoxDecoration(
                                         color: isSelected
-                                            ? AppColors.neonBlue.withValues(
-                                                alpha: 0.2,
-                                              )
-                                            : AppColors.cardBackground,
+                                            ? colors.infoSoft
+                                            : colors.surface,
                                         borderRadius: BorderRadius.circular(
                                           8.r,
                                         ),
@@ -370,8 +368,8 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                                       child: Icon(
                                         Icons.storefront_rounded,
                                         color: isSelected
-                                            ? AppColors.neonBlue
-                                            : AppColors.textSecondary,
+                                            ? colors.accent
+                                            : colors.inkSecondary,
                                         size: 20.r,
                                       ),
                                     ),
@@ -385,8 +383,8 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                                             branch.name,
                                             style: TextStyle(
                                               color: isSelected
-                                                  ? AppColors.neonBlue
-                                                  : AppColors.textPrimary,
+                                                  ? colors.accent
+                                                  : colors.ink,
                                               fontSize: 14.sp,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -398,7 +396,7 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                                             Text(
                                               branch.city ?? '',
                                               style: TextStyle(
-                                                color: AppColors.textSecondary,
+                                                color: colors.inkSecondary,
                                                 fontSize: 12.sp,
                                               ),
                                             ),
@@ -409,13 +407,13 @@ class _BranchPickerDialogState extends State<_BranchPickerDialog> {
                                     if (isSelected)
                                       Container(
                                         padding: EdgeInsets.all(4.r),
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.neonBlue,
+                                        decoration: BoxDecoration(
+                                          color: colors.accent,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
                                           Icons.check,
-                                          color: AppColors.textPrimary,
+                                          color: colors.onAccent,
                                           size: 14.r,
                                         ),
                                       ),

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 
 class LoungePerformanceItem extends StatelessWidget {
@@ -24,16 +24,17 @@ class LoungePerformanceItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Row(
       children: [
         Container(
           width: 40.r,
           height: 40.r,
           decoration: BoxDecoration(
-            color: AppColors.mutedBackground,
+            color: colors.surfaceSunken,
             borderRadius: BorderRadius.circular(8.r),
           ),
-          child: Icon(Icons.business, color: AppColors.neonBlue, size: 20.r),
+          child: Icon(Icons.business, color: colors.accent, size: 20.r),
         ),
         SizedBox(width: 16.w),
         Expanded(flex: 3, child: AppText.subHeading(name, fontSize: 14.sp)),
@@ -45,7 +46,7 @@ class LoungePerformanceItem extends StatelessWidget {
               AppText.body(
                 countLabel ?? AppStrings.bookingsLabel,
                 fontSize: 11.sp,
-                color: AppColors.textMuted,
+                color: colors.inkMuted,
               ),
               AppText.body('$bookings', fontSize: 13.sp),
             ],
@@ -59,14 +60,14 @@ class LoungePerformanceItem extends StatelessWidget {
               AppText.body(
                 AppStrings.revenue,
                 fontSize: 11.sp,
-                color: AppColors.textMuted,
+                color: colors.inkMuted,
               ),
               AppText.body(revenue, fontSize: 13.sp),
             ],
           ),
         ),
         if (trend.isNotEmpty)
-          AppText.subHeading(trend, color: AppColors.success, fontSize: 13.sp),
+          AppText.subHeading(trend, color: colors.success, fontSize: 13.sp),
       ],
     );
   }

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/app_text.dart';
 
 class LiveFeedHeader extends StatelessWidget {
@@ -18,6 +18,7 @@ class LiveFeedHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -27,8 +28,8 @@ class LiveFeedHeader extends StatelessWidget {
               Container(
                 width: 12.r,
                 height: 12.r,
-                decoration: const BoxDecoration(
-                  color: AppColors.success,
+                decoration: BoxDecoration(
+                  color: colors.success,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -43,12 +44,12 @@ class LiveFeedHeader extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                 decoration: BoxDecoration(
-                  color: AppColors.neonBlue.withValues(alpha: 0.15),
+                  color: colors.infoSoft,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: AppText.body(
                   '$activeCount',
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
                 ),

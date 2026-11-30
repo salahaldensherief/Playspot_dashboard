@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/room_occupancy_active_section.dart';
@@ -32,6 +32,7 @@ class RoomOccupancyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final activeBooking = this.activeBooking;
     final isOccupiedByApp =
         activeBooking != null && activeBooking.isBookingActive();
@@ -41,19 +42,22 @@ class RoomOccupancyCard extends StatelessWidget {
     final isMaintenance = room.status == RoomStatusEnum.maintenance;
     final unavailable = !room.isAvailable && !isOccupied;
 
-    Color borderColor = AppColors.borderDefault;
-    Color statusColor = AppColors.success;
+    Color borderColor = colors.border;
+    Color statusColor = colors.success;
+    Color statusBg = colors.successSoft;
     String statusText = 'room_available'.tr();
 
     if (isMaintenance || unavailable) {
-      borderColor = AppColors.warning.withValues(alpha: 0.5);
-      statusColor = AppColors.warning;
+      borderColor = colors.warning.withValues(alpha: 0.45);
+      statusColor = colors.warning;
+      statusBg = colors.warningSoft;
       statusText = isMaintenance
           ? 'room_maintenance'.tr()
           : 'equipment_unavailable'.tr();
     } else if (isOccupied) {
-      borderColor = AppColors.danger.withValues(alpha: 0.6);
-      statusColor = AppColors.danger;
+      borderColor = colors.danger.withValues(alpha: 0.55);
+      statusColor = colors.danger;
+      statusBg = colors.dangerSoft;
       statusText = 'room_occupied'.tr();
     }
 
@@ -61,14 +65,14 @@ class RoomOccupancyCard extends StatelessWidget {
       width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: borderColor, width: isOccupied ? 1.5 : 1.0),
         boxShadow: [
           BoxShadow(
             color: isOccupied
-                ? AppColors.danger.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.05),
+                ? colors.danger.withValues(alpha: 0.1)
+                : Colors.black.withValues(alpha: colors.isDark ? 0.15 : 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -93,7 +97,7 @@ class RoomOccupancyCard extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
                         'cashier.loadFailed'.tr(),
-                        style: const TextStyle(color: AppColors.warning),
+                        style: TextStyle(color: colors.warning),
                       ),
                     ),
                   // Header Row: Room Name & Status Badge
@@ -111,8 +115,8 @@ class RoomOccupancyCard extends StatelessWidget {
                                     : Icons.sports_esports_rounded,
                                 size: 18,
                                 color: isOccupied
-                                    ? AppColors.danger
-                                    : AppColors.neonBlue,
+                                    ? colors.danger
+                                    : colors.accent,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -125,7 +129,7 @@ class RoomOccupancyCard extends StatelessWidget {
                                             ? room.nameEn
                                             : room.nameAr),
                                   fontSize: 15,
-                                  color: AppColors.textPrimary,
+                                  color: colors.ink,
                                   maxLines: 2,
                                 ),
                               ),
@@ -138,7 +142,7 @@ class RoomOccupancyCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.15),
+                            color: statusBg,
                             borderRadius: BorderRadius.circular(20.r),
                             border: Border.all(
                               color: statusColor.withValues(alpha: 0.4),
@@ -188,13 +192,13 @@ class RoomOccupancyCard extends StatelessWidget {
                       AppText.body(
                         '${room.capacity} ${AppStrings.persons}',
                         fontSize: 10.sp,
-                        color: AppColors.textMuted,
+                        color: colors.inkMuted,
                       ),
                       if (room.requiresControllers)
                         AppText.body(
                           '${room.controllersCount} ${AppStrings.controllers}',
                           fontSize: 10.sp,
-                          color: AppColors.textMuted,
+                          color: colors.inkMuted,
                         ),
                       if (room.requiresScreen &&
                           room.screenSize.isNotEmpty) ...[
@@ -202,13 +206,13 @@ class RoomOccupancyCard extends StatelessWidget {
                         AppText.body(
                           '•',
                           fontSize: 10.sp,
-                          color: AppColors.textMuted,
+                          color: colors.inkMuted,
                         ),
                         SizedBox(width: 8.w),
                         AppText.body(
                           room.screenSize,
                           fontSize: 10.sp,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                         ),
                       ],
                     ],
@@ -251,7 +255,7 @@ class RoomOccupancyCard extends StatelessWidget {
     if (isMaintenance) {
       return Align(
         alignment: Alignment.bottomCenter,
-        child: _buildMaintenanceContent(),
+        child: _buildMaintenanceContent(context),
       );
     }
     if (unavailable) {
@@ -263,22 +267,23 @@ class RoomOccupancyCard extends StatelessWidget {
     return RoomOccupancyAvailableSection(room: room, loungeId: loungeId);
   }
 
-  Widget _buildMaintenanceContent() {
+  Widget _buildMaintenanceContent(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.1),
+        color: colors.warningSoft,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Row(
         children: [
-          Icon(Icons.build_outlined, color: AppColors.warning, size: 16.r),
+          Icon(Icons.build_outlined, color: colors.warning, size: 16.r),
           SizedBox(width: 8.w),
           Expanded(
             child: AppText.body(
               'station_under_maintenance'.tr(),
               fontSize: 11.sp,
-              color: AppColors.warning,
+              color: colors.warning,
             ),
           ),
         ],

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
@@ -99,32 +99,32 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
                         DataCell(
                           AppText.body(
                             b.id.length >= 8 ? b.id.substring(0, 8) : b.id,
-                            color: AppColors.textPrimary,
+                            color: PlaySpotColors.of(context).ink,
                           ),
                         ),
                         DataCell(
                           AppText.body(
                             b.userName ??
                                 '${AppStrings.userLabel} ${b.userId.length >= 5 ? b.userId.substring(0, 5) : b.userId}',
-                            color: AppColors.textPrimary,
+                            color: PlaySpotColors.of(context).ink,
                           ),
                         ),
                         DataCell(
                           AppText.body(
                             b.roomName,
-                            color: AppColors.textSecondary,
+                            color: PlaySpotColors.of(context).inkSecondary,
                           ),
                         ),
                         DataCell(
                           AppText.body(
                             AppStrings.gaming,
-                            color: AppColors.textSecondary,
+                            color: PlaySpotColors.of(context).inkSecondary,
                           ),
                         ),
                         DataCell(
                           AppText.body(
                             b.startTime,
-                            color: AppColors.textSecondary,
+                            color: PlaySpotColors.of(context).inkSecondary,
                           ),
                         ),
                         DataCell(_getStatusBadge(b)),
@@ -140,9 +140,9 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: PlaySpotColors.of(context).surface,
                 borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: AppColors.borderDefault),
+                border: Border.all(color: PlaySpotColors.of(context).border),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -152,7 +152,7 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
                         ? '0 - 0 / 0'
                         : '${startIndex + 1} - $endIndex / $totalCount',
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: PlaySpotColors.of(context).inkSecondary,
                       fontSize: 13.sp,
                     ),
                   ),
@@ -171,7 +171,7 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
                       Text(
                         '${_currentPage + 1} / ${totalPages == 0 ? 1 : totalPages}',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: PlaySpotColors.of(context).ink,
                           fontWeight: FontWeight.bold,
                           fontSize: 13.sp,
                         ),
@@ -198,12 +198,13 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
   }
 
   Widget _buildMobileBookingCard(BuildContext context, Booking booking) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +222,7 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
                   ],
                 ),
                 style: TextStyle(
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   fontWeight: FontWeight.bold,
                   fontSize: 13.sp,
                 ),
@@ -233,12 +234,12 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
 
           Row(
             children: [
-              Icon(Icons.person, color: AppColors.textSecondary, size: 14.r),
+              Icon(Icons.person, color: colors.inkSecondary, size: 14.r),
               SizedBox(width: 6.w),
               Text(
                 booking.userName ?? 'walk_in_customer'.tr(),
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontWeight: FontWeight.w600,
                   fontSize: 13.sp,
                 ),
@@ -251,28 +252,28 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
             children: [
               Icon(
                 Icons.meeting_room,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 size: 14.r,
               ),
               SizedBox(width: 6.w),
               Text(
                 booking.roomName,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 12.sp,
                 ),
               ),
               SizedBox(width: 12.w),
               Icon(
                 Icons.access_time,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 size: 14.r,
               ),
               SizedBox(width: 4.w),
               Text(
                 booking.startTime,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 12.sp,
                 ),
               ),
@@ -299,17 +300,19 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
   }
 
   Widget _buildFilterChip(String key, String label) {
+    final colors = PlaySpotColors.of(context);
     final isSelected = _selectedStatusFilter == key;
     return Padding(
       padding: EdgeInsets.only(right: 8.w),
       child: ChoiceChip(
         label: Text(label),
         selected: isSelected,
-        selectedColor: AppColors.neonBlue,
-        backgroundColor: AppColors.cardBackground,
+        selectedColor: colors.accent,
+        backgroundColor: colors.surface,
+        side: BorderSide(color: isSelected ? colors.accent : colors.border),
         labelStyle: TextStyle(
-          color: isSelected ? Colors.black : AppColors.textPrimary,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          color: isSelected ? colors.onAccent : colors.ink,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
         ),
         onSelected: (selected) {
           if (selected) {
@@ -324,6 +327,7 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
   }
 
   Widget _buildActions(BuildContext context, Booking booking) {
+    final colors = PlaySpotColors.of(context);
     if (booking.status == BookingStatus.pending) {
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -331,7 +335,8 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
           AppButton(
             text: AppStrings.approve,
             variant: AppButtonVariant.primary,
-            backgroundColor: AppColors.success,
+            backgroundColor: colors.success,
+            foregroundColor: colors.onAccent,
             icon: Icons.check_circle_outline_rounded,
             height: 48.h,
             onPressed: () =>
@@ -341,7 +346,7 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
           AppButton(
             text: AppStrings.reject,
             variant: AppButtonVariant.outlined,
-            foregroundColor: AppColors.danger,
+            foregroundColor: colors.danger,
             icon: Icons.cancel_outlined,
             height: 48.h,
             onPressed: () =>
@@ -353,11 +358,12 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
 
     if (booking.status == BookingStatus.upcoming) {
       return booking.paymentStatus == PaymentStatus.paid
-          ? const Icon(Icons.check_circle, color: AppColors.success)
+          ? Icon(Icons.check_circle, color: colors.success)
           : AppButton(
               text: AppStrings.approve,
               variant: AppButtonVariant.primary,
-              backgroundColor: AppColors.success,
+              backgroundColor: colors.success,
+              foregroundColor: colors.onAccent,
               icon: Icons.check_circle_outline_rounded,
               height: 48.h,
               onPressed: () =>
@@ -366,7 +372,7 @@ class _BookingsDataTableState extends State<BookingsDataTable> {
     }
 
     if (booking.status == BookingStatus.completed) {
-      return const Icon(Icons.verified, color: AppColors.success);
+      return Icon(Icons.verified, color: colors.success);
     }
 
     return const SizedBox.shrink();

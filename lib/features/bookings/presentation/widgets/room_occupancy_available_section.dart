@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
@@ -27,6 +27,7 @@ class RoomOccupancyAvailableSection extends StatelessWidget {
     final allowOpenTimePolicy =
         branch?.id == loungeId && branch?.allowOpenTimeSessions == true;
 
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -34,16 +35,24 @@ class RoomOccupancyAvailableSection extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
-            color: AppColors.success.withValues(alpha: 0.05),
+            color: colors.successSoft,
             borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: AppColors.success.withValues(alpha: 0.2)),
+            border: Border.all(color: colors.success.withValues(alpha: 0.25)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _priceRow(AppStrings.singlePriceLabel, room.pricePerHourSingle),
+              _priceRow(
+                context,
+                AppStrings.singlePriceLabel,
+                room.pricePerHourSingle,
+              ),
               const SizedBox(height: 4),
-              _priceRow(AppStrings.multiPriceLabel, room.pricePerHourMulti),
+              _priceRow(
+                context,
+                AppStrings.multiPriceLabel,
+                room.pricePerHourMulti,
+              ),
             ],
           ),
         ),
@@ -123,19 +132,22 @@ class RoomOccupancyAvailableSection extends StatelessWidget {
     );
   }
 
-  Widget _priceRow(String label, double rate) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(child: AppText.body(label, color: AppColors.textSecondary)),
-      const SizedBox(width: 8),
-      Expanded(
-        child: AppText.body(
-          '${rate.toStringAsFixed(0)} ${AppStrings.egp}/${AppStrings.perHour}',
-          textAlign: TextAlign.end,
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.bold,
+  Widget _priceRow(BuildContext context, String label, double rate) {
+    final colors = PlaySpotColors.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: AppText.body(label, color: colors.inkSecondary)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: AppText.body(
+            '${rate.toStringAsFixed(0)} ${AppStrings.egp}/${AppStrings.perHour}',
+            textAlign: TextAlign.end,
+            color: colors.ink,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

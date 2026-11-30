@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'app_button.dart';
 
 class AppDialog extends StatelessWidget {
@@ -28,12 +28,13 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final screenSize = MediaQuery.sizeOf(context);
     final targetWidth = width ?? 600.w;
     final dialogWidth = math.min(targetWidth, screenSize.width - 32);
 
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: Container(
         width: dialogWidth,
@@ -51,10 +52,10 @@ class AppDialog extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(8.r),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: colors.accentSoft,
                         borderRadius: BorderRadius.circular(8.r),
                       ),
-                      child: Icon(icon, color: AppColors.primary, size: 22.sp),
+                      child: Icon(icon, color: colors.accent, size: 22.sp),
                     ),
                     SizedBox(width: 12.w),
                   ],
@@ -62,7 +63,7 @@ class AppDialog extends StatelessWidget {
                     child: Text(
                       title,
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Tajawal',
@@ -72,9 +73,9 @@ class AppDialog extends StatelessWidget {
                   if (showCloseIcon)
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -82,7 +83,7 @@ class AppDialog extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: colors.border),
             Flexible(
               child: Scrollbar(
                 thumbVisibility: true,
@@ -96,7 +97,7 @@ class AppDialog extends StatelessWidget {
               ),
             ),
             if (actions != null && (actions?.isNotEmpty ?? false)) ...[
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: colors.border),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 28.r, vertical: 16.r),
                 child: Wrap(
@@ -138,38 +139,41 @@ class AppDialog extends StatelessWidget {
   }) {
     return showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Tajawal',
+      builder: (context) {
+        final colors = PlaySpotColors.of(context);
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
           ),
-        ),
-        content: Text(
-          message,
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 16.sp),
-        ),
-        actions: [
-          AppButton(
-            text: cancelText ?? 'cancel'.tr(),
-            variant: AppButtonVariant.outlined,
-            onPressed: () => Navigator.pop(context, false),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: colors.ink,
+              fontSize: 20.sp,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Tajawal',
+            ),
           ),
-          SizedBox(width: 12.w),
-          AppButton(
-            text: confirmText ?? 'confirm'.tr(),
-            backgroundColor: confirmColor,
-            onPressed: () => Navigator.pop(context, true),
+          content: Text(
+            message,
+            style: TextStyle(color: colors.inkSecondary, fontSize: 16.sp),
           ),
-        ],
-      ),
+          actions: [
+            AppButton(
+              text: cancelText ?? 'cancel'.tr(),
+              variant: AppButtonVariant.outlined,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            SizedBox(width: 12.w),
+            AppButton(
+              text: confirmText ?? 'confirm'.tr(),
+              backgroundColor: confirmColor,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
+        );
+      },
     );
   }
 }

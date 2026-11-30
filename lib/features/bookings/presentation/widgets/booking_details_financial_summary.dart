@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
@@ -16,11 +16,13 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
   const BookingDetailsFinancialSummary({super.key, required this.booking});
 
   Widget _buildBillRow(
+    BuildContext context,
     String label,
     String value, {
     bool isTotal = false,
     Color? color,
   }) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 4.h),
       child: Row(
@@ -29,7 +31,7 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: isTotal ? AppColors.textPrimary : AppColors.textSecondary,
+              color: isTotal ? colors.ink : colors.inkSecondary,
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
               fontSize: isTotal ? 13.sp : 12.sp,
             ),
@@ -37,7 +39,7 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: color ?? AppColors.textPrimary,
+              color: color ?? colors.ink,
               fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
               fontSize: isTotal ? 15.sp : 12.sp,
             ),
@@ -50,6 +52,7 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     double extrasTotal = 0.0;
     for (final item in booking.extras) {
       final q = (item['quantity'] ?? item['qty'] ?? 1) as num;
@@ -70,9 +73,9 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,62 +84,61 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               AppText.subHeading(AppStrings.financialSummary, fontSize: 13.sp),
-              StatusBadge(
-                text: booking.paymentStatus == PaymentStatus.paid
-                    ? AppStrings.paid
-                    : booking.paymentStatus == PaymentStatus.partial
-                    ? AppStrings.partial
-                    : booking.paymentStatus == PaymentStatus.refunded
-                    ? AppStrings.refunded
-                    : AppStrings.unpaid,
-                color: booking.paymentStatus == PaymentStatus.paid
-                    ? AppColors.success
-                    : booking.paymentStatus == PaymentStatus.refunded
-                    ? AppColors.danger
-                    : AppColors.warning,
-              ),
+              switch (booking.paymentStatus) {
+                PaymentStatus.paid => StatusBadge.success(AppStrings.paid),
+                PaymentStatus.partial => StatusBadge.warning(AppStrings.partial),
+                PaymentStatus.refunded => StatusBadge.danger(AppStrings.refunded),
+                _ => StatusBadge.warning(AppStrings.unpaid),
+              },
             ],
           ),
           SizedBox(height: 12.h),
           _buildBillRow(
+            context,
             AppStrings.roomBasePrice,
             '${roomBasePrice.toStringAsFixed(0)} ${AppStrings.egp}',
           ),
           _buildBillRow(
+            context,
             AppStrings.extrasTotal,
             '${extrasTotal.toStringAsFixed(0)} ${AppStrings.egp}',
-            color: hasExtras ? AppColors.warning : null,
+            color: hasExtras ? colors.warning : null,
           ),
           if (booking.discountAmount != null && booking.discountAmount! > 0)
             _buildBillRow(
+              context,
               AppStrings.discount,
               '-${booking.discountAmount!.toStringAsFixed(0)} ${AppStrings.egp}',
-              color: AppColors.danger,
+              color: colors.danger,
             ),
-          const Divider(color: AppColors.borderDefault),
+          Divider(color: colors.border),
           _buildBillRow(
+            context,
             AppStrings.totalAmount,
             '${booking.totalPrice.toStringAsFixed(0)} ${AppStrings.egp}',
             isTotal: true,
-            color: AppColors.neonGreen,
+            color: colors.success,
           ),
           _buildBillRow(
+            context,
             'cashier.collected'.tr(),
             SessionFinancialSummary.formatCollected(booking),
           ),
           if (SessionFinancialSummary.formatRefunded(booking) != null)
             _buildBillRow(
+              context,
               'refund_returned'.tr(),
               SessionFinancialSummary.formatRefunded(booking)!,
-              color: AppColors.danger,
+              color: colors.danger,
             ),
           _buildBillRow(
+            context,
             'cashier.due'.tr(),
             SessionFinancialSummary.formatDue(booking),
           ),
           if (hasExtras) ...[
             SizedBox(height: 12.h),
-            const Divider(color: AppColors.borderDefault, height: 1),
+            Divider(color: colors.border, height: 1),
             SizedBox(height: 10.h),
             BookingProductsPreview(booking: booking, maxVisibleItems: 10),
           ],

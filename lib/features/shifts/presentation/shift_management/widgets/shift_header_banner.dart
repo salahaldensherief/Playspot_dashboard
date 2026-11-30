@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_state.dart';
@@ -62,12 +62,11 @@ class ShiftHeaderBanner extends StatelessWidget {
     String loungeId, {
     bool isMandatory = false,
   }) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      color: (isMandatory ? AppColors.danger : AppColors.neonBlue).withValues(
-        alpha: 0.1,
-      ),
+      color: isMandatory ? colors.dangerSoft : colors.infoSoft,
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -79,14 +78,14 @@ class ShiftHeaderBanner extends StatelessWidget {
             children: [
               Icon(
                 isMandatory ? Icons.warning_amber_rounded : Icons.info_outline,
-                color: isMandatory ? AppColors.danger : AppColors.neonBlue,
+                color: isMandatory ? colors.danger : colors.accent,
                 size: 20.r,
               ),
               SizedBox(width: 8.w),
               Text(
                 AppStrings.noActiveShift,
                 style: TextStyle(
-                  color: isMandatory ? AppColors.danger : AppColors.textPrimary,
+                  color: isMandatory ? colors.danger : colors.ink,
                   fontWeight: FontWeight.bold,
                   fontSize: 14.sp,
                 ),
@@ -131,12 +130,13 @@ class ShiftHeaderBanner extends StatelessWidget {
           userId: user.id,
         );
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: AppColors.success.withValues(alpha: 0.1),
-        border: const Border(bottom: BorderSide(color: AppColors.divider)),
+        color: colors.successSoft,
+        border: Border(bottom: BorderSide(color: colors.border)),
       ),
       child: Wrap(
         spacing: 12,
@@ -146,7 +146,7 @@ class ShiftHeaderBanner extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
             decoration: BoxDecoration(
-              color: AppColors.success.withValues(alpha: 0.2),
+              color: colors.success.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(4.r),
             ),
             child: Row(
@@ -155,15 +155,16 @@ class ShiftHeaderBanner extends StatelessWidget {
                 Container(
                   width: 8.r,
                   height: 8.r,
-                  decoration: const BoxDecoration(
-                    color: AppColors.success,
+                  decoration: BoxDecoration(
+                    color: colors.success,
                     shape: BoxShape.circle,
                   ),
                 ),
+                const SizedBox(width: 6),
                 Text(
                   AppStrings.shiftActive,
                   style: TextStyle(
-                    color: AppColors.success,
+                    color: colors.success,
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -171,8 +172,8 @@ class ShiftHeaderBanner extends StatelessWidget {
               ],
             ),
           ),
-          _buildInfoItem(AppStrings.cashier, shift.cashierName ?? 'N/A'),
-          _buildInfoItem(AppStrings.startTimeLabel, startTime),
+          _buildInfoItem(context, AppStrings.cashier, shift.cashierName ?? 'N/A'),
+          _buildInfoItem(context, AppStrings.startTimeLabel, startTime),
           if (isMyShift) ...[
             AppButton(
               text: AppStrings.recordExpense,
@@ -202,19 +203,20 @@ class ShiftHeaderBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoItem(String label, String value) {
+  Widget _buildInfoItem(BuildContext context, String label, String value) {
+    final colors = PlaySpotColors.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           '$label:',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13.sp),
+          style: TextStyle(color: colors.inkSecondary, fontSize: 13.sp),
         ),
         SizedBox(width: 4.w),
         Text(
           value,
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: colors.ink,
             fontSize: 13.sp,
             fontWeight: FontWeight.bold,
           ),

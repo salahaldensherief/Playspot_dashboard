@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/core/audio/audio_service.dart';
 import 'package:play_spot_dashboard/core/di/di.dart';
 
@@ -10,6 +10,7 @@ class TopBarAudioToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final audioService = sl<AudioService>();
     return ListenableBuilder(
       listenable: audioService,
@@ -37,7 +38,7 @@ class TopBarAudioToggle extends StatelessWidget {
               padding: const EdgeInsets.all(4),
               child: Icon(
                 isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                color: isMuted ? AppColors.textMuted : AppColors.neonBlue,
+                color: isMuted ? colors.inkMuted : colors.accent,
                 size: 22,
               ),
             ),

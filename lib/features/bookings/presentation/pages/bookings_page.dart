@@ -13,7 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import 'package:play_spot_dashboard/core/responsive/app_breakpoints.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
@@ -194,9 +194,10 @@ class _BookingsPageState extends State<BookingsPage>
     // screens the alerts drawer leaves room for the session and its bill.
     final showRequestsSidebar = MediaQuery.sizeOf(context).width >= 1920;
 
+    final colors = PlaySpotColors.of(context);
     return SessionClockHost(
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         endDrawer: !showRequestsSidebar
             ? BookingsRequestsSidebar(
                 isDrawer: true,
@@ -227,7 +228,7 @@ class _BookingsPageState extends State<BookingsPage>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(errMsg),
-                        backgroundColor: AppColors.danger,
+                        backgroundColor: colors.danger,
                       ),
                     );
                   }
@@ -236,8 +237,8 @@ class _BookingsPageState extends State<BookingsPage>
             ],
             child: RefreshIndicator(
               onRefresh: _handleRefresh,
-              color: AppColors.neonBlue,
-              backgroundColor: AppColors.cardBackground,
+              color: colors.accent,
+              backgroundColor: colors.surface,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -299,7 +300,7 @@ class _BookingsPageState extends State<BookingsPage>
                         SliverToBoxAdapter(child: SizedBox(height: 14.h)),
                         SliverToBoxAdapter(
                           child: Container(
-                            color: AppColors.scaffoldBackground,
+                            color: colors.canvas,
                             padding: EdgeInsets.symmetric(vertical: 4.h),
                             child: BookingsCockpitTabs(
                               tabController: _tabController,

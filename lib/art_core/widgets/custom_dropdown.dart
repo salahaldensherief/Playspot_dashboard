@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class CustomDropdown<T> extends StatelessWidget {
   final String label;
@@ -22,8 +22,9 @@ class CustomDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: AppColors.textPrimary,
+      color: colors.ink,
       fontSize: 14,
     );
     final effectiveItems = items.toSet().toList();
@@ -39,26 +40,26 @@ class CustomDropdown<T> extends StatelessWidget {
         DropdownButtonFormField<T>(
           initialValue: value,
           isExpanded: true,
-          dropdownColor: AppColors.cardBackground,
+          dropdownColor: colors.surface,
           style: textStyle,
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.mutedBackground,
+            fillColor: colors.surfaceSunken,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.w,
               vertical: 12.h,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.borderDefault),
+              borderSide: BorderSide(color: colors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.borderDefault),
+              borderSide: BorderSide(color: colors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.neonBlue),
+              borderSide: BorderSide(color: colors.accent),
             ),
           ),
           items: effectiveItems
@@ -70,7 +71,7 @@ class CustomDropdown<T> extends StatelessWidget {
           validator: validator,
           icon: Icon(
             Icons.arrow_drop_down,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
             size: 24.r,
           ),
         ),

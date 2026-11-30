@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import 'package:play_spot_dashboard/art_core/widgets/stat_card.dart';
@@ -65,25 +65,26 @@ class _SuperAdminKpiGrid extends StatelessWidget {
           );
         }
 
+        final colors = PlaySpotColors.of(context);
         return DashboardKpiLayout(
           children: [
             StatCard(
               title: 'platform_lounges_count'.tr(),
               value: '${state.totalLounges}',
               icon: Icons.storefront_outlined,
-              iconColor: AppColors.neonPurple,
+              iconColor: colors.purple,
             ),
             StatCard(
               title: 'platform_users_count'.tr(),
               value: '${state.totalUsers}',
               icon: Icons.people_outline,
-              iconColor: AppColors.neonBlue,
+              iconColor: colors.accent,
             ),
             StatCard(
               title: AppStrings.bookingsLabel,
               value: '${state.totalBookings}',
               icon: Icons.confirmation_number_outlined,
-              iconColor: AppColors.neonCyan,
+              iconColor: colors.cyan,
             ),
             StatCard(
               title: 'non_cancelled_booking_value'.tr(),
@@ -91,7 +92,7 @@ class _SuperAdminKpiGrid extends StatelessWidget {
                   '${state.totalRevenue.toStringAsFixed(0)} ${AppStrings.egp}',
               subtitle: 'booking_value_not_collected_cash'.tr(),
               icon: Icons.receipt_long_outlined,
-              iconColor: AppColors.neonGreen,
+              iconColor: colors.success,
             ),
           ],
         );
@@ -162,6 +163,7 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                 final unattendedRequestsCount = metrics.unattendedRequestsCount;
                 final cancellationsCount = metrics.cancellationsCount;
 
+                final colors = PlaySpotColors.of(context);
                 return DashboardKpiLayout(
                   children: isCashier
                       ? [
@@ -172,7 +174,7 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             subtitle: AppStrings.openSessionsCount(activeCount),
                             trendValue: 0.0,
                             icon: Icons.sports_esports_outlined,
-                            iconColor: AppColors.neonBlue,
+                            iconColor: colors.accent,
                           ),
 
                           // 2. Ending Soon
@@ -185,8 +187,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.alarm_on_rounded,
                             iconColor: endingSoonCount > 0
-                                ? AppColors.warning
-                                : AppColors.neonCyan,
+                                ? colors.warning
+                                : colors.cyan,
                           ),
 
                           // 3. Room Occupancy
@@ -204,7 +206,7 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                                 : AppStrings.rooms,
                             trendValue: 0.0,
                             icon: Icons.meeting_room_outlined,
-                            iconColor: AppColors.neonPurple,
+                            iconColor: colors.purple,
                           ),
 
                           // 4. Pending Payment Proofs
@@ -217,8 +219,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.receipt_long_outlined,
                             iconColor: pendingProofsCount > 0
-                                ? AppColors.warning
-                                : AppColors.textMuted,
+                                ? colors.warning
+                                : colors.inkMuted,
                           ),
 
                           // 5. Unattended Client Requests
@@ -231,8 +233,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.notifications_active_outlined,
                             iconColor: unattendedRequestsCount > 0
-                                ? AppColors.danger
-                                : AppColors.textMuted,
+                                ? colors.danger
+                                : colors.inkMuted,
                           ),
 
                           // 6. No-Shows / Cancellations
@@ -245,8 +247,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.event_busy_outlined,
                             iconColor: cancellationsCount > 0
-                                ? AppColors.danger
-                                : AppColors.textMuted,
+                                ? colors.danger
+                                : colors.inkMuted,
                           ),
                         ]
                       : [
@@ -258,7 +260,7 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             subtitle: AppStrings.dailyTotal,
                             trendValue: 0.0,
                             icon: Icons.payments_outlined,
-                            iconColor: AppColors.neonGreen,
+                            iconColor: colors.success,
                           ),
 
                           // 2. Room Occupancy
@@ -274,7 +276,7 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                                 : AppStrings.rooms,
                             trendValue: 0.0,
                             icon: Icons.meeting_room_outlined,
-                            iconColor: AppColors.neonPurple,
+                            iconColor: colors.purple,
                           ),
 
                           // 3. Active Bookings / Sessions
@@ -284,7 +286,7 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             subtitle: AppStrings.openSessionsCount(activeCount),
                             trendValue: 0.0,
                             icon: Icons.sports_esports_outlined,
-                            iconColor: AppColors.neonBlue,
+                            iconColor: colors.accent,
                           ),
 
                           // 4. Pending Payment Proofs
@@ -297,8 +299,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.receipt_long_outlined,
                             iconColor: pendingProofsCount > 0
-                                ? AppColors.warning
-                                : AppColors.textMuted,
+                                ? colors.warning
+                                : colors.inkMuted,
                           ),
 
                           // 5. No-Shows / Cancellations
@@ -311,8 +313,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.event_busy_outlined,
                             iconColor: cancellationsCount > 0
-                                ? AppColors.danger
-                                : AppColors.textMuted,
+                                ? colors.danger
+                                : colors.inkMuted,
                           ),
 
                           // 6. Unattended Client Requests
@@ -325,8 +327,8 @@ class _LoungeOwnerKpiGrid extends StatelessWidget {
                             trendValue: 0.0,
                             icon: Icons.notifications_active_outlined,
                             iconColor: unattendedRequestsCount > 0
-                                ? AppColors.danger
-                                : AppColors.textMuted,
+                                ? colors.danger
+                                : colors.inkMuted,
                           ),
                         ],
                 );
@@ -366,18 +368,19 @@ class _KpiErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
           Icon(
             Icons.error_outline_rounded,
-            color: AppColors.danger,
+            color: colors.danger,
             size: 28.r,
           ),
           SizedBox(width: 14.w),
@@ -385,7 +388,7 @@ class _KpiErrorCard extends StatelessWidget {
             child: Text(
               message,
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.ink,
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
               ),

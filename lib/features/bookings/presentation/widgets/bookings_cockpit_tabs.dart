@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
-import '../../../../art_core/theme/operations_tokens.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_state.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_cubit.dart';
@@ -54,6 +53,7 @@ class BookingsCockpitTabs extends StatelessWidget {
                 )
                 .length;
 
+            final colors = PlaySpotColors.of(context);
             return Row(
               children: [
                 Expanded(
@@ -61,9 +61,9 @@ class BookingsCockpitTabs extends StatelessWidget {
                     height: 48.h,
                     padding: EdgeInsets.all(4.r),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBackground,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(14.r),
-                      border: Border.all(color: AppColors.borderDefault),
+                      border: Border.all(color: colors.border),
                     ),
                     child: TabBar(
                       controller: tabController,
@@ -71,11 +71,13 @@ class BookingsCockpitTabs extends StatelessWidget {
                       dividerColor: Colors.transparent,
                       indicator: BoxDecoration(
                         borderRadius: BorderRadius.circular(10.r),
-                        color: OperationsTokens.selected,
-                        border: Border.all(color: OperationsTokens.border),
+                        color: colors.accentSoft,
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.35),
+                        ),
                       ),
-                      labelColor: OperationsTokens.accent,
-                      unselectedLabelColor: AppColors.textSecondary,
+                      labelColor: colors.accent,
+                      unselectedLabelColor: colors.inkSecondary,
                       labelStyle: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12.sp,
@@ -103,19 +105,19 @@ class BookingsCockpitTabs extends StatelessWidget {
                       return Container(
                         height: 48.h,
                         decoration: BoxDecoration(
-                          color: AppColors.cardBackground,
+                          color: colors.surface,
                           borderRadius: BorderRadius.circular(14.r),
-                          border: Border.all(color: AppColors.borderDefault),
+                          border: Border.all(color: colors.border),
                         ),
                         child: IconButton(
                           tooltip: AppStrings.clientRequestsAndAlerts,
                           icon: Badge(
                             isLabelVisible: unreadRequestsCount > 0,
                             label: Text('$unreadRequestsCount'),
-                            backgroundColor: AppColors.warning,
-                            child: const Icon(
+                            backgroundColor: colors.warning,
+                            child: Icon(
                               Icons.bolt_rounded,
-                              color: AppColors.warning,
+                              color: colors.warning,
                             ),
                           ),
                           onPressed: () =>
@@ -129,9 +131,9 @@ class BookingsCockpitTabs extends StatelessWidget {
                 Container(
                   height: 48.h,
                   decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(14.r),
-                    border: Border.all(color: AppColors.borderDefault),
+                    border: Border.all(color: colors.border),
                   ),
                   child: IconButton(
                     tooltip: isTableView
@@ -141,7 +143,7 @@ class BookingsCockpitTabs extends StatelessWidget {
                       isTableView
                           ? Icons.grid_view_rounded
                           : Icons.view_list_rounded,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                     onPressed: onToggleTableView,
                   ),

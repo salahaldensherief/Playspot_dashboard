@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_state.dart';
@@ -150,7 +150,7 @@ class _RoomOccupancyGridState extends State<RoomOccupancyGrid> {
                     ),
                   Icon(
                     Icons.meeting_room_outlined,
-                    color: AppColors.neonBlue,
+                    color: PlaySpotColors.of(context).accent,
                     size: 20.r,
                   ),
                   SizedBox(width: 8.w),

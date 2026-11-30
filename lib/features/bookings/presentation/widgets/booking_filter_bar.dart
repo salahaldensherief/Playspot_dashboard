@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
-import '../../../../art_core/theme/operations_tokens.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
 import 'package:play_spot_dashboard/art_core/widgets/custom_dropdown.dart';
@@ -120,14 +119,15 @@ class _BookingFilterBarState extends State<BookingFilterBar> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final isNarrow = MediaQuery.sizeOf(context).width < 800;
 
     final panel = Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: OperationsTokens.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: OperationsTokens.border),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,12 +148,12 @@ class _BookingFilterBarState extends State<BookingFilterBar> {
                   onPressed: widget.onResetFilters,
                   icon: Icon(
                     Icons.clear_all_rounded,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     size: 16.r,
                   ),
                   label: AppText.body(
                     AppStrings.resetFilters,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     fontSize: 11.sp,
                   ),
                 ),
@@ -174,7 +174,7 @@ class _BookingFilterBarState extends State<BookingFilterBar> {
                   IconButton(
                     icon: Icon(
                       Icons.clear_all_rounded,
-                      color: AppColors.danger,
+                      color: colors.danger,
                       size: 20.r,
                     ),
                     tooltip: AppStrings.resetFilters,
@@ -190,29 +190,37 @@ class _BookingFilterBarState extends State<BookingFilterBar> {
     if (!isNarrow) return panel;
     return ExpansionTile(
       maintainState: true,
-      collapsedBackgroundColor: OperationsTokens.surface,
-      backgroundColor: OperationsTokens.surface,
-      iconColor: OperationsTokens.accent,
-      collapsedIconColor: OperationsTokens.accent,
+      collapsedBackgroundColor: colors.surface,
+      backgroundColor: colors.surface,
+      iconColor: colors.accent,
+      collapsedIconColor: colors.accent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       collapsedShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: OperationsTokens.border),
+        side: BorderSide(color: colors.border),
       ),
-      leading: const Icon(Icons.tune_rounded, color: OperationsTokens.accent),
-      title: Text('cashier.filterOptions'.tr(), style: OperationsTokens.value),
+      leading: Icon(Icons.tune_rounded, color: colors.accent),
+      title: Text(
+        'cashier.filterOptions'.tr(),
+        style: TextStyle(
+          color: colors.ink,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       children: [panel],
     );
   }
 
   Widget _buildSearchTextField() {
+    final colors = PlaySpotColors.of(context);
     return AppTextField(
       controller: _searchController,
       hintText: AppStrings.userSearchHint,
       prefixIcon: Icons.search_rounded,
       suffix: _searchController.text.isNotEmpty
           ? IconButton(
-              icon: Icon(Icons.close, size: 16.r, color: AppColors.textMuted),
+              icon: Icon(Icons.close, size: 16.r, color: colors.inkMuted),
               onPressed: () {
                 _searchDebouncer.cancel();
                 _searchController.clear();

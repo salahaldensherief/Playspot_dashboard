@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/live_indicator_badge.dart';
 import '../dashboard_cubit.dart';
 import '../dashboard_state.dart';
@@ -23,6 +23,7 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final header = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +42,7 @@ class DashboardHeader extends StatelessWidget {
                         ? AppStrings.globalOverview
                         : AppStrings.loungePerformance,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontSize: 32.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Tajawal',
@@ -55,7 +56,7 @@ class DashboardHeader extends StatelessWidget {
                 isSuperAdmin
                     ? AppStrings.globalPerformanceDesc
                     : AppStrings.loungeOperationsDesc,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                style: TextStyle(color: colors.inkSecondary, fontSize: 14),
               ),
             ],
           ),
@@ -79,25 +80,25 @@ class DashboardHeader extends StatelessWidget {
                       }
                     },
               style: IconButton.styleFrom(
-                backgroundColor: AppColors.cardBackground,
+                backgroundColor: colors.surface,
                 minimumSize: const Size(48, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.r),
-                  side: const BorderSide(color: AppColors.borderDefault),
+                  side: BorderSide(color: colors.border),
                 ),
               ),
               icon: isLoading
                   ? SizedBox(
                       width: 20.r,
                       height: 20.r,
-                      child: const CircularProgressIndicator(
+                      child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.neonBlue,
+                        color: colors.accent,
                       ),
                     )
                   : Icon(
                       Icons.refresh_rounded,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       size: 22.r,
                     ),
             );

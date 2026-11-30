@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
@@ -44,6 +44,7 @@ class _RoomOccupancyActiveSectionState
     final phone = activeBooking.userPhone;
     final isOpenTime = activeBooking.isOpenEnded;
 
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -52,9 +53,9 @@ class _RoomOccupancyActiveSectionState
         Container(
           padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
-            color: AppColors.mutedBackground.withValues(alpha: 0.4),
+            color: colors.surfaceSunken,
             borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,13 +67,13 @@ class _RoomOccupancyActiveSectionState
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.person, color: AppColors.neonBlue, size: 14.r),
+                      Icon(Icons.person, color: colors.accent, size: 14.r),
                       SizedBox(width: 6.w),
                       Flexible(
                         child: AppText.subHeading(
                           activeBooking.userName ?? AppStrings.anonymous,
                           fontSize: 13.sp,
-                          color: AppColors.textPrimary,
+                          color: colors.ink,
                         ),
                       ),
                     ],
@@ -83,7 +84,7 @@ class _RoomOccupancyActiveSectionState
                       vertical: 2.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.neonBlue.withValues(alpha: 0.08),
+                      color: colors.infoSoft,
                       borderRadius: BorderRadius.circular(4.r),
                     ),
                     child: AppText.body(
@@ -91,7 +92,7 @@ class _RoomOccupancyActiveSectionState
                           ? 'cashier.awaitingFinal'.tr()
                           : '${'cashier.serverTotal'.tr()}: ${activeBooking.totalPrice.toStringAsFixed(2)} ${AppStrings.egp}',
                       fontSize: 11.sp,
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -114,9 +115,10 @@ class _RoomOccupancyActiveSectionState
                   ])
                     Text(
                       '${entry.key}: ${entry.value}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textMuted,
+                        color: colors.inkSecondary,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                 ],
@@ -125,12 +127,12 @@ class _RoomOccupancyActiveSectionState
                 SizedBox(height: 4.h),
                 Row(
                   children: [
-                    Icon(Icons.phone, color: AppColors.neonBlue, size: 12.r),
+                    Icon(Icons.phone, color: colors.accent, size: 12.r),
                     SizedBox(width: 6.w),
                     AppText.body(
                       phone,
                       fontSize: 11.sp,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                     SizedBox(width: 6.w),
                     InkWell(
@@ -146,7 +148,7 @@ class _RoomOccupancyActiveSectionState
                       child: Icon(
                         Icons.copy_rounded,
                         size: 12.r,
-                        color: AppColors.textMuted,
+                        color: colors.inkMuted,
                       ),
                     ),
                   ],
@@ -215,7 +217,10 @@ class _RoomOccupancyActiveSectionState
             bookingCubit.state.errorMessage ??
             AppStrings.failedToCompleteOpenTime;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message), backgroundColor: AppColors.danger),
+          SnackBar(
+            content: Text(message),
+            backgroundColor: PlaySpotColors.of(context).danger,
+          ),
         );
         return;
       }
@@ -229,7 +234,7 @@ class _RoomOccupancyActiveSectionState
                 ? AppStrings.openTimeCompletedSuccess
                 : '${AppStrings.openTimeCompletedSuccess}. ${AppStrings.totalPrice}: $total ${AppStrings.egp}',
           ),
-          backgroundColor: AppColors.success,
+          backgroundColor: PlaySpotColors.of(context).success,
         ),
       );
     } finally {

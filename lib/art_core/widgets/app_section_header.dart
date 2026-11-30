@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_icon_badge.dart';
 
 /// Reusable section header with standardized icon badge, title, count badge, subtitle, and action.
@@ -28,7 +28,8 @@ class AppSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = iconColor ?? AppColors.neonBlue;
+    final colors = PlaySpotColors.of(context);
+    final effectiveColor = iconColor ?? colors.accent;
     final effectiveBadgeColor = badgeColor ?? effectiveColor;
 
     return Padding(
@@ -51,7 +52,7 @@ class AppSectionHeader extends StatelessWidget {
                       child: Text(
                         title,
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: colors.ink,
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w700,
                         ),
@@ -85,7 +86,7 @@ class AppSectionHeader extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 11.sp,
                     ),
                   ),
