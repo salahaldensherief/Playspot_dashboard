@@ -8,6 +8,7 @@ import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
 import 'booking_products_preview.dart';
 import 'booking_refund_dialog.dart';
+import 'session_financial_summary.dart';
 
 class BookingDetailsFinancialSummary extends StatelessWidget {
   final Booking booking;
@@ -118,6 +119,20 @@ class BookingDetailsFinancialSummary extends StatelessWidget {
             '${booking.totalPrice.toStringAsFixed(0)} ${AppStrings.egp}',
             isTotal: true,
             color: AppColors.neonGreen,
+          ),
+          _buildBillRow(
+            'cashier.collected'.tr(),
+            SessionFinancialSummary.formatCollected(booking),
+          ),
+          if (SessionFinancialSummary.formatRefunded(booking) != null)
+            _buildBillRow(
+              'refund_returned'.tr(),
+              SessionFinancialSummary.formatRefunded(booking)!,
+              color: AppColors.danger,
+            ),
+          _buildBillRow(
+            'cashier.due'.tr(),
+            SessionFinancialSummary.formatDue(booking),
           ),
           if (hasExtras) ...[
             SizedBox(height: 12.h),

@@ -64,6 +64,11 @@ class BookingModel extends Booking {
     super.selectedActivityName,
     super.agreedActivityHourlyRate,
     super.paymentAfterPlay,
+    super.financialAmountsConfirmed,
+    super.netCollectedMinor,
+    super.grossCollectedMinor,
+    super.totalRefundedMinor,
+    super.balanceDueMinor,
   });
 
   factory BookingModel.fromJson(Map<String, dynamic> json) {
@@ -329,6 +334,19 @@ class BookingModel extends Booking {
       openTimePricingSnapshot: json['open_time_pricing_snapshot'] is Map
           ? Map<String, dynamic>.from(json['open_time_pricing_snapshot'] as Map)
           : const {},
+      financialAmountsConfirmed: json['financial_amounts_confirmed'] == true,
+      netCollectedMinor: BookingJsonParser.parseNullableInt(
+        json['net_collected_minor'],
+      ),
+      grossCollectedMinor: BookingJsonParser.parseNullableInt(
+        json['gross_collected_minor'],
+      ),
+      totalRefundedMinor: BookingJsonParser.parseNullableInt(
+        json['total_refunded_minor'],
+      ),
+      balanceDueMinor: BookingJsonParser.parseNullableInt(
+        json['balance_due_minor'],
+      ),
     );
   }
 

@@ -68,6 +68,11 @@ class Booking extends Equatable {
   final String? selectedActivityName;
   final double? agreedActivityHourlyRate;
   final bool paymentAfterPlay;
+  final bool financialAmountsConfirmed;
+  final int? netCollectedMinor;
+  final int? grossCollectedMinor;
+  final int? totalRefundedMinor;
+  final int? balanceDueMinor;
 
   const Booking({
     required this.id,
@@ -130,9 +135,31 @@ class Booking extends Equatable {
     this.selectedActivityName,
     this.agreedActivityHourlyRate,
     this.paymentAfterPlay = false,
+    this.financialAmountsConfirmed = false,
+    this.netCollectedMinor,
+    this.grossCollectedMinor,
+    this.totalRefundedMinor,
+    this.balanceDueMinor,
   });
 
   bool get isOpenEnded => isOpenTime || durationMinutes <= 0;
+
+  double? get confirmedCollectedAmount =>
+      (financialAmountsConfirmed && netCollectedMinor != null)
+      ? netCollectedMinor! / 100.0
+      : null;
+
+  double? get confirmedBalanceDueAmount =>
+      (financialAmountsConfirmed && balanceDueMinor != null)
+      ? balanceDueMinor! / 100.0
+      : null;
+
+  double? get confirmedRefundedAmount =>
+      (financialAmountsConfirmed &&
+          totalRefundedMinor != null &&
+          totalRefundedMinor! > 0)
+      ? totalRefundedMinor! / 100.0
+      : null;
 
   bool get needsPaymentProofReview =>
       status == BookingStatus.pendingVerification ||
@@ -205,6 +232,11 @@ class Booking extends Equatable {
     selectedActivityName,
     agreedActivityHourlyRate,
     paymentAfterPlay,
+    financialAmountsConfirmed,
+    netCollectedMinor,
+    grossCollectedMinor,
+    totalRefundedMinor,
+    balanceDueMinor,
   ];
 
   Booking copyWith({
@@ -266,6 +298,11 @@ class Booking extends Equatable {
     String? selectedActivityName,
     double? agreedActivityHourlyRate,
     bool? paymentAfterPlay,
+    bool? financialAmountsConfirmed,
+    int? netCollectedMinor,
+    int? grossCollectedMinor,
+    int? totalRefundedMinor,
+    int? balanceDueMinor,
   }) {
     return Booking(
       id: id ?? this.id,
@@ -330,6 +367,12 @@ class Booking extends Equatable {
       agreedActivityHourlyRate:
           agreedActivityHourlyRate ?? this.agreedActivityHourlyRate,
       paymentAfterPlay: paymentAfterPlay ?? this.paymentAfterPlay,
+      financialAmountsConfirmed:
+          financialAmountsConfirmed ?? this.financialAmountsConfirmed,
+      netCollectedMinor: netCollectedMinor ?? this.netCollectedMinor,
+      grossCollectedMinor: grossCollectedMinor ?? this.grossCollectedMinor,
+      totalRefundedMinor: totalRefundedMinor ?? this.totalRefundedMinor,
+      balanceDueMinor: balanceDueMinor ?? this.balanceDueMinor,
     );
   }
 

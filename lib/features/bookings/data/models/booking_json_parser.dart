@@ -28,6 +28,16 @@ class BookingJsonParser {
     return int.tryParse(value.toString()) ?? defaultValue;
   }
 
+  static int? parseNullableInt(dynamic value) {
+    if (value == null || value is bool) return null;
+    if (value is int) return value;
+    if (value is num) {
+      if (!value.isFinite) return null;
+      return value.round();
+    }
+    return int.tryParse(value.toString().trim());
+  }
+
   static List<Map<String, dynamic>> parseCanteenOrders(dynamic rawOrders) {
     if (rawOrders is String && rawOrders.trim().isNotEmpty) {
       try {

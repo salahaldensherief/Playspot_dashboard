@@ -13,6 +13,7 @@ import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/booking_details_dialog.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/extend_session_dialog.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/room_occupancy_requests_badge.dart';
+import 'package:play_spot_dashboard/features/bookings/presentation/widgets/session_financial_summary.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/presentation/cubit/room_cubit.dart';
 
@@ -101,9 +102,18 @@ class _RoomOccupancyActiveSectionState
                 spacing: 10,
                 runSpacing: 4,
                 children: [
-                  for (final label in ['cashier.collected', 'cashier.due'])
+                  for (final entry in [
+                    MapEntry(
+                      'cashier.collected'.tr(),
+                      SessionFinancialSummary.formatCollected(activeBooking),
+                    ),
+                    MapEntry(
+                      'cashier.due'.tr(),
+                      SessionFinancialSummary.formatDue(activeBooking),
+                    ),
+                  ])
                     Text(
-                      '${label.tr()}: ${'cashier.unavailable'.tr()}',
+                      '${entry.key}: ${entry.value}',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textMuted,
