@@ -135,8 +135,21 @@ class ShiftHeaderBanner extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: colors.successSoft,
-        border: Border(bottom: BorderSide(color: colors.border)),
+        color: colors.isDark ? colors.successSoft : null,
+        gradient: colors.isDark
+            ? null
+            : const LinearGradient(
+                colors: [Color(0xFFECFDF5), Color(0xFFF0FDFA)],
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+              ),
+        border: Border(
+          bottom: BorderSide(
+            color: colors.isDark
+                ? colors.border
+                : colors.success.withValues(alpha: 0.22),
+          ),
+        ),
       ),
       child: Wrap(
         spacing: 12,

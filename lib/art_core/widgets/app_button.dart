@@ -106,14 +106,12 @@ class AppButton extends StatelessWidget {
     final EdgeInsetsGeometry defaultPadding =
         padding ?? EdgeInsets.symmetric(horizontal: 14, vertical: 10);
 
-    if (isGradient) {
-      final Gradient effectiveGradient =
-          gradient ??
-          LinearGradient(
-            colors: [colors.accent, const Color(0xFFA855F7)],
-            begin: AlignmentDirectional.centerStart,
-            end: AlignmentDirectional.centerEnd,
-          );
+    final bool useRichGradient =
+        isGradient ||
+        (isPrimary && backgroundColor == null && !colors.isDark);
+
+    if (useRichGradient) {
+      final Gradient effectiveGradient = gradient ?? colors.primaryGradient;
 
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 4.h),
@@ -123,9 +121,18 @@ class AppButton extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: onPressed == null || isLoading ? null : effectiveGradient,
             color: onPressed == null || isLoading
-                ? (disabledBackgroundColor ?? colors.surfaceRaised)
+                ? (disabledBackgroundColor ?? colors.surfaceSunken)
                 : null,
             borderRadius: BorderRadius.circular(effectiveRadius),
+            boxShadow: onPressed == null || isLoading || colors.isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: colors.accent.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: ElevatedButton(
             onPressed: isLoading ? null : onPressed,

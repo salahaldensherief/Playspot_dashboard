@@ -36,8 +36,36 @@ class StatCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: colors.border),
+        gradient: colors.isDark
+            ? null
+            : LinearGradient(
+                colors: [
+                  colors.surface,
+                  Color.lerp(colors.surface, iconColor, 0.045)!,
+                ],
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+              ),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: colors.isDark
+              ? colors.border
+              : Color.lerp(colors.border, iconColor, 0.22)!,
+        ),
+        boxShadow: colors.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: iconColor.withValues(alpha: 0.09),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -110,13 +138,32 @@ class StatCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Container(
-              padding: EdgeInsets.all(8.r),
+              padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: iconColor.withValues(alpha: 0.2)),
+                gradient: colors.isDark
+                    ? null
+                    : LinearGradient(
+                        colors: [
+                          iconColor.withValues(alpha: 0.18),
+                          iconColor.withValues(alpha: 0.08),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                color: colors.isDark ? iconColor.withValues(alpha: 0.1) : null,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: iconColor.withValues(alpha: 0.28)),
+                boxShadow: colors.isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: iconColor.withValues(alpha: 0.16),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
               ),
-              child: Icon(icon, color: iconColor, size: 20.r),
+              child: Icon(icon, color: iconColor, size: 22.r),
             ),
           ),
         ],

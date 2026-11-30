@@ -63,37 +63,58 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   );
 
   static const light = PlaySpotColors(
-    canvas: Color(0xFFF6F8FB),
+    canvas: Color(0xFFF4F6FC),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFF1F5F9),
-    border: Color(0xFFE2E8F0),
-    borderStrong: Color(0xFFCBD5E1),
+    surfaceSunken: Color(0xFFEEF2F9),
+    border: Color(0xFFE2E8F4),
+    borderStrong: Color(0xFFC7D2E5),
     ink: Color(0xFF0F172A),
     inkSecondary: Color(0xFF475569),
     inkMuted: Color(0xFF64748B),
-    accent: Color(0xFF2B5B84),
-    accentSoft: Color(0xFFE6F0FA),
+    accent: Color(0xFF4F46E5),
+    accentSoft: Color(0xFFEEF2FF),
     success: Color(0xFF047857),
     warning: Color(0xFFB45309),
-    danger: Color(0xFFB91C1C),
+    danger: Color(0xFFBE123C),
     onAccent: Color(0xFFFFFFFF),
   );
 
   bool get isDark => canvas.computeLuminance() < 0.2;
   Color get info => accent;
-  Color get purple => isDark ? const Color(0xFFA855F7) : const Color(0xFF6D28D9);
-  Color get cyan => isDark ? const Color(0xFF22D3EE) : const Color(0xFF0E7490);
+  Color get purple => isDark ? const Color(0xFFA855F7) : const Color(0xFF7C3AED);
+  Color get cyan => isDark ? const Color(0xFF22D3EE) : const Color(0xFF0891B2);
   Color get successSoft =>
       isDark ? success.withValues(alpha: 0.14) : const Color(0xFFECFDF5);
   Color get warningSoft =>
       isDark ? warning.withValues(alpha: 0.14) : const Color(0xFFFFFBEB);
   Color get dangerSoft =>
-      isDark ? danger.withValues(alpha: 0.14) : const Color(0xFFFEF2F2);
+      isDark ? danger.withValues(alpha: 0.14) : const Color(0xFFFFF1F2);
   Color get infoSoft =>
       isDark ? accent.withValues(alpha: 0.14) : accentSoft;
   Color get purpleSoft =>
       isDark ? purple.withValues(alpha: 0.14) : const Color(0xFFF5F3FF);
+  LinearGradient get primaryGradient => LinearGradient(
+    colors: isDark
+        ? [accent, const Color(0xFF7C3AED)]
+        : [const Color(0xFF4F46E5), const Color(0xFF7C3AED)],
+    begin: AlignmentDirectional.centerStart,
+    end: AlignmentDirectional.centerEnd,
+  );
+  List<BoxShadow> get cardShadow => isDark
+      ? const []
+      : [
+          BoxShadow(
+            color: const Color(0xFF4F46E5).withValues(alpha: 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ];
 
   @override
   PlaySpotColors copyWith({

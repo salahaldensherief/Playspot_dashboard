@@ -304,7 +304,32 @@ class _DashboardShellContentState extends State<DashboardShellContent> {
                                 : null,
                           ),
                           if (!widget.isSuperAdmin) const ShiftHeaderBanner(),
-                          Expanded(child: widget.child),
+                          Expanded(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: colors.isDark
+                                    ? null
+                                    : LinearGradient(
+                                        colors: [
+                                          colors.canvas,
+                                          Color.lerp(
+                                            colors.canvas,
+                                            colors.accent,
+                                            0.035,
+                                          )!,
+                                          Color.lerp(
+                                            colors.canvas,
+                                            colors.purple,
+                                            0.03,
+                                          )!,
+                                        ],
+                                        begin: AlignmentDirectional.topStart,
+                                        end: AlignmentDirectional.bottomEnd,
+                                      ),
+                              ),
+                              child: widget.child,
+                            ),
+                          ),
                         ],
                       ),
                     ),

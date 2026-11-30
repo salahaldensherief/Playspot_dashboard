@@ -91,6 +91,7 @@ class NeedsAttentionPanel extends StatelessWidget {
                               : colors.border,
                         ),
                         boxShadow: [
+                          ...colors.cardShadow,
                           if (totalAlerts > 0)
                             BoxShadow(
                               color: colors.warning.withValues(alpha: 0.08),

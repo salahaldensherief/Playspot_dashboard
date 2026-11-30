@@ -24,6 +24,7 @@ class QuickActionsCard extends StatelessWidget {
         color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

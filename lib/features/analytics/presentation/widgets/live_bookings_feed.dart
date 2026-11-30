@@ -37,6 +37,7 @@ class LiveBookingsFeed extends StatelessWidget {
               color: colors.surface,
               borderRadius: BorderRadius.circular(OperationsTokens.radius),
               border: Border.all(color: colors.border),
+              boxShadow: colors.cardShadow,
             ),
             padding: const EdgeInsets.all(OperationsTokens.padding),
             child: Column(

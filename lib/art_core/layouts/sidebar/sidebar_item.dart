@@ -23,12 +23,31 @@ class SidebarItem extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
       child: Container(
         decoration: BoxDecoration(
-          color: isActive ? colors.accentSoft : Colors.transparent,
+          gradient: isActive && !colors.isDark
+              ? LinearGradient(
+                  colors: [
+                    colors.accent.withValues(alpha: 0.13),
+                    colors.purple.withValues(alpha: 0.08),
+                  ],
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
+                )
+              : null,
+          color: isActive && colors.isDark ? colors.accentSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(12.r),
           border: isActive
               ? Border.all(
-                  color: colors.accent.withValues(alpha: 0.3),
+                  color: colors.accent.withValues(alpha: 0.32),
                 )
+              : null,
+          boxShadow: isActive && !colors.isDark
+              ? [
+                  BoxShadow(
+                    color: colors.accent.withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
               : null,
         ),
         child: Material(

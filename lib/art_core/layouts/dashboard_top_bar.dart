@@ -37,8 +37,17 @@ class DashboardTopBar extends StatelessWidget implements PreferredSizeWidget {
       constraints: const BoxConstraints(minHeight: 64),
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
-        color: colors.canvas,
+        color: colors.isDark ? colors.canvas : colors.surface,
         border: Border(bottom: BorderSide(color: colors.border)),
+        boxShadow: colors.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: colors.accent.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: isCompact
           ? Padding(
