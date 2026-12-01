@@ -90,7 +90,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SingleChildScrollView(
             padding: EdgeInsets.all(24.r),
             child: Column(

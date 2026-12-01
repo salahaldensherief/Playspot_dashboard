@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
 import 'package:play_spot_dashboard/core/utils/debouncer.dart';
@@ -42,13 +42,15 @@ class _ShiftFiltersBarState extends State<ShiftFiltersBar> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Wrap(
         spacing: 16.w,
@@ -62,7 +64,7 @@ class _ShiftFiltersBarState extends State<ShiftFiltersBar> {
               AppText.body(
                 AppStrings.periodFilter,
                 fontSize: 11.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
               ),
               SizedBox(height: 6.h),
               SingleChildScrollView(
@@ -90,28 +92,28 @@ class _ShiftFiltersBarState extends State<ShiftFiltersBar> {
               AppText.body(
                 AppStrings.shiftStatusFilter,
                 fontSize: 11.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
               ),
               SizedBox(height: 6.h),
               Container(
                 height: 38.h,
                 padding: EdgeInsets.symmetric(horizontal: 12.w),
                 decoration: BoxDecoration(
-                  color: AppColors.mutedBackground,
+                  color: colors.surfaceSunken,
                   borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: AppColors.borderDefault),
+                  border: Border.all(color: colors.border),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _selectedStatus,
-                    dropdownColor: AppColors.cardBackground,
+                    dropdownColor: colors.surface,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontSize: 13.sp,
                     ),
                     icon: Icon(
                       Icons.arrow_drop_down,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       size: 20.r,
                     ),
                     items: [
@@ -157,7 +159,7 @@ class _ShiftFiltersBarState extends State<ShiftFiltersBar> {
                 AppText.body(
                   AppStrings.searchCashier,
                   fontSize: 11.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 SizedBox(height: 6.h),
                 AppTextField(
@@ -179,20 +181,23 @@ class _ShiftFiltersBarState extends State<ShiftFiltersBar> {
   }
 
   Widget _buildPeriodChip(String label, String value) {
+    final colors = PlaySpotColors.of(context);
     final bool isSelected = _selectedPeriod == value;
     return ChoiceChip(
       label: Text(
         label,
         style: TextStyle(
-          color: isSelected ? AppColors.textPrimary : AppColors.textPrimary,
+          color: isSelected ? colors.onAccent : colors.ink,
           fontSize: 12.sp,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
         ),
       ),
       selected: isSelected,
-      selectedColor: AppColors.neonBlue,
-      backgroundColor: AppColors.mutedBackground,
+      selectedColor: colors.accent,
+      checkmarkColor: colors.onAccent,
+      backgroundColor: colors.surfaceSunken,
       side: BorderSide(
-        color: isSelected ? AppColors.neonBlue : AppColors.borderDefault,
+        color: isSelected ? colors.accent : colors.border,
       ),
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 0.h),
       onSelected: (selected) {

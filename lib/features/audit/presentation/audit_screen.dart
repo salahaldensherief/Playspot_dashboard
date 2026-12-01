@@ -78,7 +78,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
 
     if (!canViewAudit) {
       return Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Center(
           child: Container(
             margin: EdgeInsets.all(24.r),
@@ -136,7 +136,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Padding(
           padding: EdgeInsets.all(20.r),
           child: Column(

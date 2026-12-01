@@ -85,7 +85,7 @@ class _PricingScreenContentState extends State<_PricingScreenContent> {
 
     if (!canManagePricing) {
       return Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Center(
           child: Container(
             margin: EdgeInsets.all(24.r),
@@ -120,7 +120,7 @@ class _PricingScreenContentState extends State<_PricingScreenContent> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           Padding(

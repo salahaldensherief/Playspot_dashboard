@@ -12,7 +12,7 @@ class KycPendingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.scaffoldBackground,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     body: Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),

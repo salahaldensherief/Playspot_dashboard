@@ -84,7 +84,7 @@ class _FaqManagementScreenState extends State<FaqManagementScreen> {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SingleChildScrollView(
             padding: EdgeInsets.all(24.r),
             child: Column(

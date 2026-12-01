@@ -172,7 +172,7 @@ class _PolicyManagementScreenState extends State<PolicyManagementScreen> {
         final currentPolicy = _policyFor(state.policies);
 
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SingleChildScrollView(
             padding: EdgeInsets.all(24.r),
             child: Column(

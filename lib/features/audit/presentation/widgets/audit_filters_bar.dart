@@ -88,12 +88,7 @@ class _AuditFiltersBarState extends State<AuditFiltersBar> {
           : null,
       builder: (ctx, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.neonBlue,
-              surface: AppColors.cardBackground,
-            ),
-          ),
+          data: Theme.of(context),
           child: child!,
         );
       },

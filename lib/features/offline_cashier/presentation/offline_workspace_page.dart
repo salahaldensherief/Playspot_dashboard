@@ -64,7 +64,7 @@ class _OfflineWorkspacePageState extends State<OfflineWorkspacePage> {
         a.user?.id != b.user?.id || a.user?.loungeId != b.user?.loungeId,
     listener: (_, s) => _load(),
     child: Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: DashboardLayout(
         child: BlocBuilder<OfflineWorkspaceCubit, OfflineWorkspaceState>(
           buildWhen: (a, b) => a != b,

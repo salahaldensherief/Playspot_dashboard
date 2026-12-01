@@ -61,7 +61,7 @@ class _SystemSettingsScreenState extends State<SystemSettingsScreen> {
             state.actionStatus == SystemSettingsStatus.loading;
 
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: Padding(
             padding: EdgeInsets.all(24.r),
             child: Column(
