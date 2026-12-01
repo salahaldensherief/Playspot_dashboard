@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/features/shifts/domain/entities/shift_entity.dart';
 import '../shift_cubit.dart';
 import 'shift_audit_logs_tab.dart';
@@ -46,9 +46,13 @@ class _ShiftDetailsModalState extends State<ShiftDetailsModal>
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
     final screenSize = MediaQuery.sizeOf(context);
+    final colors = PlaySpotColors.of(context);
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16.r),
+        side: BorderSide(color: colors.border),
+      ),
       child: Container(
         width: math.min(850.w, screenSize.width - 32),
         height: math.min(650.h, screenSize.height * 0.9),
@@ -60,9 +64,9 @@ class _ShiftDetailsModalState extends State<ShiftDetailsModal>
             SizedBox(height: 16.h),
             TabBar(
               controller: _tabController,
-              indicatorColor: AppColors.neonBlue,
-              labelColor: AppColors.neonBlue,
-              unselectedLabelColor: AppColors.textSecondary,
+              indicatorColor: colors.accent,
+              labelColor: colors.accent,
+              unselectedLabelColor: colors.inkSecondary,
               isScrollable: true,
               tabs: [
                 Tab(

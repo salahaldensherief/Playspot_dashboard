@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/app_cached_image.dart';
 import '../../../../art_core/widgets/app_text.dart';
 import '../../domain/entities/booking.dart';
@@ -138,38 +138,39 @@ class _BookingReceiptCardState extends State<BookingReceiptCard> {
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
     final b = widget.booking;
+    final colors = PlaySpotColors.of(context);
 
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.receipt_long_rounded, color: AppColors.neonBlue),
+              Icon(Icons.receipt_long_rounded, color: colors.accent),
               SizedBox(width: 8.w),
               AppText.subHeading(
                 AppStrings.reviewReceipt,
                 fontSize: 16.sp,
-                color: AppColors.textPrimary,
+                color: colors.ink,
               ),
               const Spacer(),
               if (b.paymentMethod != null && b.paymentMethod!.isNotEmpty)
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: AppColors.neonBlue.withAlpha(30),
+                    color: colors.accentSoft,
                     borderRadius: BorderRadius.circular(6.r),
                   ),
                   child: AppText.body(
                     b.paymentMethod!,
                     fontSize: 11.sp,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -180,9 +181,9 @@ class _BookingReceiptCardState extends State<BookingReceiptCard> {
             height: 220.h,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.mutedBackground,
+              color: colors.surfaceSunken,
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: AppColors.borderDefault),
+              border: Border.all(color: colors.border),
             ),
             clipBehavior: Clip.antiAlias,
             child: _isLoadingUrl
@@ -210,7 +211,7 @@ class _BookingReceiptCardState extends State<BookingReceiptCard> {
                                 child: IconButton(
                                   icon: const Icon(
                                     Icons.close,
-                                    color: AppColors.textPrimary,
+                                    color: Colors.white,
                                     size: 30,
                                   ),
                                   onPressed: () => Navigator.pop(context),
@@ -245,14 +246,14 @@ class _BookingReceiptCardState extends State<BookingReceiptCard> {
                               children: [
                                 const Icon(
                                   Icons.zoom_in,
-                                  color: AppColors.textPrimary,
+                                  color: Colors.white,
                                   size: 14,
                                 ),
                                 SizedBox(width: 4.w),
                                 Text(
                                   'zoom'.tr(),
                                   style: TextStyle(
-                                    color: AppColors.textPrimary,
+                                    color: Colors.white,
                                     fontSize: 11.sp,
                                   ),
                                 ),
@@ -270,13 +271,13 @@ class _BookingReceiptCardState extends State<BookingReceiptCard> {
                         Icon(
                           Icons.receipt_long,
                           size: 40.r,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                         SizedBox(height: 8.h),
                         AppText.body(
                           'customer_receipt_not_attached'.tr(),
                           fontSize: 13.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                         if (b.paymentMethod != null &&
                             b.paymentMethod!.isNotEmpty) ...[
@@ -286,7 +287,7 @@ class _BookingReceiptCardState extends State<BookingReceiptCard> {
                               args: [(b.paymentMethod).toString()],
                             ),
                             fontSize: 11.sp,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                           ),
                         ],
                       ],

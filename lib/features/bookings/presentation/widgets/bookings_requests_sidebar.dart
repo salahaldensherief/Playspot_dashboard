@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_cubit.dart';
 import 'package:play_spot_dashboard/features/requests/presentation/client_requests_state.dart';
@@ -22,9 +22,10 @@ class BookingsRequestsSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     if (isDrawer) {
       return Drawer(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: colors.surface,
         child: SafeArea(
           child: Column(
             children: [
@@ -38,16 +39,16 @@ class BookingsRequestsSidebar extends StatelessWidget {
                       fontSize: 16.sp,
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                       onPressed: onCloseDrawer,
                     ),
                   ],
                 ),
               ),
-              const Divider(color: AppColors.borderDefault),
+              Divider(color: colors.border),
               const Expanded(child: RepaintBoundary(child: LiveRequestsFeed())),
             ],
           ),
@@ -57,16 +58,10 @@ class BookingsRequestsSidebar extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         children: [
@@ -80,12 +75,12 @@ class BookingsRequestsSidebar extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(6.r),
                       decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.15),
+                        color: colors.warning.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(8.r),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.bolt_rounded,
-                        color: AppColors.warning,
+                        color: colors.warning,
                         size: 18,
                       ),
                     ),
@@ -106,13 +101,13 @@ class BookingsRequestsSidebar extends StatelessWidget {
                         vertical: 3.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.warning,
+                        color: colors.warning,
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
                         '$unreadCount',
                         style: TextStyle(
-                          color: Colors.black,
+                          color: colors.onAccent,
                           fontWeight: FontWeight.bold,
                           fontSize: 11.sp,
                         ),
@@ -123,7 +118,7 @@ class BookingsRequestsSidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(color: AppColors.borderDefault, height: 1),
+          Divider(color: colors.border, height: 1),
           const Expanded(child: RepaintBoundary(child: LiveRequestsFeed())),
         ],
       ),

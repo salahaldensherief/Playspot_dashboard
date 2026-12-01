@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_cached_image.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
@@ -422,11 +423,15 @@ class _ManualPaymentVerificationDialogState
     final formattedTime = '${b.startTime} - ${b.endTime}';
     final screenSize = MediaQuery.sizeOf(context);
     final dialogWidth = math.min(800.0, screenSize.width - 32);
+    final colors = PlaySpotColors.of(context);
 
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       insetPadding: EdgeInsets.all(12.r),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16.r),
+        side: BorderSide(color: colors.border),
+      ),
       child: Container(
         width: dialogWidth,
         constraints: BoxConstraints(maxHeight: screenSize.height * 0.88),
@@ -444,7 +449,7 @@ class _ManualPaymentVerificationDialogState
                       children: [
                         Icon(
                           Icons.verified_user_rounded,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           size: 26.r,
                         ),
                         SizedBox(width: 12.w),
@@ -458,9 +463,9 @@ class _ManualPaymentVerificationDialogState
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -469,7 +474,7 @@ class _ManualPaymentVerificationDialogState
                 ],
               ),
             ),
-            const Divider(color: AppColors.borderDefault, height: 1),
+            Divider(color: colors.border, height: 1),
             Flexible(
               child: Scrollbar(
                 thumbVisibility: true,
@@ -507,7 +512,7 @@ class _ManualPaymentVerificationDialogState
                 ),
               ),
             ),
-            const Divider(color: AppColors.borderDefault, height: 1),
+            Divider(color: colors.border, height: 1),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.r, vertical: 16.r),
               child: Wrap(
@@ -663,6 +668,7 @@ class _ManualPaymentVerificationDialogState
   }
 
   Widget _buildReceiptPreview() {
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -672,15 +678,15 @@ class _ManualPaymentVerificationDialogState
           height: 320.h,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.black,
+            color: colors.surfaceSunken,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12.r),
             child: _isLoadingReceipt
-                ? const Center(
-                    child: CircularProgressIndicator(color: AppColors.neonBlue),
+                ? Center(
+                    child: CircularProgressIndicator(color: colors.accent),
                   )
                 : (_signedReceiptUrl != null && _signedReceiptUrl!.isNotEmpty
                       ? InteractiveViewer(
@@ -697,13 +703,13 @@ class _ManualPaymentVerificationDialogState
                             children: [
                               Icon(
                                 Icons.broken_image_rounded,
-                                color: AppColors.textMuted,
+                                color: colors.inkMuted,
                                 size: 48.r,
                               ),
                               SizedBox(height: 8.h),
                               AppText.body(
                                 'no_receipt_image'.tr(),
-                                color: AppColors.textMuted,
+                                color: colors.inkMuted,
                               ),
                             ],
                           ),
@@ -715,16 +721,18 @@ class _ManualPaymentVerificationDialogState
   }
 
   Widget _buildSectionHeader(String title, IconData icon) {
+    final colors = PlaySpotColors.of(context);
     return Row(
       children: [
-        Icon(icon, color: AppColors.neonBlue, size: 18.r),
+        Icon(icon, color: colors.accent, size: 18.r),
         SizedBox(width: 8.w),
-        AppText.subHeading(title, fontSize: 14.sp, color: AppColors.neonBlue),
+        AppText.subHeading(title, fontSize: 14.sp, color: colors.accent),
       ],
     );
   }
 
   Widget _buildMetaTile(String label, String value, {bool copyable = false}) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 3.h),
       child: Row(
@@ -733,7 +741,7 @@ class _ManualPaymentVerificationDialogState
           Expanded(
             child: AppText.body(
               label,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               fontSize: 12.sp,
             ),
           ),
@@ -745,7 +753,7 @@ class _ManualPaymentVerificationDialogState
                 Flexible(
                   child: AppText.body(
                     value,
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -764,7 +772,7 @@ class _ManualPaymentVerificationDialogState
                     },
                     child: Icon(
                       Icons.copy_rounded,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       size: 14.r,
                     ),
                   ),

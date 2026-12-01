@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -87,18 +87,19 @@ class _ExtendSessionDialogState extends State<ExtendSessionDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('booking_extension_failed'.tr()),
-          backgroundColor: AppColors.danger,
+          backgroundColor: PlaySpotColors.of(context).danger,
         ),
       );
       return;
     }
 
+    final successColor = PlaySpotColors.of(context).success;
     Navigator.of(context).pop();
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(AppStrings.timeExtendedSuccess),
-        backgroundColor: AppColors.success,
+        backgroundColor: successColor,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -107,6 +108,7 @@ class _ExtendSessionDialogState extends State<ExtendSessionDialog> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return AppDialog(
       title: AppStrings.extendTime,
       icon: Icons.add_alarm_rounded,
@@ -131,7 +133,7 @@ class _ExtendSessionDialogState extends State<ExtendSessionDialog> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: AppColors.mutedBackground.withValues(alpha: 0.5),
+              color: colors.surfaceSunken,
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Row(
@@ -139,14 +141,14 @@ class _ExtendSessionDialogState extends State<ExtendSessionDialog> {
                 Icon(
                   Icons.meeting_room_outlined,
                   size: 16.r,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 SizedBox(width: 6.w),
                 Expanded(
                   child: AppText.body(
                     '${widget.booking.roomName} • ${widget.booking.userName ?? AppStrings.anonymous}',
                     fontSize: 12.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     maxLines: 1,
                   ),
                 ),
@@ -163,9 +165,7 @@ class _ExtendSessionDialogState extends State<ExtendSessionDialog> {
                 label: Text(
                   'extend_minutes_short'.tr(args: [(mins).toString()]),
                   style: TextStyle(
-                    color: isSelected
-                        ? AppColors.textPrimary
-                        : AppColors.textPrimary,
+                    color: isSelected ? colors.onAccent : colors.ink,
                     fontSize: 12.sp,
                     fontWeight: isSelected
                         ? FontWeight.bold
@@ -173,14 +173,13 @@ class _ExtendSessionDialogState extends State<ExtendSessionDialog> {
                   ),
                 ),
                 selected: isSelected,
-                selectedColor: AppColors.neonBlue,
-                backgroundColor: AppColors.cardBackground,
+                selectedColor: colors.accent,
+                checkmarkColor: colors.onAccent,
+                backgroundColor: colors.surfaceSunken,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                   side: BorderSide(
-                    color: isSelected
-                        ? AppColors.neonBlue
-                        : AppColors.borderDefault,
+                    color: isSelected ? colors.accent : colors.border,
                   ),
                 ),
                 onSelected: (selected) {

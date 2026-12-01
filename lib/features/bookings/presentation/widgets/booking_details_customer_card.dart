@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/core/di/di.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
@@ -107,23 +107,24 @@ class _BookingDetailsCustomerCardState
   }
 
   void _showWarningIssueDialog(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (diagContext) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: colors.surface,
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+            Icon(Icons.warning_amber_rounded, color: colors.warning),
             SizedBox(width: 8.w),
             Text(
               AppStrings.issueWarningBtn,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: colors.ink),
             ),
           ],
         ),
         content: Text(
           'customer_warning_not_connected'.tr(),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: colors.inkSecondary),
         ),
         actions: [
           AppButton(
@@ -173,12 +174,13 @@ class _BookingDetailsCustomerCardState
     final last90DaysCount = _summary?.last90DaysCount ?? 0;
     final bool hasCancellationAlert = afterApprovalCount >= 1;
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,11 +189,11 @@ class _BookingDetailsCustomerCardState
             children: [
               CircleAvatar(
                 radius: 22.r,
-                backgroundColor: AppColors.neonBlue.withAlpha(30),
+                backgroundColor: colors.accentSoft,
                 child: Text(
                   (booking.userName ?? 'C').substring(0, 1).toUpperCase(),
                   style: TextStyle(
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     fontWeight: FontWeight.bold,
                     fontSize: 16.sp,
                   ),
@@ -205,7 +207,7 @@ class _BookingDetailsCustomerCardState
                     Text(
                       booking.userName ?? AppStrings.anonymous,
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -214,7 +216,7 @@ class _BookingDetailsCustomerCardState
                     Text(
                       booking.userPhone ?? 'no_customer_phone'.tr(),
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         fontSize: 12.sp,
                       ),
                     ),
@@ -223,9 +225,9 @@ class _BookingDetailsCustomerCardState
               ),
               if (isLoungeAdmin)
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.report_problem_outlined,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     size: 20,
                   ),
                   tooltip: AppStrings.reportCustomerTooltip,
@@ -236,13 +238,13 @@ class _BookingDetailsCustomerCardState
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: booking.isFirstBooking
-                      ? AppColors.warning.withValues(alpha: 0.15)
-                      : AppColors.cardBackground,
+                      ? colors.warning.withValues(alpha: 0.14)
+                      : colors.surface,
                   borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(
                     color: booking.isFirstBooking
-                        ? AppColors.warning.withValues(alpha: 0.5)
-                        : AppColors.borderDefault,
+                        ? colors.warning.withValues(alpha: 0.45)
+                        : colors.border,
                   ),
                 ),
                 child: Row(
@@ -254,8 +256,8 @@ class _BookingDetailsCustomerCardState
                           : Icons.person_pin_circle_outlined,
                       size: 14.r,
                       color: booking.isFirstBooking
-                          ? AppColors.warning
-                          : AppColors.neonPurple,
+                          ? colors.warning
+                          : colors.purple,
                     ),
                     SizedBox(width: 4.w),
                     Text(
@@ -264,8 +266,8 @@ class _BookingDetailsCustomerCardState
                           : AppStrings.returningCustomerBadge,
                       style: TextStyle(
                         color: booking.isFirstBooking
-                            ? AppColors.warning
-                            : AppColors.textPrimary,
+                            ? colors.warning
+                            : colors.ink,
                         fontSize: 11.sp,
                       ),
                     ),
@@ -280,12 +282,12 @@ class _BookingDetailsCustomerCardState
           Container(
             padding: EdgeInsets.all(10.r),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
               border: Border.all(
                 color: hasCancellationAlert
-                    ? AppColors.warning.withValues(alpha: 0.5)
-                    : AppColors.borderDefault,
+                    ? colors.warning.withValues(alpha: 0.45)
+                    : colors.border,
               ),
             ),
             child: Column(
@@ -300,14 +302,14 @@ class _BookingDetailsCustomerCardState
                           Icons.event_busy_rounded,
                           size: 16.r,
                           color: hasCancellationAlert
-                              ? AppColors.warning
-                              : AppColors.textMuted,
+                              ? colors.warning
+                              : colors.inkMuted,
                         ),
                         SizedBox(width: 6.w),
                         Text(
                           AppStrings.cancellationSummary,
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
                           ),
@@ -320,7 +322,7 @@ class _BookingDetailsCustomerCardState
                         child: Text(
                           AppStrings.viewCancellationHistory,
                           style: TextStyle(
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                             fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
@@ -338,9 +340,9 @@ class _BookingDetailsCustomerCardState
                         SizedBox(
                           width: 12.r,
                           height: 12.r,
-                          child: const CircularProgressIndicator(
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                           ),
                         ),
                         SizedBox(width: 8.w),
@@ -348,7 +350,7 @@ class _BookingDetailsCustomerCardState
                           'loading_cancellation_history'.tr(),
                           style: TextStyle(
                             fontSize: 11.sp,
-                            color: AppColors.textMuted,
+                            color: colors.inkMuted,
                           ),
                         ),
                       ],
@@ -363,8 +365,8 @@ class _BookingDetailsCustomerCardState
                         '${AppStrings.afterApprovalCountLabel}: $afterApprovalCount',
                         style: TextStyle(
                           color: afterApprovalCount > 0
-                              ? AppColors.warning
-                              : AppColors.textSecondary,
+                              ? colors.warning
+                              : colors.inkSecondary,
                           fontSize: 11.sp,
                           fontWeight: afterApprovalCount > 0
                               ? FontWeight.bold
@@ -374,7 +376,7 @@ class _BookingDetailsCustomerCardState
                       Text(
                         '${AppStrings.last90DaysCountLabel}: $last90DaysCount',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: 11.sp,
                         ),
                       ),
@@ -388,10 +390,10 @@ class _BookingDetailsCustomerCardState
                     width: double.infinity,
                     padding: EdgeInsets.all(8.r),
                     decoration: BoxDecoration(
-                      color: AppColors.warning.withValues(alpha: 0.12),
+                      color: colors.warning.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6.r),
                       border: Border.all(
-                        color: AppColors.warning.withValues(alpha: 0.3),
+                        color: colors.warning.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Column(
@@ -400,7 +402,7 @@ class _BookingDetailsCustomerCardState
                         Text(
                           AppStrings.cancellationThresholdWarning,
                           style: TextStyle(
-                            color: AppColors.warning,
+                            color: colors.warning,
                             fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
                           ),
@@ -414,7 +416,7 @@ class _BookingDetailsCustomerCardState
                                 text: AppStrings.issueWarningBtn,
                                 icon: Icons.warning_amber_rounded,
                                 variant: AppButtonVariant.outlined,
-                                foregroundColor: AppColors.warning,
+                                foregroundColor: colors.warning,
                                 height: 32.h,
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 10.w,

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import '../../domain/entities/booking.dart';
@@ -29,6 +29,7 @@ class NewBookingAlertDialog extends StatelessWidget {
         booking.extras.isNotEmpty ||
         booking.canteenOrders.isNotEmpty;
 
+    final colors = PlaySpotColors.of(context);
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -37,12 +38,12 @@ class NewBookingAlertDialog extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: screenSize.height * 0.9),
         padding: EdgeInsets.all(20.r),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: AppColors.neonBlue, width: 2),
+          border: Border.all(color: colors.accent, width: 2),
           boxShadow: [
             BoxShadow(
-              color: AppColors.neonBlue.withValues(alpha: 0.3),
+              color: colors.accent.withValues(alpha: 0.22),
               blurRadius: 20,
               spreadRadius: 2,
             ),
@@ -58,12 +59,12 @@ class NewBookingAlertDialog extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(10.r),
                   decoration: BoxDecoration(
-                    color: AppColors.neonBlue.withValues(alpha: 0.15),
+                    color: colors.accentSoft,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.notifications_active_rounded,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 28.r,
                   ),
                 ),
@@ -75,16 +76,15 @@ class NewBookingAlertDialog extends StatelessWidget {
                       Text(
                         AppStrings.newBookingArrived,
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: colors.ink,
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'Cairo',
                         ),
                       ),
                       Text(
                         AppStrings.realtimeBookingAlert,
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: 12.sp,
                         ),
                       ),
@@ -103,25 +103,28 @@ class NewBookingAlertDialog extends StatelessWidget {
                   child: Container(
                     padding: EdgeInsets.all(14.r),
                     decoration: BoxDecoration(
-                      color: AppColors.mutedBackground.withValues(alpha: 0.5),
+                      color: colors.surfaceSunken,
                       borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: AppColors.borderDefault),
+                      border: Border.all(color: colors.border),
                     ),
                     child: Column(
                       children: [
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.person_outline_rounded,
                           label: AppStrings.userLabel,
                           value: booking.userName ?? AppStrings.guestClient,
                         ),
                         SizedBox(height: 8.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.meeting_room_outlined,
                           label: AppStrings.roomLabel,
                           value: booking.roomName,
                         ),
                         SizedBox(height: 8.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.access_time_rounded,
                           label: AppStrings.schedule,
                           value: booking.startTime,
@@ -129,33 +132,36 @@ class NewBookingAlertDialog extends StatelessWidget {
                         if (hasExtras) ...[
                           SizedBox(height: 8.h),
                           _buildDetailRow(
+                            colors: colors,
                             icon: Icons.tv_rounded,
                             label: AppStrings.basePrice,
                             value:
                                 '${roomPrice.toStringAsFixed(0)} ${AppStrings.egp}',
-                            valueColor: AppColors.textSecondary,
+                            valueColor: colors.inkSecondary,
                           ),
                           SizedBox(height: 8.h),
                           _buildDetailRow(
+                            colors: colors,
                             icon: Icons.extension_outlined,
                             label: AppStrings.additionalItems,
                             value:
                                 '+${extrasTotal.toStringAsFixed(0)} ${AppStrings.egp}',
-                            valueColor: AppColors.warning,
+                            valueColor: colors.warning,
                           ),
                         ],
                         SizedBox(height: 8.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.payments_outlined,
                           label: AppStrings.totalPriceLabel,
                           value:
                               '${booking.totalPrice.toStringAsFixed(0)} ${AppStrings.egp}',
-                          valueColor: AppColors.success,
+                          valueColor: colors.success,
                         ),
                         if (hasExtras) ...[
                           SizedBox(height: 10.h),
-                          const Divider(
-                            color: AppColors.borderDefault,
+                          Divider(
+                            color: colors.border,
                             height: 1,
                           ),
                           SizedBox(height: 8.h),
@@ -188,7 +194,7 @@ class NewBookingAlertDialog extends StatelessWidget {
                   child: AppButton(
                     text: AppStrings.confirmBooking,
                     variant: AppButtonVariant.primary,
-                    backgroundColor: AppColors.success,
+                    backgroundColor: colors.success,
                     icon: Icons.check_circle_rounded,
                     height: 44.h,
                     onPressed: () {
@@ -206,6 +212,7 @@ class NewBookingAlertDialog extends StatelessWidget {
   }
 
   Widget _buildDetailRow({
+    required PlaySpotColors colors,
     required IconData icon,
     required String label,
     required String value,
@@ -216,19 +223,19 @@ class NewBookingAlertDialog extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 16.r, color: AppColors.textSecondary),
+            Icon(icon, size: 16.r, color: colors.inkSecondary),
             SizedBox(width: 6.w),
             AppText.body(
               label,
               fontSize: 12.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
             ),
           ],
         ),
         AppText.subHeading(
           value,
           fontSize: 13.sp,
-          color: valueColor ?? AppColors.textPrimary,
+          color: valueColor ?? colors.ink,
         ),
       ],
     );

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
@@ -76,11 +76,12 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
   Future<void> _handleConfirm() async {
     if (_submitting) return;
     final reason = _reasonController.text.trim();
+    final colors = PlaySpotColors.of(context);
     if (_inputValue <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('invalid_room_discount'.tr()),
-          backgroundColor: AppColors.danger,
+          backgroundColor: colors.danger,
         ),
       );
       return;
@@ -90,7 +91,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppStrings.reasonRequired),
-          backgroundColor: AppColors.danger,
+          backgroundColor: colors.danger,
         ),
       );
       return;
@@ -127,12 +128,13 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
     EasyLocalization.of(context);
     final screenSize = MediaQuery.sizeOf(context);
     final dialogWidth = math.min(440.w, screenSize.width - 32);
+    final colors = PlaySpotColors.of(context);
 
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.borderDefault),
+        side: BorderSide(color: colors.border),
       ),
       child: Container(
         width: dialogWidth,
@@ -149,12 +151,12 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                   Container(
                     padding: EdgeInsets.all(8.r),
                     decoration: BoxDecoration(
-                      color: AppColors.warning.withValues(alpha: 0.15),
+                      color: colors.warning.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.local_offer_rounded,
-                      color: AppColors.warning,
+                      color: colors.warning,
                       size: 20.r,
                     ),
                   ),
@@ -168,7 +170,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                             args: [(widget.roomName).toString()],
                           ),
                           fontSize: 15.sp,
-                          color: AppColors.textPrimary,
+                          color: colors.ink,
                         ),
                         AppText.body(
                           'current_price_label'.tr(
@@ -180,16 +182,16 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                             ],
                           ),
                           fontSize: 11.sp,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -197,7 +199,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: colors.border),
             // Scrollable Body
             Flexible(
               child: Scrollbar(
@@ -216,9 +218,9 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                       Container(
                         padding: EdgeInsets.all(3.r),
                         decoration: BoxDecoration(
-                          color: AppColors.mutedBackground,
+                          color: colors.surfaceSunken,
                           borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(color: AppColors.borderDefault),
+                          border: Border.all(color: colors.border),
                         ),
                         child: Row(
                           children: [
@@ -231,7 +233,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                   padding: EdgeInsets.symmetric(vertical: 8.h),
                                   decoration: BoxDecoration(
                                     color: _isPercentage
-                                        ? AppColors.neonBlue
+                                        ? colors.accent
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
@@ -240,8 +242,8 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                     'discount_percentage_label'.tr(),
                                     style: TextStyle(
                                       color: _isPercentage
-                                          ? Colors.black
-                                          : AppColors.textSecondary,
+                                          ? colors.onAccent
+                                          : colors.inkSecondary,
                                       fontSize: 11.sp,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -258,7 +260,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                   padding: EdgeInsets.symmetric(vertical: 8.h),
                                   decoration: BoxDecoration(
                                     color: !_isPercentage
-                                        ? AppColors.neonBlue
+                                        ? colors.accent
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
@@ -267,8 +269,8 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                     'discount_fixed_egp_label'.tr(),
                                     style: TextStyle(
                                       color: !_isPercentage
-                                          ? Colors.black
-                                          : AppColors.textSecondary,
+                                          ? colors.onAccent
+                                          : colors.inkSecondary,
                                       fontSize: 11.sp,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -303,7 +305,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                           _isPercentage
                               ? Icons.percent
                               : Icons.payments_outlined,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           size: 18.r,
                         ),
                       ),
@@ -321,11 +323,9 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                       Container(
                         padding: EdgeInsets.all(12.r),
                         decoration: BoxDecoration(
-                          color: AppColors.mutedBackground.withValues(
-                            alpha: 0.6,
-                          ),
+                          color: colors.surfaceSunken,
                           borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(color: AppColors.borderDefault),
+                          border: Border.all(color: colors.border),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -346,7 +346,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                     ],
                                   ),
                                   fontSize: 11.sp,
-                                  color: AppColors.warning,
+                                  color: colors.warning,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 SizedBox(height: 2.h),
@@ -360,7 +360,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                     ],
                                   ),
                                   fontSize: 10.sp,
-                                  color: AppColors.textMuted,
+                                  color: colors.inkMuted,
                                 ),
                               ],
                             ),
@@ -370,12 +370,12 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                                 AppText.body(
                                   'final_net_total_label'.tr(),
                                   fontSize: 10.sp,
-                                  color: AppColors.textMuted,
+                                  color: colors.inkMuted,
                                 ),
                                 AppText.subHeading(
                                   '${_finalPrice.toStringAsFixed(0)} ${AppStrings.egp}',
                                   fontSize: 15.sp,
-                                  color: AppColors.neonGreen,
+                                  color: colors.success,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ],
@@ -388,7 +388,7 @@ class _RoomDiscountDialogState extends State<RoomDiscountDialog> {
                 ),
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: colors.border),
             // Action Buttons
             Padding(
               padding: EdgeInsets.all(16.r),

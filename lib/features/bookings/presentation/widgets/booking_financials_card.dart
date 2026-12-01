@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
@@ -114,12 +114,13 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
       double.infinity,
     );
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground.withValues(alpha: 0.3),
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,9 +133,9 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.payments_outlined,
-                    color: AppColors.success,
+                    color: colors.success,
                     size: 20,
                   ),
                   SizedBox(width: 8.w),
@@ -142,7 +143,7 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
                     child: AppText.subHeading(
                       AppStrings.financialsAndExtras,
                       fontSize: 16.sp,
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                     ),
                   ),
                 ],
@@ -156,19 +157,21 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
           Container(
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(color: AppColors.borderDefault),
+              border: Border.all(color: colors.border),
             ),
             child: Column(
               children: [
                 _buildPriceRow(
+                  colors,
                   AppStrings.basePrice,
                   '${basePrice.toStringAsFixed(2)} ${AppStrings.egp}',
                 ),
                 if (extrasTotal > 0) ...[
                   SizedBox(height: 8.h),
                   _buildPriceRow(
+                    colors,
                     AppStrings.additionalItems,
                     '${extrasTotal.toStringAsFixed(2)} ${AppStrings.egp}',
                   ),
@@ -176,35 +179,38 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
                 if (voucherDiscount > 0) ...[
                   SizedBox(height: 8.h),
                   _buildPriceRow(
+                    colors,
                     (widget.booking.voucherCode != null &&
                             widget.booking.voucherCode!.isNotEmpty)
                         ? '${AppStrings.voucherDiscount} (${widget.booking.voucherCode})'
                         : AppStrings.voucherDiscount,
                     '-${voucherDiscount.toStringAsFixed(2)} ${AppStrings.egp}',
-                    color: AppColors.success,
+                    color: colors.success,
                   ),
                 ],
                 if (manualDiscount > 0) ...[
                   SizedBox(height: 8.h),
                   _buildPriceRow(
+                    colors,
                     (widget.booking.discountReason != null &&
                             widget.booking.discountReason!.isNotEmpty)
                         ? '${AppStrings.discount} (${widget.booking.discountReason})'
                         : AppStrings.discount,
                     '-${manualDiscount.toStringAsFixed(2)} ${AppStrings.egp}',
-                    color: AppColors.success,
+                    color: colors.success,
                   ),
                 ],
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Divider(color: AppColors.borderDefault),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Divider(color: colors.border),
                 ),
                 _buildPriceRow(
+                  colors,
                   AppStrings.totalPrice,
                   '${finalPrice.toStringAsFixed(2)} ${AppStrings.egp}',
                   isBold: true,
                   fontSize: 16.sp,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                 ),
               ],
             ),
@@ -238,6 +244,7 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
   }
 
   Widget _buildPriceRow(
+    PlaySpotColors colors,
     String label,
     String value, {
     Color? color,
@@ -251,7 +258,7 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
           child: AppText.body(
             label,
             fontSize: fontSize ?? 13.sp,
-            color: color ?? AppColors.textSecondary,
+            color: color ?? colors.inkSecondary,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
           ),
         ),
@@ -259,7 +266,7 @@ class _BookingFinancialsCardState extends State<BookingFinancialsCard> {
         AppText.body(
           value,
           fontSize: fontSize ?? 13.sp,
-          color: color ?? AppColors.textPrimary,
+          color: color ?? colors.ink,
           fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
         ),
       ],

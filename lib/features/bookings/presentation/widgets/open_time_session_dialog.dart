@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/core/utils/operational_branch.dart';
@@ -82,7 +82,7 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppStrings.openTimeDisabledByPolicy),
-          backgroundColor: AppColors.danger,
+          backgroundColor: PlaySpotColors.of(context).danger,
         ),
       );
       return;
@@ -110,7 +110,10 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
       final message =
           bookingCubit.state.errorMessage ?? AppStrings.failedToStartOpenTime;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: AppColors.danger),
+        SnackBar(
+          content: Text(message),
+          backgroundColor: PlaySpotColors.of(context).danger,
+        ),
       );
       return;
     }
@@ -160,22 +163,22 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
           children: [
             TextField(
               controller: _nameController,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: PlaySpotColors.of(context).ink),
               decoration: InputDecoration(
                 labelText: AppStrings.customerNameOptional,
                 filled: true,
-                fillColor: AppColors.mutedBackground,
+                fillColor: PlaySpotColors.of(context).surfaceSunken,
               ),
             ),
             SizedBox(height: 12.h),
             TextField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: PlaySpotColors.of(context).ink),
               decoration: InputDecoration(
                 labelText: AppStrings.customerPhoneOptional,
                 filled: true,
-                fillColor: AppColors.mutedBackground,
+                fillColor: PlaySpotColors.of(context).surfaceSunken,
               ),
             ),
             SizedBox(height: 14.h),
@@ -244,7 +247,10 @@ class _OpenTimeSessionDialogState extends State<OpenTimeSessionDialog> {
             SizedBox(height: 12.h),
             Text(
               AppStrings.openTimeDialogNotice,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
+              style: TextStyle(
+                color: PlaySpotColors.of(context).inkSecondary,
+                fontSize: 12.sp,
+              ),
             ),
           ],
         ),

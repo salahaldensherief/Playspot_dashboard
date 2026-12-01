@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -53,13 +53,14 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
     final bookings = bookingCubit.state.bookings;
     final currentBookingList = bookings.where((b) => b.id == widget.bookingId);
 
+    final colors = PlaySpotColors.of(context);
     if (currentBookingList.isNotEmpty) {
       final b = currentBookingList.first;
       if (b.status != BookingStatus.inProgress && b.checkedInAt == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('swap_room_requires_started_session'.tr()),
-            backgroundColor: AppColors.danger,
+            backgroundColor: colors.danger,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -85,7 +86,7 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(AppStrings.roomSwappedSuccess),
-        backgroundColor: AppColors.success,
+        backgroundColor: colors.success,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -120,11 +121,12 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
               )
               .toList();
 
+          final colors = PlaySpotColors.of(context);
           if (state.status == RoomStatus.loading && availableRooms.isEmpty) {
             return Padding(
               padding: EdgeInsets.symmetric(vertical: 16.h),
-              child: const Center(
-                child: CircularProgressIndicator(color: AppColors.neonBlue),
+              child: Center(
+                child: CircularProgressIndicator(color: colors.accent),
               ),
             );
           }
@@ -135,7 +137,7 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
               child: Center(
                 child: AppText.body(
                   AppStrings.noAvailableRooms,
-                  color: AppColors.danger,
+                  color: colors.danger,
                 ),
               ),
             );
@@ -179,13 +181,14 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
     final currentRate = currentRoom.hourlyRateSingle;
     final targetRate = targetRoom.hourlyRateSingle;
     final diff = targetRate - currentRate;
+    final colors = PlaySpotColors.of(context);
 
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,14 +199,14 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
               Text(
                 '${AppStrings.currentRoom}: ${currentRoom.nameEn.isNotEmpty ? currentRoom.nameEn : currentRoom.nameAr}',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 13.sp,
                 ),
               ),
               Text(
                 '${currentRate.toStringAsFixed(2)} ${AppStrings.egp}/hr',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontWeight: FontWeight.bold,
                   fontSize: 13.sp,
                 ),
@@ -217,7 +220,7 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
               Text(
                 '${AppStrings.selectNewRoom}: ${targetRoom.nameEn.isNotEmpty ? targetRoom.nameEn : targetRoom.nameAr}',
                 style: TextStyle(
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -225,21 +228,21 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
               Text(
                 '${targetRate.toStringAsFixed(2)} ${AppStrings.egp}/hr',
                 style: TextStyle(
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   fontWeight: FontWeight.bold,
                   fontSize: 13.sp,
                 ),
               ),
             ],
           ),
-          Divider(color: AppColors.borderDefault, height: 20.h),
+          Divider(color: colors.border, height: 20.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 AppStrings.recalculatedRateDifference,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -248,10 +251,8 @@ class _SwapRoomDialogState extends State<SwapRoomDialog> {
                 '${diff >= 0 ? "+" : ""}${diff.toStringAsFixed(2)} ${AppStrings.egp}/hr',
                 style: TextStyle(
                   color: diff > 0
-                      ? AppColors.warning
-                      : (diff < 0
-                            ? AppColors.success
-                            : AppColors.textSecondary),
+                      ? colors.warning
+                      : (diff < 0 ? colors.success : colors.inkSecondary),
                   fontWeight: FontWeight.bold,
                   fontSize: 14.sp,
                 ),

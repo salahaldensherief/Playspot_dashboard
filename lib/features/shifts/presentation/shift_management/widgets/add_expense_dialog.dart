@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -59,11 +59,12 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         if (success) {
+          final successColor = PlaySpotColors.of(context).success;
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppStrings.expenseRegisteredSuccess),
-              backgroundColor: AppColors.success,
+              backgroundColor: successColor,
               duration: const Duration(seconds: 3),
             ),
           );
@@ -111,18 +112,21 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                     label: Center(
                       child: AppText.body(
                         AppStrings.operationalExpense,
-                        color: AppColors.textPrimary,
+                        color: _selectedType == 'expense'
+                            ? PlaySpotColors.of(context).onAccent
+                            : PlaySpotColors.of(context).ink,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     selected: _selectedType == 'expense',
-                    selectedColor: AppColors.neonBlue,
-                    backgroundColor: AppColors.cardBackground,
+                    selectedColor: PlaySpotColors.of(context).accent,
+                    checkmarkColor: PlaySpotColors.of(context).onAccent,
+                    backgroundColor: PlaySpotColors.of(context).surfaceSunken,
                     side: BorderSide(
                       color: _selectedType == 'expense'
-                          ? AppColors.neonBlue
-                          : AppColors.borderDefault,
+                          ? PlaySpotColors.of(context).accent
+                          : PlaySpotColors.of(context).border,
                     ),
                     onSelected: (selected) {
                       if (selected) setState(() => _selectedType = 'expense');
@@ -135,18 +139,21 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                     label: Center(
                       child: AppText.body(
                         AppStrings.cashDrop,
-                        color: AppColors.textPrimary,
+                        color: _selectedType == 'cash_drop'
+                            ? PlaySpotColors.of(context).onAccent
+                            : PlaySpotColors.of(context).ink,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     selected: _selectedType == 'cash_drop',
-                    selectedColor: AppColors.warning,
-                    backgroundColor: AppColors.cardBackground,
+                    selectedColor: PlaySpotColors.of(context).warning,
+                    checkmarkColor: PlaySpotColors.of(context).onAccent,
+                    backgroundColor: PlaySpotColors.of(context).surfaceSunken,
                     side: BorderSide(
                       color: _selectedType == 'cash_drop'
-                          ? AppColors.warning
-                          : AppColors.borderDefault,
+                          ? PlaySpotColors.of(context).warning
+                          : PlaySpotColors.of(context).border,
                     ),
                     onSelected: (selected) {
                       if (selected) setState(() => _selectedType = 'cash_drop');

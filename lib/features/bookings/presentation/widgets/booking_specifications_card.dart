@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import '../../domain/entities/booking.dart';
 
@@ -34,28 +34,29 @@ class BookingSpecificationsCard extends StatelessWidget {
         '${booking.controllersCount} ${AppStrings.controllers}',
     ].join(' • ');
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground.withValues(alpha: 0.3),
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.meeting_room_outlined,
-                color: AppColors.neonPurple,
+                color: colors.purple,
                 size: 20,
               ),
               SizedBox(width: 8.w),
               AppText.subHeading(
                 AppStrings.bookingSpecifications,
                 fontSize: 16.sp,
-                color: AppColors.textPrimary,
+                color: colors.ink,
               ),
             ],
           ),
@@ -68,6 +69,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                 runSpacing: 16.h,
                 children: [
                   _buildSpecTile(
+                    colors: colors,
                     width: isWide
                         ? (constraints.maxWidth - 16.w) / 2
                         : constraints.maxWidth,
@@ -79,6 +81,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                         : null,
                   ),
                   _buildSpecTile(
+                    colors: colors,
                     width: isWide
                         ? (constraints.maxWidth - 16.w) / 2
                         : constraints.maxWidth,
@@ -88,6 +91,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                     subtitle: roomSpecsText.isNotEmpty ? roomSpecsText : null,
                   ),
                   _buildSpecTile(
+                    colors: colors,
                     width: isWide
                         ? (constraints.maxWidth - 16.w) / 2
                         : constraints.maxWidth,
@@ -96,6 +100,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                     value: formattedDate,
                   ),
                   _buildSpecTile(
+                    colors: colors,
                     width: isWide
                         ? (constraints.maxWidth - 16.w) / 2
                         : constraints.maxWidth,
@@ -105,6 +110,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                     subtitle: durationText,
                   ),
                   _buildSpecTile(
+                    colors: colors,
                     width: isWide
                         ? (constraints.maxWidth - 16.w) / 2
                         : constraints.maxWidth,
@@ -123,13 +129,13 @@ class BookingSpecificationsCard extends StatelessWidget {
               padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
                 color: booking.isCancelledByClient
-                    ? AppColors.danger.withValues(alpha: 0.12)
-                    : AppColors.mutedBackground,
+                    ? colors.danger.withValues(alpha: 0.12)
+                    : colors.surface,
                 borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
                   color: booking.isCancelledByClient
-                      ? AppColors.danger.withValues(alpha: 0.4)
-                      : AppColors.borderDefault,
+                      ? colors.danger.withValues(alpha: 0.4)
+                      : colors.border,
                 ),
               ),
               child: Column(
@@ -142,8 +148,8 @@ class BookingSpecificationsCard extends StatelessWidget {
                             ? Icons.cancel_outlined
                             : Icons.info_outline_rounded,
                         color: booking.isCancelledByClient
-                            ? AppColors.danger
-                            : AppColors.textSecondary,
+                            ? colors.danger
+                            : colors.inkSecondary,
                         size: 18.r,
                       ),
                       SizedBox(width: 8.w),
@@ -154,13 +160,13 @@ class BookingSpecificationsCard extends StatelessWidget {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.danger,
+                            color: colors.danger,
                             borderRadius: BorderRadius.circular(4.r),
                           ),
                           child: Text(
                             AppStrings.cancelledByClientAfterApproval,
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: colors.onAccent,
                               fontSize: 11.sp,
                               fontWeight: FontWeight.bold,
                             ),
@@ -170,7 +176,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                         Text(
                           AppStrings.cancelled,
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontSize: 13.sp,
                             fontWeight: FontWeight.bold,
                           ),
@@ -184,7 +190,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                         Text(
                           '${AppStrings.cancellationTime}: ',
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
                           ),
@@ -194,7 +200,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                             'yyyy/MM/dd hh:mm a',
                           ).format(booking.cancelledAt!),
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontSize: 12.sp,
                           ),
                         ),
@@ -208,7 +214,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                       Text(
                         '${AppStrings.cancellationReason}: ',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -221,8 +227,8 @@ class BookingSpecificationsCard extends StatelessWidget {
                               : 'reason_not_recorded'.tr(),
                           style: TextStyle(
                             color: booking.isCancelledByClient
-                                ? AppColors.danger
-                                : AppColors.textPrimary,
+                                ? colors.danger
+                                : colors.ink,
                             fontSize: 12.sp,
                           ),
                         ),
@@ -239,6 +245,7 @@ class BookingSpecificationsCard extends StatelessWidget {
   }
 
   Widget _buildSpecTile({
+    required PlaySpotColors colors,
     required double width,
     required IconData icon,
     required String label,
@@ -253,11 +260,11 @@ class BookingSpecificationsCard extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(8.r),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(color: AppColors.borderDefault),
+              border: Border.all(color: colors.border),
             ),
-            child: Icon(icon, color: AppColors.neonBlue, size: 18.r),
+            child: Icon(icon, color: colors.accent, size: 18.r),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -267,13 +274,13 @@ class BookingSpecificationsCard extends StatelessWidget {
                 AppText.body(
                   label,
                   fontSize: 11.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 SizedBox(height: 2.h),
                 AppText.subHeading(
                   value,
                   fontSize: 14.sp,
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   maxLines: 1,
                 ),
                 if (subtitle != null && subtitle.isNotEmpty) ...[
@@ -281,7 +288,7 @@ class BookingSpecificationsCard extends StatelessWidget {
                   AppText.body(
                     subtitle,
                     fontSize: 11.sp,
-                    color: AppColors.textMuted,
+                    color: colors.inkMuted,
                     maxLines: 1,
                   ),
                 ],
