@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class SelectedImage {
   final Uint8List bytes;
@@ -39,7 +39,7 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppStrings.maxImagesError),
-          backgroundColor: AppColors.danger,
+          backgroundColor: PlaySpotColors.of(context).danger,
         ),
       );
       return;
@@ -72,7 +72,7 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppStrings.errorPickingImages(e.toString())),
-            backgroundColor: AppColors.danger,
+            backgroundColor: PlaySpotColors.of(context).danger,
           ),
         );
       }
@@ -89,6 +89,7 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -98,7 +99,7 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
             Text(
               widget.label,
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.ink,
                 fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
               ),
@@ -110,8 +111,8 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
               ),
               style: TextStyle(
                 color: _selectedImages.isEmpty
-                    ? AppColors.textSecondary
-                    : AppColors.neonBlue,
+                    ? colors.inkSecondary
+                    : colors.accent,
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w500,
               ),
@@ -123,9 +124,9 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
           width: double.infinity,
           padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: AppColors.mutedBackground,
+            color: colors.surfaceSunken,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
           ),
           child: Wrap(
             spacing: 12.w,
@@ -140,7 +141,7 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           width: 1.5,
                         ),
                         image: DecorationImage(
@@ -156,13 +157,13 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
                         onTap: () => _removeImage(index),
                         child: Container(
                           padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(
-                            color: AppColors.danger,
+                          decoration: BoxDecoration(
+                            color: colors.danger,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
-                            color: AppColors.textPrimary,
+                            color: colors.onAccent,
                             size: 16,
                           ),
                         ),
@@ -179,23 +180,23 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
                     width: 100.w,
                     height: 100.h,
                     decoration: BoxDecoration(
-                      color: AppColors.cardBackground,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(color: AppColors.borderDefault),
+                      border: Border.all(color: colors.border),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.add_photo_alternate_outlined,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           size: 24.r,
                         ),
                         SizedBox(height: 4.h),
                         Text(
                           AppStrings.add,
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             fontSize: 10.sp,
                           ),
                         ),

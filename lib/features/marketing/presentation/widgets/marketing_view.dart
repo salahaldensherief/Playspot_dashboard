@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_adaptive_page_header.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
@@ -69,18 +69,19 @@ class _MarketingViewState extends State<MarketingView> {
           previous.status != current.status ||
           previous.errorMessage != current.errorMessage,
       listener: (context, state) {
+        final colors = PlaySpotColors.of(context);
         if (state.status == MarketingStatus.actionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.actionMessageKey.tr()),
-              backgroundColor: AppColors.success,
+              backgroundColor: colors.success,
             ),
           );
         } else if (state.status == MarketingStatus.failure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(marketingMessage(state.errorMessage)),
-              backgroundColor: AppColors.danger,
+              backgroundColor: colors.danger,
             ),
           );
         }
@@ -154,9 +155,10 @@ class _MarketingViewState extends State<MarketingView> {
           previous.promotions != current.promotions ||
           previous.status != current.status,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         if (state.status == MarketingStatus.loading) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.neonBlue),
+          return Center(
+            child: CircularProgressIndicator(color: colors.accent),
           );
         }
         if (state.status == MarketingStatus.failure &&
@@ -167,7 +169,7 @@ class _MarketingViewState extends State<MarketingView> {
               children: [
                 Text(
                   marketingMessage(state.errorMessage),
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: colors.inkSecondary),
                 ),
                 SizedBox(height: 12.h),
                 AppButton(
@@ -262,8 +264,22 @@ class _MarketingViewState extends State<MarketingView> {
                             onSelected: (selected) {
                               setState(() => _selectedFilterTag = tag);
                             },
-                            selectedColor: AppColors.neonBlue.withAlpha(51),
-                            checkmarkColor: AppColors.neonBlue,
+                            selectedColor: colors.accentSoft,
+                            checkmarkColor: colors.accent,
+                            backgroundColor: colors.surfaceSunken,
+                            side: BorderSide(
+                              color: _selectedFilterTag == tag
+                                  ? colors.accent.withValues(alpha: 0.45)
+                                  : colors.border,
+                            ),
+                            labelStyle: TextStyle(
+                              color: _selectedFilterTag == tag
+                                  ? colors.accent
+                                  : colors.inkSecondary,
+                              fontWeight: _selectedFilterTag == tag
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
                         );
                       }).toList(),
@@ -284,13 +300,13 @@ class _MarketingViewState extends State<MarketingView> {
                       Icon(
                         Icons.local_offer_outlined,
                         size: 64.r,
-                        color: AppColors.textMuted,
+                        color: colors.inkMuted,
                       ),
                       SizedBox(height: 16.h),
                       Text(
                         AppStrings.noPromotions,
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: 16.sp,
                         ),
                       ),
@@ -367,6 +383,7 @@ class _MarketingViewState extends State<MarketingView> {
 
   Widget _buildStatusChip(String label, String statusKey) {
     final isSelected = _selectedFilterStatus == statusKey;
+    final colors = PlaySpotColors.of(context);
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
@@ -375,11 +392,17 @@ class _MarketingViewState extends State<MarketingView> {
           setState(() => _selectedFilterStatus = statusKey);
         }
       },
-      selectedColor: AppColors.neonBlue.withAlpha(51),
-      backgroundColor: AppColors.mutedBackground,
+      selectedColor: colors.accentSoft,
+      backgroundColor: colors.surface,
+      side: BorderSide(
+        color: isSelected
+            ? colors.accent.withValues(alpha: 0.45)
+            : colors.border,
+      ),
+      checkmarkColor: colors.accent,
       labelStyle: TextStyle(
-        color: isSelected ? AppColors.neonBlue : AppColors.textSecondary,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        color: isSelected ? colors.accent : colors.inkSecondary,
+        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
       ),
     );
   }
@@ -417,23 +440,24 @@ class _MarketingViewState extends State<MarketingView> {
     String? loungeId,
   }) {
     final title = promo.titleAr.isNotEmpty ? promo.titleAr : promo.titleEn;
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (diagContext) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.r),
         ),
         title: Text(
           AppStrings.archivePromotion,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: colors.ink,
             fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
           '${AppStrings.archivePromotion}: "$title"؟',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: colors.inkSecondary),
         ),
         actions: [
           AppButton(

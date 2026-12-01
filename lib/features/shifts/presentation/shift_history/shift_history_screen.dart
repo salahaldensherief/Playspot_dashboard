@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_adaptive_page_header.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_empty_state_widget.dart';
 import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
@@ -200,6 +200,7 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
 
   Widget _buildShiftTable(BuildContext context, List<ShiftEntity> shifts) {
     final canApprove = context.hasPermission('shifts_approve');
+    final colors = PlaySpotColors.of(context);
     return SingleChildScrollView(
       child: DataTableWidget(
         columns: [
@@ -231,41 +232,41 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
               DataCell(
                 Text(
                   startStr,
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: colors.ink),
                 ),
               ),
               DataCell(
                 Text(
                   endStr,
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: colors.inkSecondary),
                 ),
               ),
               DataCell(
                 Text(
                   shift.cashierName ?? AppStrings.system,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
               _moneyCell(
                 shift.financialsVisible ? shift.startingCash : null,
-                AppColors.textPrimary,
+                colors.ink,
               ),
-              _moneyCell(shift.cashRevenue, AppColors.success),
-              _moneyCell(shift.digitalRevenue, AppColors.warning),
-              _moneyCell(shift.expensesTotal, AppColors.danger),
+              _moneyCell(shift.cashRevenue, colors.success),
+              _moneyCell(shift.digitalRevenue, colors.warning),
+              _moneyCell(shift.expensesTotal, colors.danger),
               _moneyCell(
                 shift.financialsVisible ? shift.calculatedExpectedCash : null,
-                AppColors.neonBlue,
+                colors.accent,
               ),
               DataCell(
                 Text(
                   shift.actualCash != null
                       ? '${shift.actualCash!.toStringAsFixed(0)} ${AppStrings.egp}'
                       : AppStrings.notAvailable,
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: colors.ink),
                 ),
               ),
               DataCell(
@@ -273,15 +274,13 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
                     ? Text(
                         '${discrepancy.toStringAsFixed(0)} ${AppStrings.egp}',
                         style: TextStyle(
-                          color: isHealthy
-                              ? AppColors.success
-                              : AppColors.danger,
+                          color: isHealthy ? colors.success : colors.danger,
                           fontWeight: FontWeight.bold,
                         ),
                       )
                     : Text(
                         AppStrings.notAvailable,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: colors.inkSecondary),
                       ),
               ),
               DataCell(_buildStatusBadge(shift)),
@@ -329,12 +328,14 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
   Widget _buildShiftCard(BuildContext context, ShiftEntity shift) {
     final discrepancy = shift.calculatedDiscrepancy;
     final canApprove = context.hasPermission('shifts_approve');
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,8 +345,8 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
               Expanded(
                 child: Text(
                   DateFormat('MMM dd, hh:mm a').format(shift.startTime),
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -356,22 +357,28 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
           SizedBox(height: 4.h),
           Text(
             shift.cashierName ?? AppStrings.system,
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: colors.inkSecondary),
           ),
-          Divider(height: 20.h, color: AppColors.borderDefault),
-          _shiftValue(AppStrings.cashRevenueTitle, shift.cashRevenue),
-          _shiftValue(AppStrings.digitalRevenueTitle, shift.digitalRevenue),
-          _shiftValue(AppStrings.expensesAndDrops, shift.expensesTotal),
+          Divider(height: 20.h, color: colors.border),
+          _shiftValue(colors, AppStrings.cashRevenueTitle, shift.cashRevenue),
           _shiftValue(
+            colors,
+            AppStrings.digitalRevenueTitle,
+            shift.digitalRevenue,
+          ),
+          _shiftValue(colors, AppStrings.expensesAndDrops, shift.expensesTotal),
+          _shiftValue(
+            colors,
             AppStrings.expectedCash,
             shift.financialsVisible ? shift.calculatedExpectedCash : null,
           ),
-          _shiftValue(AppStrings.actualCash, shift.actualCash),
+          _shiftValue(colors, AppStrings.actualCash, shift.actualCash),
           if (shift.status == 'closed' && shift.financialsVisible)
             _shiftValue(
+              colors,
               AppStrings.discrepancy,
               discrepancy,
-              color: discrepancy >= 0 ? AppColors.success : AppColors.danger,
+              color: discrepancy >= 0 ? colors.success : colors.danger,
             ),
           SizedBox(height: 10.h),
           Row(
@@ -401,7 +408,12 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
     );
   }
 
-  Widget _shiftValue(String label, double? amount, {Color? color}) {
+  Widget _shiftValue(
+    PlaySpotColors colors,
+    String label,
+    double? amount, {
+    Color? color,
+  }) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 3.h),
       child: Row(
@@ -409,7 +421,7 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: colors.inkSecondary),
             ),
           ),
           Text(
@@ -417,7 +429,7 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
                 ? AppStrings.notAvailable
                 : '${amount.toStringAsFixed(0)} ${AppStrings.egp}',
             style: TextStyle(
-              color: color ?? AppColors.textPrimary,
+              color: color ?? colors.ink,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -472,10 +484,11 @@ class _ShiftHistoryScreenState extends State<ShiftHistoryScreen> {
             (scope == null && user?.isSuperAdmin == true));
     if (!canApprove()) return;
 
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.r),
         ),

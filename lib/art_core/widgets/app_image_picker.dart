@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../app_strings.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 import 'app_cached_image.dart';
 
 class AppImagePicker extends StatefulWidget {
@@ -59,7 +59,7 @@ class _AppImagePickerState extends State<AppImagePicker> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppStrings.errorPickingImage(e.toString())),
-            backgroundColor: AppColors.danger,
+            backgroundColor: PlaySpotColors.of(context).danger,
           ),
         );
       }
@@ -73,6 +73,7 @@ class _AppImagePickerState extends State<AppImagePicker> {
         widget.initialImageUrl != null &&
         widget.initialImageUrl!.trim().isNotEmpty;
     final hasImage = _selectedBytes != null || hasInitialImage;
+    final colors = PlaySpotColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +81,7 @@ class _AppImagePickerState extends State<AppImagePicker> {
         Text(
           widget.label,
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: colors.ink,
             fontSize: widget.fontSize ?? 14.sp,
             fontWeight: FontWeight.bold,
           ),
@@ -93,10 +94,10 @@ class _AppImagePickerState extends State<AppImagePicker> {
             height: widget.height ?? 150.h,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.mutedBackground,
+              color: colors.surfaceSunken,
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
-                color: hasImage ? AppColors.neonBlue : AppColors.borderDefault,
+                color: hasImage ? colors.accent : colors.border,
                 style: BorderStyle.solid,
               ),
             ),
@@ -105,11 +106,18 @@ class _AppImagePickerState extends State<AppImagePicker> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.picture_as_pdf_outlined, size: 32),
+                        Icon(
+                          Icons.picture_as_pdf_outlined,
+                          size: 32,
+                          color: colors.accent,
+                        ),
                         Text(
                           _selectedPdfName ?? '',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: widget.fontSize ?? 14.sp),
+                          style: TextStyle(
+                            color: colors.ink,
+                            fontSize: widget.fontSize ?? 14.sp,
+                          ),
                         ),
                       ],
                     ),
@@ -131,7 +139,7 @@ class _AppImagePickerState extends State<AppImagePicker> {
                     children: [
                       Icon(
                         Icons.add_a_photo_outlined,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         size: widget.fontSize != null ? 32 : 32.r,
                       ),
                       SizedBox(height: 8.h),
@@ -139,7 +147,7 @@ class _AppImagePickerState extends State<AppImagePicker> {
                         AppStrings.uploadInstruction,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: widget.fontSize ?? 12.sp,
                         ),
                       ),

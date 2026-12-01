@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
 
 class LoungePaymentMethodsSection extends StatelessWidget {
@@ -18,24 +18,26 @@ class LoungePaymentMethodsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.payment_rounded, color: AppColors.neonBlue),
+              Icon(Icons.payment_rounded, color: colors.accent),
               SizedBox(width: 8.w),
               Text(
                 AppStrings.paymentMethodsTitle,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -45,7 +47,7 @@ class LoungePaymentMethodsSection extends StatelessWidget {
           SizedBox(height: 8.h),
           Text(
             AppStrings.paymentMethodsHint,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
+            style: TextStyle(color: colors.inkSecondary, fontSize: 12.sp),
           ),
           SizedBox(height: 16.h),
           AppTextField(

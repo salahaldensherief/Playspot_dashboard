@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/app_button.dart';
 import '../../../../art_core/widgets/app_text_field.dart';
 
@@ -113,12 +113,14 @@ class _AuditFiltersBarState extends State<AuditFiltersBar> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: AppColors.borderDefault),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Wrap(
         spacing: 12.w,
@@ -180,14 +182,19 @@ class _AuditFiltersBarState extends State<AuditFiltersBar> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
-                color: AppColors.mutedBackground,
-                borderRadius: BorderRadius.circular(6.r),
-                border: Border.all(color: AppColors.borderDefault),
+                color: colors.surfaceSunken,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: colors.border),
               ),
               child: DropdownButton<String>(
                 value: widget.selectedEntityType ?? 'all',
-                dropdownColor: AppColors.cardBackground,
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 12.sp),
+                dropdownColor: colors.surface,
+                iconEnabledColor: colors.inkSecondary,
+                style: TextStyle(
+                  color: colors.ink,
+                  fontSize: 12.sp,
+                  fontFamily: 'Tajawal',
+                ),
                 items: [
                   DropdownMenuItem(
                     value: 'all',
@@ -245,14 +252,19 @@ class _AuditFiltersBarState extends State<AuditFiltersBar> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
-                color: AppColors.mutedBackground,
-                borderRadius: BorderRadius.circular(6.r),
-                border: Border.all(color: AppColors.borderDefault),
+                color: colors.surfaceSunken,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: colors.border),
               ),
               child: DropdownButton<String>(
                 value: widget.selectedSeverity ?? 'all',
-                dropdownColor: AppColors.cardBackground,
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 12.sp),
+                dropdownColor: colors.surface,
+                iconEnabledColor: colors.inkSecondary,
+                style: TextStyle(
+                  color: colors.ink,
+                  fontSize: 12.sp,
+                  fontFamily: 'Tajawal',
+                ),
                 items: [
                   DropdownMenuItem(
                     value: 'all',
@@ -292,8 +304,8 @@ class _AuditFiltersBarState extends State<AuditFiltersBar> {
                 : AppStrings.period,
             icon: Icons.date_range_rounded,
             variant: AppButtonVariant.outlined,
-            foregroundColor: AppColors.textPrimary,
-            backgroundColor: AppColors.mutedBackground,
+            foregroundColor: colors.ink,
+            backgroundColor: colors.surfaceSunken,
             height: 38.h,
             fontSize: 12.sp,
             onPressed: () => _pickDateRange(context),
@@ -303,7 +315,7 @@ class _AuditFiltersBarState extends State<AuditFiltersBar> {
           IconButton(
             icon: Icon(
               Icons.restart_alt_rounded,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               size: 20.r,
             ),
             tooltip: AppStrings.resetFilters,

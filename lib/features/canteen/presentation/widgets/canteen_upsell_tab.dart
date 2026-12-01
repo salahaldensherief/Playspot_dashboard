@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_empty_state_widget.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -70,6 +70,7 @@ class CanteenUpsellTab extends StatelessWidget {
             ? (totalConversions / totalImpressions) * 100.0
             : 0.0;
 
+        final colors = PlaySpotColors.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -77,47 +78,52 @@ class CanteenUpsellTab extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(16.r),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: AppColors.borderDefault),
+                border: Border.all(color: colors.border),
+                boxShadow: colors.cardShadow,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _buildSummaryItem(
+                    colors,
                     AppStrings.impressionsCount,
                     '$totalImpressions',
-                    AppColors.textSecondary,
+                    colors.inkSecondary,
                   ),
                   Container(
                     width: 1.w,
                     height: 36.h,
-                    color: AppColors.borderDefault,
+                    color: colors.border,
                   ),
                   _buildSummaryItem(
+                    colors,
                     AppStrings.conversionsCount,
                     '$totalConversions',
-                    AppColors.success,
+                    colors.success,
                   ),
                   Container(
                     width: 1.w,
                     height: 36.h,
-                    color: AppColors.borderDefault,
+                    color: colors.border,
                   ),
                   _buildSummaryItem(
+                    colors,
                     AppStrings.conversionRate,
                     '${avgRate.toStringAsFixed(1)}%',
-                    AppColors.primary,
+                    colors.accent,
                   ),
                   Container(
                     width: 1.w,
                     height: 36.h,
-                    color: AppColors.borderDefault,
+                    color: colors.border,
                   ),
                   _buildSummaryItem(
+                    colors,
                     AppStrings.revenueGenerated,
                     '${totalRevenue.toStringAsFixed(0)} ${AppStrings.egp}',
-                    AppColors.warning,
+                    colors.warning,
                   ),
                 ],
               ),
@@ -131,7 +137,7 @@ class CanteenUpsellTab extends StatelessWidget {
                 AppText.subHeading(
                   '${AppStrings.upsellRulesManager} (${state.upsellRules.length})',
                   fontSize: 16.sp,
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontWeight: FontWeight.bold,
                 ),
                 if (canManage)
@@ -210,10 +216,15 @@ class CanteenUpsellTab extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryItem(String title, String val, Color valColor) {
+  Widget _buildSummaryItem(
+    PlaySpotColors colors,
+    String title,
+    String val,
+    Color valColor,
+  ) {
     return Column(
       children: [
-        AppText.body(title, fontSize: 11.sp, color: AppColors.textMuted),
+        AppText.body(title, fontSize: 11.sp, color: colors.inkMuted),
         SizedBox(height: 4.h),
         AppText.subHeading(
           val,

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_cached_image.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -27,22 +27,17 @@ class ComboCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: combo.isActive
-              ? AppColors.borderDefault
-              : AppColors.borderDefault.withValues(alpha: 0.4),
+              ? colors.border
+              : colors.border.withValues(alpha: 0.4),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: colors.cardShadow,
       ),
       padding: EdgeInsets.all(16.r),
       child: Column(
@@ -66,10 +61,10 @@ class ComboCard extends StatelessWidget {
                     : Container(
                         width: 60.w,
                         height: 60.w,
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: colors.accentSoft,
                         child: Icon(
                           Icons.fastfood_rounded,
-                          color: AppColors.primary,
+                          color: colors.accent,
                           size: 28.r,
                         ),
                       ),
@@ -85,14 +80,14 @@ class ComboCard extends StatelessWidget {
                           child: AppText.subHeading(
                             combo.nameAr,
                             fontSize: 15.sp,
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         // Active Switch
                         Switch(
                           value: combo.isActive,
-                          activeThumbColor: AppColors.primary,
+                          activeThumbColor: colors.accent,
                           onChanged: canManage ? onToggleActive : null,
                         ),
                       ],
@@ -103,7 +98,7 @@ class ComboCard extends StatelessWidget {
                       AppText.body(
                         combo.nameEn ?? '',
                         fontSize: 12.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ],
                     if (combo.descriptionAr != null &&
@@ -112,7 +107,7 @@ class ComboCard extends StatelessWidget {
                       AppText.body(
                         combo.descriptionAr ?? '',
                         fontSize: 11.sp,
-                        color: AppColors.textMuted,
+                        color: colors.inkMuted,
                         maxLines: 2,
                       ),
                     ],
@@ -129,13 +124,13 @@ class ComboCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: colors.accentSoft,
                   borderRadius: BorderRadius.circular(6.r),
                 ),
                 child: AppText.subHeading(
                   '${combo.price.toStringAsFixed(0)} ${AppStrings.egp}',
                   fontSize: 14.sp,
-                  color: AppColors.primary,
+                  color: colors.accent,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -145,7 +140,7 @@ class ComboCard extends StatelessWidget {
                   '${combo.separateItemsTotal.toStringAsFixed(0)} ${AppStrings.egp}',
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: AppColors.textMuted,
+                    color: colors.inkMuted,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
@@ -153,7 +148,7 @@ class ComboCard extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.15),
+                    color: colors.success.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: AppText.body(
@@ -164,7 +159,7 @@ class ComboCard extends StatelessWidget {
                       ],
                     ),
                     fontSize: 11.sp,
-                    color: AppColors.success,
+                    color: colors.success,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -179,7 +174,7 @@ class ComboCard extends StatelessWidget {
                     ],
                   ),
                   fontSize: 11.sp,
-                  color: AppColors.warning,
+                  color: colors.warning,
                   fontWeight: FontWeight.w500,
                 ),
             ],
@@ -196,14 +191,14 @@ class ComboCard extends StatelessWidget {
               return Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                  color: AppColors.mutedBackground,
+                  color: colors.surfaceSunken,
                   borderRadius: BorderRadius.circular(6.r),
-                  border: Border.all(color: AppColors.borderDefault),
+                  border: Border.all(color: colors.border),
                 ),
                 child: AppText.body(
                   '${item.quantity}x $itemName',
                   fontSize: 11.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontWeight: FontWeight.w500,
                 ),
               );
@@ -211,7 +206,7 @@ class ComboCard extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
 
-          Divider(color: AppColors.borderDefault, height: 1.h),
+          Divider(color: colors.border, height: 1.h),
           SizedBox(height: 8.h),
 
           // Action Buttons Footer
@@ -220,17 +215,17 @@ class ComboCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_outlined,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                   ),
                   tooltip: AppStrings.edit,
                   onPressed: onEdit,
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
-                    color: AppColors.error,
+                    color: colors.danger,
                   ),
                   tooltip: AppStrings.delete,
                   onPressed: () async {
@@ -238,7 +233,7 @@ class ComboCard extends StatelessWidget {
                       context: context,
                       title: AppStrings.delete,
                       message: 'delete_combo_confirmation'.tr(),
-                      confirmColor: AppColors.error,
+                      confirmColor: colors.danger,
                     );
                     if (confirmed == true) {
                       onDelete();

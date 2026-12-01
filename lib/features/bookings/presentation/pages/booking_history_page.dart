@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
@@ -127,22 +127,25 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
 
   Widget _buildStatsGrid(int count, double revenue) {
     final isMobile = AppBreakpoints.isMobile(context);
+    final colors = PlaySpotColors.of(context);
 
     if (isMobile) {
       return Column(
         children: [
           _buildStatCard(
+            colors,
             AppStrings.totalBookings,
             count.toString(),
             Icons.confirmation_number_outlined,
-            AppColors.neonBlue,
+            colors.accent,
           ),
           SizedBox(height: 12.h),
           _buildStatCard(
+            colors,
             AppStrings.totalRevenue,
             "${revenue.toStringAsFixed(0)} ${AppStrings.egp}",
             Icons.payments_outlined,
-            AppColors.success,
+            colors.success,
           ),
         ],
       );
@@ -152,19 +155,21 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
       children: [
         Expanded(
           child: _buildStatCard(
+            colors,
             AppStrings.totalBookings,
             count.toString(),
             Icons.confirmation_number_outlined,
-            AppColors.neonBlue,
+            colors.accent,
           ),
         ),
         SizedBox(width: 20.w),
         Expanded(
           child: _buildStatCard(
+            colors,
             AppStrings.totalRevenue,
             "${revenue.toStringAsFixed(0)} ${AppStrings.egp}",
             Icons.payments_outlined,
-            AppColors.success,
+            colors.success,
           ),
         ),
       ],
@@ -172,6 +177,7 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
   }
 
   Widget _buildStatCard(
+    PlaySpotColors colors,
     String label,
     String value,
     IconData icon,
@@ -180,16 +186,17 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
     return Container(
       padding: EdgeInsets.all(24.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(icon, color: color, size: 28.r),
@@ -201,7 +208,7 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
               children: [
                 AppText.body(
                   label,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   overflow: TextOverflow.ellipsis,
                 ),
                 AppText.heading(value, fontSize: 24.sp, color: color),
@@ -214,15 +221,17 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
   }
 
   Widget _buildHistoryTable(List<Booking> bookings) {
+    final colors = PlaySpotColors.of(context);
     return DataTableWidget(
       mobileCardBuilder: (context, index) {
         final b = bookings[index];
         return Container(
           padding: EdgeInsets.all(14.r),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,16 +241,16 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.person_outline,
                         size: 16,
-                        color: AppColors.neonBlue,
+                        color: colors.accent,
                       ),
                       SizedBox(width: 6.w),
                       Text(
                         b.userName ?? AppStrings.anonymous,
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: colors.ink,
                           fontWeight: FontWeight.bold,
                           fontSize: 14.sp,
                         ),
@@ -258,34 +267,34 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
                   Text(
                     DateFormat('MMM dd, hh:mm a').format(b.date),
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                     ),
                   ),
                   Text(
                     b.roomName,
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                     ),
                   ),
                 ],
               ),
-              const Divider(color: AppColors.borderDefault, height: 16),
+              Divider(color: colors.border, height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     AppStrings.totalPrice,
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                     ),
                   ),
                   Text(
                     "${b.totalPrice} ${AppStrings.egp}",
                     style: TextStyle(
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       fontWeight: FontWeight.bold,
                       fontSize: 14.sp,
                     ),
@@ -313,7 +322,7 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
                 DataCell(
                   AppText.body(
                     "${b.totalPrice} ${AppStrings.egp}",
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -333,14 +342,7 @@ class _BookingHistoryPageState extends State<BookingHistoryPage> {
       lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.neonBlue,
-              onPrimary: Colors.black,
-              surface: AppColors.cardBackground,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
+          data: Theme.of(context),
           child: child!,
         );
       },

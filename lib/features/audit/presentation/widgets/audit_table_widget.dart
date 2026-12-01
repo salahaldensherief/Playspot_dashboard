@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/data_table_widget.dart';
 import '../../domain/entities/audit_log_entity.dart';
 import 'audit_event_details_dialog.dart';
@@ -30,6 +30,7 @@ class AuditTableWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification scrollInfo) {
         if (scrollInfo.metrics.pixels >=
@@ -65,9 +66,8 @@ class AuditTableWidget extends StatelessWidget {
                     Text(
                       log.id.length > 8 ? log.id.substring(0, 8) : log.id,
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 12.sp,
-                        fontFamily: 'Monospace',
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -76,7 +76,7 @@ class AuditTableWidget extends StatelessWidget {
                     Text(
                       _formatDateTime(log.createdAt),
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         fontSize: 12.sp,
                       ),
                     ),
@@ -88,13 +88,16 @@ class AuditTableWidget extends StatelessWidget {
                         vertical: 3.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.mutedBackground,
-                        borderRadius: BorderRadius.circular(4.r),
+                        color: colors.accentSoft,
+                        borderRadius: BorderRadius.circular(6.r),
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.2),
+                        ),
                       ),
                       child: Text(
                         auditEntityLabel(log.entityType),
                         style: TextStyle(
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -105,7 +108,7 @@ class AuditTableWidget extends StatelessWidget {
                     Text(
                       auditActionLabel(log.action, payload: log.newData),
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -115,7 +118,7 @@ class AuditTableWidget extends StatelessWidget {
                     Text(
                       log.actorName ?? log.actorUserId ?? 'system_actor'.tr(),
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 12.sp,
                       ),
                     ),
@@ -126,7 +129,7 @@ class AuditTableWidget extends StatelessWidget {
                       icon: Icon(
                         Icons.visibility_outlined,
                         size: 18.r,
-                        color: AppColors.neonBlue,
+                        color: colors.accent,
                       ),
                       tooltip: AppStrings.eventDetails,
                       onPressed: () {
@@ -147,9 +150,9 @@ class AuditTableWidget extends StatelessWidget {
               child: SizedBox(
                 width: 24.r,
                 height: 24.r,
-                child: const CircularProgressIndicator(
+                child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                 ),
               ),
             ),

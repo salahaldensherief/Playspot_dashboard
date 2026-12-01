@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_multi_image_picker.dart';
 import 'package:play_spot_dashboard/core/di/di.dart';
@@ -124,7 +124,7 @@ class _LoungeProfileViewState extends State<LoungeProfileView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppStrings.paymentMethodsRequiredError),
-          backgroundColor: AppColors.danger,
+          backgroundColor: PlaySpotColors.of(context).danger,
         ),
       );
       return;
@@ -181,7 +181,7 @@ class _LoungeProfileViewState extends State<LoungeProfileView> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(AppStrings.profileUpdatedSuccess),
-                backgroundColor: AppColors.success,
+                backgroundColor: PlaySpotColors.of(context).success,
               ),
             );
             await context.read<LoginCubit>().refreshUserLounge(
@@ -195,7 +195,7 @@ class _LoungeProfileViewState extends State<LoungeProfileView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppStrings.operationError(e.toString())),
-              backgroundColor: AppColors.danger,
+              backgroundColor: PlaySpotColors.of(context).danger,
             ),
           );
         }
@@ -218,6 +218,7 @@ class _LoungeProfileViewState extends State<LoungeProfileView> {
         }
       },
       builder: (context, loginState) {
+        final colors = PlaySpotColors.of(context);
         return Padding(
           padding: EdgeInsets.all(24.r),
           child: SingleChildScrollView(
@@ -229,7 +230,7 @@ class _LoungeProfileViewState extends State<LoungeProfileView> {
                   Text(
                     AppStrings.loungeProfile,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontSize: 28.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Orbitron',
@@ -318,14 +319,7 @@ class _LoungeProfileViewState extends State<LoungeProfileView> {
           : TimeOfDay.now(),
       builder: (pickerContext, child) {
         return Theme(
-          data: Theme.of(pickerContext).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.neonBlue,
-              onPrimary: AppColors.onPrimary,
-              surface: AppColors.cardBackground,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
+          data: Theme.of(pickerContext),
           child: child ?? const SizedBox.shrink(),
         );
       },

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_cached_image.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import '../../domain/entities/lounge_review_entity.dart';
@@ -26,13 +27,15 @@ class ReviewCard extends StatelessWidget {
         ? displayName[0].toUpperCase()
         : 'A';
     final String? avatarUrl = review.userAvatarUrl;
+    final colors = PlaySpotColors.of(context);
 
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +44,7 @@ class ReviewCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18.r,
-                backgroundColor: AppColors.neonBlue.withValues(alpha: 0.15),
+                backgroundColor: colors.accentSoft,
                 backgroundImage:
                     (avatarUrl != null && avatarUrl.trim().isNotEmpty)
                     ? AppCachedImage.provider(avatarUrl)
@@ -50,7 +53,7 @@ class ReviewCard extends StatelessWidget {
                     ? Text(
                         initial,
                         style: TextStyle(
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -65,12 +68,12 @@ class ReviewCard extends StatelessWidget {
                     AppText.subHeading(
                       displayName,
                       fontSize: 13.sp,
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                     ),
                     AppText.body(
                       dateFormatted,
                       fontSize: 10.sp,
-                      color: AppColors.textMuted,
+                      color: colors.inkMuted,
                     ),
                   ],
                 ),
@@ -80,7 +83,7 @@ class ReviewCard extends StatelessWidget {
               AppText.body(
                 review.rating.toStringAsFixed(1),
                 fontSize: 11.sp,
-                color: AppColors.starRating,
+                color: colors.isDark ? AppColors.starRating : colors.warning,
                 fontWeight: FontWeight.bold,
               ),
             ],
@@ -92,20 +95,20 @@ class ReviewCard extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: AppColors.mutedBackground.withValues(alpha: 0.5),
+                color: colors.surfaceSunken,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: AppText.body(
                 review.comment?.trim() ?? '',
                 fontSize: 11.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
               ),
             )
           else
             AppText.body(
               AppStrings.reviewComment,
               fontSize: 11.sp,
-              color: AppColors.textMuted,
+              color: colors.inkMuted,
             ),
         ],
       ),

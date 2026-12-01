@@ -110,6 +110,7 @@ class _ShiftFiltersBarState extends State<ShiftFiltersBar> {
                     style: TextStyle(
                       color: colors.ink,
                       fontSize: 13.sp,
+                      fontFamily: 'Tajawal',
                     ),
                     icon: Icon(
                       Icons.arrow_drop_down,

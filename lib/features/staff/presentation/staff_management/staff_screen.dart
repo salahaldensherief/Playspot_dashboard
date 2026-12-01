@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
@@ -50,6 +50,7 @@ class _StaffScreenState extends State<StaffScreen> {
     final user = context.read<LoginCubit>().state.user;
     final loungeId = user?.loungeId ?? '';
     final isMobile = AppBreakpoints.isMobile(context);
+    final colors = PlaySpotColors.of(context);
 
     return BlocListener<StaffCubit, StaffState>(
       listenWhen: (previous, current) => previous.status != current.status,
@@ -58,7 +59,7 @@ class _StaffScreenState extends State<StaffScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.errorMessage ?? AppStrings.actionFailed),
-              backgroundColor: AppColors.danger,
+              backgroundColor: colors.danger,
             ),
           );
         }
@@ -75,7 +76,7 @@ class _StaffScreenState extends State<StaffScreen> {
                   Text(
                     AppStrings.staffManagement,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Orbitron',
@@ -86,7 +87,7 @@ class _StaffScreenState extends State<StaffScreen> {
                   Text(
                     AppStrings.staffManagementDesc,
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 13.sp,
                     ),
                   ),
@@ -114,7 +115,7 @@ class _StaffScreenState extends State<StaffScreen> {
                         Text(
                           AppStrings.staffManagement,
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontSize: 28.sp,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'Orbitron',
@@ -125,7 +126,7 @@ class _StaffScreenState extends State<StaffScreen> {
                         Text(
                           AppStrings.staffManagementDesc,
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             fontSize: 14.sp,
                           ),
                         ),
@@ -165,15 +166,11 @@ class _StaffScreenState extends State<StaffScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const CircularProgressIndicator(
-                            color: AppColors.neonBlue,
-                          ),
+                          CircularProgressIndicator(color: colors.accent),
                           const SizedBox(height: 16),
                           Text(
                             AppStrings.loadingTeam,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
+                            style: TextStyle(color: colors.inkSecondary),
                           ),
                         ],
                       ),
@@ -188,15 +185,13 @@ class _StaffScreenState extends State<StaffScreen> {
                           Icon(
                             Icons.people_outline,
                             size: 64.r,
-                            color: AppColors.textSecondary.withValues(
-                              alpha: 0.2,
-                            ),
+                            color: colors.inkMuted.withValues(alpha: 0.4),
                           ),
                           SizedBox(height: 16.h),
                           Text(
                             AppStrings.noStaffFound,
                             style: TextStyle(
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               fontSize: 16.sp,
                             ),
                           ),
@@ -214,7 +209,7 @@ class _StaffScreenState extends State<StaffScreen> {
                           "\"{}\"",
                           state.searchQuery,
                         ),
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: colors.inkSecondary),
                       ),
                     );
                   }
@@ -236,25 +231,25 @@ class _StaffScreenState extends State<StaffScreen> {
                             DataCell(
                               Text(
                                 staff.name,
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w500,
+                                style: TextStyle(
+                                  color: colors.ink,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
                             DataCell(
                               Text(
                                 staff.email,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
+                                style: TextStyle(
+                                  color: colors.inkSecondary,
                                 ),
                               ),
                             ),
                             DataCell(
                               Text(
                                 staff.phone ?? AppStrings.notAssigned,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
+                                style: TextStyle(
+                                  color: colors.inkSecondary,
                                 ),
                               ),
                             ),
@@ -299,13 +294,14 @@ class _StaffScreenState extends State<StaffScreen> {
   }
 
   Widget _buildActions(StaffEntity staff, String loungeId) {
+    final colors = PlaySpotColors.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           icon: Icon(
             Icons.edit_outlined,
-            color: AppColors.neonBlue,
+            color: colors.accent,
             size: 20.r,
           ),
           onPressed: () => _showStaffDialog(context, loungeId, staff: staff),
@@ -314,7 +310,7 @@ class _StaffScreenState extends State<StaffScreen> {
         IconButton(
           icon: Icon(
             staff.isActive ? Icons.block : Icons.check_circle_outline,
-            color: staff.isActive ? AppColors.warning : AppColors.success,
+            color: staff.isActive ? colors.warning : colors.success,
             size: 20.r,
           ),
           onPressed: () => context.read<StaffCubit>().toggleStaffStatus(
@@ -327,7 +323,7 @@ class _StaffScreenState extends State<StaffScreen> {
               : AppStrings.activate,
         ),
         IconButton(
-          icon: Icon(Icons.delete_outline, color: AppColors.danger, size: 20.r),
+          icon: Icon(Icons.delete_outline, color: colors.danger, size: 20.r),
           onPressed: () => _confirmDelete(staff, loungeId),
           tooltip: AppStrings.delete,
         ),
@@ -358,12 +354,13 @@ class _StaffScreenState extends State<StaffScreen> {
   }
 
   void _confirmDelete(dynamic staff, String loungeId) async {
+    final colors = PlaySpotColors.of(context);
     final confirmed = await AppDialog.confirm(
       context: context,
       title: AppStrings.deleteConfirmation,
       message: '${AppStrings.deleteStaffWarning} (${staff.name})',
       confirmText: AppStrings.delete,
-      confirmColor: AppColors.danger,
+      confirmColor: colors.danger,
     );
 
     if (!mounted) return;

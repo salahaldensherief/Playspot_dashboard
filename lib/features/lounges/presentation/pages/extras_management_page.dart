@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_adaptive_page_header.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -94,12 +94,13 @@ class _ExtrasManagementPageState extends State<ExtrasManagementPage> {
   }
 
   Widget _buildTabBar() {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Wrap(
         spacing: 4,
@@ -119,6 +120,7 @@ class _ExtrasManagementPageState extends State<ExtrasManagementPage> {
 
   Widget _buildTabItem(int index, String title, IconData icon) {
     final isSelected = _selectedTabIndex == index;
+    final colors = PlaySpotColors.of(context);
 
     return InkWell(
       onTap: () => setState(() => _selectedTabIndex = index),
@@ -127,17 +129,10 @@ class _ExtrasManagementPageState extends State<ExtrasManagementPage> {
         constraints: BoxConstraints(minHeight: 48.h),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.cardBackground : Colors.transparent,
+          color: isSelected ? colors.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(8.r),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ]
-              : null,
+          border: isSelected ? Border.all(color: colors.border) : null,
+          boxShadow: isSelected ? colors.cardShadow : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -145,15 +140,13 @@ class _ExtrasManagementPageState extends State<ExtrasManagementPage> {
             Icon(
               icon,
               size: 16.r,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              color: isSelected ? colors.accent : colors.inkSecondary,
             ),
             SizedBox(width: 8.w),
             AppText.body(
               title,
               fontSize: 13.sp,
-              color: isSelected
-                  ? AppColors.textPrimary
-                  : AppColors.textSecondary,
+              color: isSelected ? colors.ink : colors.inkSecondary,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
           ],

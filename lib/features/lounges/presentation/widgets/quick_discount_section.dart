@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
 import 'package:play_spot_dashboard/core/utils/app_validator.dart';
@@ -89,14 +89,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.neonBlue,
-              onPrimary: AppColors.onPrimary,
-              surface: AppColors.cardBackground,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
+          data: Theme.of(context),
           child: child ?? const SizedBox.shrink(),
         );
       },
@@ -129,7 +122,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(languageError),
-            backgroundColor: AppColors.danger,
+            backgroundColor: PlaySpotColors.of(context).danger,
           ),
         );
         return;
@@ -146,7 +139,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppStrings.paymentMethodsRequiredError),
-          backgroundColor: AppColors.danger,
+          backgroundColor: PlaySpotColors.of(context).danger,
         ),
       );
       return;
@@ -196,7 +189,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppStrings.discountUpdatedSuccess),
-            backgroundColor: AppColors.success,
+            backgroundColor: PlaySpotColors.of(context).success,
           ),
         );
         await context.read<LoginCubit>().refreshUserLounge(
@@ -209,7 +202,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppStrings.operationError(e.toString())),
-            backgroundColor: AppColors.danger,
+            backgroundColor: PlaySpotColors.of(context).danger,
           ),
         );
       }
@@ -221,12 +214,14 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(24.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +235,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
                   Text(
                     AppStrings.directDiscount,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -249,7 +244,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
                   Text(
                     AppStrings.activateDiscount,
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                     ),
                   ),
@@ -264,7 +259,7 @@ class _QuickDiscountSectionState extends State<QuickDiscountSection> {
                     _discountExpirationController.clear();
                   }
                 }),
-                activeThumbColor: AppColors.neonBlue,
+                activeThumbColor: colors.accent,
               ),
             ],
           ),

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
 
 class LoungeOpenTimePolicySection extends StatelessWidget {
@@ -26,34 +26,29 @@ class LoungeOpenTimePolicySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.all_inclusive_rounded,
-                color: AppColors.neonCyan,
+                color: colors.accent,
               ),
               SizedBox(width: 8.w),
               Text(
                 AppStrings.openTimePolicySettingsTitle,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontSize: 15.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -63,7 +58,7 @@ class LoungeOpenTimePolicySection extends StatelessWidget {
           SizedBox(height: 8.h),
           Text(
             AppStrings.openTimePolicySettingsDesc,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
+            style: TextStyle(color: colors.inkSecondary, fontSize: 12.sp),
           ),
           SizedBox(height: 16.h),
           Material(
@@ -71,12 +66,12 @@ class LoungeOpenTimePolicySection extends StatelessWidget {
             child: SwitchListTile(
               value: allowOpenTimeSessions,
               onChanged: canEdit ? onAllowOpenTimeChanged : null,
-              activeThumbColor: AppColors.neonCyan,
+              activeThumbColor: colors.accent,
               contentPadding: EdgeInsets.zero,
               title: Text(
                 AppStrings.enableOpenTimeSessionsTitle,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -84,14 +79,14 @@ class LoungeOpenTimePolicySection extends StatelessWidget {
               subtitle: Text(
                 AppStrings.enableOpenTimeSessionsDesc,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 11.5.sp,
                 ),
               ),
             ),
           ),
           if (allowOpenTimeSessions) ...[
-            const Divider(color: AppColors.borderDefault),
+            Divider(color: colors.border),
             SizedBox(height: 12.h),
             Row(
               children: [

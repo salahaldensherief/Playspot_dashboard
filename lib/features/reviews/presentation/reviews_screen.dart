@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../art_core/app_strings.dart';
 import '../../../art_core/layouts/dashboard_layout.dart';
-import '../../../art_core/theme/app_colors.dart';
+import '../../../art_core/theme/play_spot_theme.dart';
 import '../../../art_core/widgets/app_adaptive_page_header.dart';
 import '../../../art_core/widgets/app_button.dart';
 import '../../../art_core/widgets/app_text.dart';
@@ -151,21 +151,23 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   }
 
   Widget _buildErrorWidget(BuildContext context, String? errorMessage) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(32.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.4)),
+        boxShadow: colors.cardShadow,
       ),
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.error_outline, size: 40.r, color: AppColors.danger),
+            Icon(Icons.error_outline, size: 40.r, color: colors.danger),
             SizedBox(height: 12.h),
             AppText.body(
               errorMessage ?? AppStrings.actionFailed,
-              color: AppColors.danger,
+              color: colors.danger,
               fontSize: 13.sp,
             ),
             SizedBox(height: 16.h),
@@ -181,25 +183,27 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   }
 
   Widget _buildEmptyState() {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(48.r),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         children: [
           Icon(
             Icons.rate_review_outlined,
             size: 48.r,
-            color: AppColors.textMuted,
+            color: colors.inkMuted,
           ),
           SizedBox(height: 12.h),
           AppText.subHeading(
             AppStrings.noReviewsYet,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
             fontSize: 14.sp,
           ),
         ],

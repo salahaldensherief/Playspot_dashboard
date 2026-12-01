@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_adaptive_page_header.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
@@ -85,12 +85,14 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
   }
 
   Widget _buildSupportSettingsCard(AppSettingsEntity? settings) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +101,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
             children: [
               Icon(
                 Icons.headset_mic_outlined,
-                color: AppColors.neonBlue,
+                color: colors.accent,
                 size: 24.r,
               ),
               SizedBox(width: 8.w),
@@ -116,25 +118,25 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
               final tiles = [
                 _buildContactTile(
                   icon: Icons.chat_bubble_outline,
-                  color: AppColors.success,
+                  color: colors.success,
                   title: AppStrings.whatsappSupport,
                   value: settings?.whatsappPhone ?? '+201000000000',
                 ),
                 _buildContactTile(
                   icon: Icons.phone_outlined,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   title: AppStrings.phone,
                   value: settings?.supportPhone ?? '19000',
                 ),
                 _buildContactTile(
                   icon: Icons.email_outlined,
-                  color: AppColors.warning,
+                  color: colors.warning,
                   title: AppStrings.email,
                   value: settings?.supportEmail ?? 'support@playspot.app',
                 ),
                 _buildContactTile(
                   icon: Icons.account_balance_wallet_outlined,
-                  color: AppColors.neonGreen,
+                  color: colors.success,
                   title: AppStrings.vodafoneCash,
                   value: settings?.vodafoneCashNumber ?? '01000000000',
                 ),
@@ -170,25 +172,27 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
   }
 
   Widget _buildEmptyTicketsCard() {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(32.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         children: [
           Icon(
             Icons.assignment_outlined,
-            color: AppColors.textSecondary,
+            color: colors.inkMuted,
             size: 48.r,
           ),
           SizedBox(height: 12.h),
           AppText.body(
             AppStrings.noTicketsFound,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
           ),
         ],
       ),
@@ -196,6 +200,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
   }
 
   Widget _buildTicketsTable(List<SupportTicketEntity> tickets) {
+    final colors = PlaySpotColors.of(context);
     return DataTableWidget(
       columns: [
         AppStrings.nameAndDetails,
@@ -212,9 +217,10 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
         return Container(
           padding: EdgeInsets.all(16.r),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +232,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                     child: Text(
                       ticket.userName,
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontWeight: FontWeight.bold,
                         fontSize: 14.sp,
                       ),
@@ -242,7 +248,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 13.sp,
                 ),
               ),
@@ -256,13 +262,13 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                       vertical: 3.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.mutedBackground,
+                      color: colors.surfaceSunken,
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
                       ticket.issueType,
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 11.sp,
                       ),
                     ),
@@ -270,7 +276,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                   Text(
                     dateStr,
                     style: TextStyle(
-                      color: AppColors.textMuted,
+                      color: colors.inkMuted,
                       fontSize: 11.sp,
                     ),
                   ),
@@ -295,7 +301,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                   Text(
                     ticket.userName,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 14.sp,
                     ),
@@ -306,7 +312,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                     ),
                   ),
@@ -316,7 +322,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
             DataCell(
               Text(
                 ticket.issueType,
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 13.sp),
+                style: TextStyle(color: colors.ink, fontSize: 13.sp),
               ),
             ),
             DataCell(_getStatusBadge(ticket.status)),
@@ -324,7 +330,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
               Text(
                 dateStr,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 12.sp,
                 ),
               ),
@@ -341,19 +347,20 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
     required String title,
     required String value,
   }) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(8.r),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: color.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Icon(icon, color: color, size: 20.r),
@@ -362,11 +369,12 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   title,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 12.sp,
                   ),
                 ),
@@ -374,7 +382,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
                 SelectableText(
                   value,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontWeight: FontWeight.bold,
                     fontSize: 14.sp,
                   ),

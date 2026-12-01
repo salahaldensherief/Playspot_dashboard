@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../art_core/app_strings.dart';
-import '../../../art_core/theme/app_colors.dart';
+import '../../../art_core/theme/play_spot_theme.dart';
 import '../../../art_core/widgets/app_button.dart';
 import '../../../art_core/widgets/app_section_header.dart';
 import '../../../art_core/widgets/shimmer_loading.dart';
@@ -58,6 +58,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
     final user = context.watch<LoginCubit>().state.user;
     final loungeId = user?.isSuperAdmin == true ? '' : user?.loungeId ?? '';
     final isMobile = AppBreakpoints.isMobile(context);
+    final colors = PlaySpotColors.of(context);
 
     // Permission guard
     final bool canViewAudit =
@@ -84,9 +85,10 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
             margin: EdgeInsets.all(24.r),
             padding: EdgeInsets.all(32.r),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(color: AppColors.borderDefault),
+              border: Border.all(color: colors.border),
+              boxShadow: colors.cardShadow,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -94,14 +96,14 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                 Icon(
                   Icons.gavel_rounded,
                   size: 56.r,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 SizedBox(height: 16.h),
                 Text(
                   AppStrings.accessDeniedAudit,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -122,7 +124,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppStrings.csvExportedSuccess),
-              backgroundColor: AppColors.success,
+              backgroundColor: colors.success,
             ),
           );
         } else if (state.errorMessage != null &&
@@ -130,7 +132,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.errorMessage!.tr()),
-              backgroundColor: AppColors.danger,
+              backgroundColor: colors.danger,
             ),
           );
         }
@@ -147,7 +149,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                 title: AppStrings.auditTitle,
                 subtitle: AppStrings.auditTimelineDesc,
                 icon: Icons.history_rounded,
-                iconColor: AppColors.neonBlue,
+                iconColor: colors.accent,
               ),
               SizedBox(height: 16.h),
 
@@ -224,9 +226,10 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                         child: Container(
                           padding: EdgeInsets.all(24.r),
                           decoration: BoxDecoration(
-                            color: AppColors.cardBackground,
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(color: AppColors.borderDefault),
+                            border: Border.all(color: colors.border),
+                            boxShadow: colors.cardShadow,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -234,7 +237,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                               Icon(
                                 Icons.error_outline_rounded,
                                 size: 48.r,
-                                color: AppColors.danger,
+                                color: colors.danger,
                               ),
                               SizedBox(height: 12.h),
                               Text(
@@ -242,7 +245,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                                     AppStrings.operationError(''),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: AppColors.textPrimary,
+                                  color: colors.ink,
                                   fontSize: 14.sp,
                                 ),
                               ),
@@ -265,9 +268,10 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                         child: Container(
                           padding: EdgeInsets.all(24.r),
                           decoration: BoxDecoration(
-                            color: AppColors.cardBackground,
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(color: AppColors.borderDefault),
+                            border: Border.all(color: colors.border),
+                            boxShadow: colors.cardShadow,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -275,13 +279,13 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                               Icon(
                                 Icons.inbox_outlined,
                                 size: 48.r,
-                                color: AppColors.textSecondary,
+                                color: colors.inkSecondary,
                               ),
                               SizedBox(height: 12.h),
                               Text(
                                 AppStrings.noAuditLogs,
                                 style: TextStyle(
-                                  color: AppColors.textPrimary,
+                                  color: colors.ink,
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -290,7 +294,7 @@ class _AuditScreenContentState extends State<_AuditScreenContent> {
                               Text(
                                 AppStrings.noAuditLogsDesc,
                                 style: TextStyle(
-                                  color: AppColors.textSecondary,
+                                  color: colors.inkSecondary,
                                   fontSize: 12.sp,
                                 ),
                               ),
