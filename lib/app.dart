@@ -71,6 +71,14 @@ class _MyAppState extends State<MyApp> {
                 darkTheme: PlaySpotTheme.dark,
                 themeMode: ThemeModeController.instance.mode,
                 routerConfig: _appRouter.router,
+                builder: (context, child) => DefaultTextHeightBehavior(
+                  textHeightBehavior: const TextHeightBehavior(
+                    applyHeightToFirstAscent: true,
+                    applyHeightToLastDescent: false,
+                    leadingDistribution: TextLeadingDistribution.even,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             );
           },

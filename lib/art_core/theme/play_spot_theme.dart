@@ -203,13 +203,38 @@ class PlaySpotTheme {
       scaffoldBackgroundColor: colors.canvas,
       fontFamily: 'Tajawal',
     );
+    TextStyle? centerStyle(TextStyle? style) => style?.copyWith(
+      fontFamily: 'Tajawal',
+      leadingDistribution: TextLeadingDistribution.even,
+      height: style.height ?? 1.35,
+    );
+
+    final appliedText = base.textTheme.apply(
+      fontFamily: 'Tajawal',
+      bodyColor: colors.ink,
+      displayColor: colors.ink,
+    );
+    final centeredTextTheme = appliedText.copyWith(
+      displayLarge: centerStyle(appliedText.displayLarge),
+      displayMedium: centerStyle(appliedText.displayMedium),
+      displaySmall: centerStyle(appliedText.displaySmall),
+      headlineLarge: centerStyle(appliedText.headlineLarge),
+      headlineMedium: centerStyle(appliedText.headlineMedium),
+      headlineSmall: centerStyle(appliedText.headlineSmall),
+      titleLarge: centerStyle(appliedText.titleLarge),
+      titleMedium: centerStyle(appliedText.titleMedium),
+      titleSmall: centerStyle(appliedText.titleSmall),
+      bodyLarge: centerStyle(appliedText.bodyLarge),
+      bodyMedium: centerStyle(appliedText.bodyMedium),
+      bodySmall: centerStyle(appliedText.bodySmall),
+      labelLarge: centerStyle(appliedText.labelLarge),
+      labelMedium: centerStyle(appliedText.labelMedium),
+      labelSmall: centerStyle(appliedText.labelSmall),
+    );
+
     return base.copyWith(
       extensions: [colors],
-      textTheme: base.textTheme.apply(
-        fontFamily: 'Tajawal',
-        bodyColor: colors.ink,
-        displayColor: colors.ink,
-      ),
+      textTheme: centeredTextTheme,
       dividerColor: colors.border,
       cardTheme: CardThemeData(
         color: colors.surface,
@@ -245,7 +270,12 @@ class PlaySpotTheme {
         backgroundColor: colors.surfaceSunken,
         selectedColor: colors.accentSoft,
         side: BorderSide(color: colors.border),
-        labelStyle: TextStyle(color: colors.ink, fontFamily: 'Tajawal'),
+        labelStyle: TextStyle(
+          color: colors.ink,
+          fontFamily: 'Tajawal',
+          height: 1.35,
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
