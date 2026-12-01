@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class OccupancyGaugeCard extends StatelessWidget {
   final int occupied;
@@ -19,19 +19,14 @@ class OccupancyGaugeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -47,7 +42,7 @@ class OccupancyGaugeCard extends StatelessWidget {
                 Text(
                   AppStrings.loungeOccupancy,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500,
                   ),
@@ -55,7 +50,7 @@ class OccupancyGaugeCard extends StatelessWidget {
                 SizedBox(width: 8.w),
                 Icon(
                   Icons.meeting_room_outlined,
-                  color: AppColors.neonPurple,
+                  color: colors.purple,
                   size: 20.r,
                 ),
               ],
@@ -70,7 +65,7 @@ class OccupancyGaugeCard extends StatelessWidget {
                     Text(
                       '$occupied / $total',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: colors.ink,
                         fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -78,7 +73,7 @@ class OccupancyGaugeCard extends StatelessWidget {
                     Text(
                       '${(rate * 100).toStringAsFixed(1)}%',
                       style: TextStyle(
-                        color: AppColors.neonPurple,
+                        color: colors.purple,
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -92,10 +87,8 @@ class OccupancyGaugeCard extends StatelessWidget {
                   child: CircularProgressIndicator(
                     value: rate,
                     strokeWidth: 6,
-                    backgroundColor: AppColors.neonPurple.withValues(
-                      alpha: 0.1,
-                    ),
-                    color: AppColors.neonPurple,
+                    backgroundColor: colors.purple.withValues(alpha: 0.12),
+                    color: colors.purple,
                   ),
                 ),
               ],

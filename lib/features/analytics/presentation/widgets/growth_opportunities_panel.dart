@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_section_header.dart';
 import 'package:play_spot_dashboard/core/router/router_keys.dart';
@@ -23,20 +23,22 @@ class GrowthOpportunitiesPanel extends StatelessWidget {
       buildWhen: (prev, curr) =>
           prev.stats?.occupancyRate != curr.stats?.occupancyRate,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         final double occupancyRate = state.stats?.occupancyRate ?? 0.0;
         final bool isHighOccupancy = occupancyRate >= 0.7;
 
         return Container(
           padding: EdgeInsets.all(20.r),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              _buildHeader(colors),
               SizedBox(height: 16.h),
               _OpportunityTile(
                 icon: isHighOccupancy
@@ -48,9 +50,7 @@ class GrowthOpportunitiesPanel extends StatelessWidget {
                 description: isHighOccupancy
                     ? AppStrings.highOccupancyDesc
                     : AppStrings.boostOccupancyDesc,
-                color: isHighOccupancy
-                    ? AppColors.neonGreen
-                    : AppColors.neonPurple,
+                color: isHighOccupancy ? colors.success : colors.purple,
                 actionText: AppStrings.createPromo,
                 onAction: () => context.push(RouterKeys.loungeAdminMarketing),
               ),
@@ -59,7 +59,7 @@ class GrowthOpportunitiesPanel extends StatelessWidget {
                 icon: Icons.fastfood_outlined,
                 title: AppStrings.canteenUpsellTip,
                 description: AppStrings.canteenUpsellDesc,
-                color: AppColors.neonCyan,
+                color: colors.accent,
                 actionText: AppStrings.viewCanteen,
                 onAction: () => context.push(RouterKeys.loungeAdminExtras),
               ),
@@ -68,7 +68,7 @@ class GrowthOpportunitiesPanel extends StatelessWidget {
                 icon: Icons.emoji_events_outlined,
                 title: AppStrings.tournamentsTip,
                 description: AppStrings.tournamentsDesc,
-                color: Colors.amberAccent,
+                color: colors.warning,
                 actionText: AppStrings.viewTournaments,
                 onAction: () => context.push(RouterKeys.loungeAdminTournaments),
               ),
@@ -79,11 +79,11 @@ class GrowthOpportunitiesPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(PlaySpotColors colors) {
     return AppSectionHeader(
       title: AppStrings.growthOpportunities,
       icon: Icons.rocket_launch_outlined,
-      iconColor: AppColors.neonPurple,
+      iconColor: colors.purple,
     );
   }
 }
@@ -108,12 +108,13 @@ class _OpportunityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground.withValues(alpha: 0.6),
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Row(
         children: [
@@ -126,7 +127,7 @@ class _OpportunityTile extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
                   ),
@@ -137,7 +138,7 @@ class _OpportunityTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 11.sp,
                   ),
                 ),

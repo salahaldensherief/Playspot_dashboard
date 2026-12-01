@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 
 class PlannedModuleDialog extends StatelessWidget {
@@ -22,11 +22,12 @@ class PlannedModuleDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.borderDefault),
+        side: BorderSide(color: colors.border),
       ),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       child: ConstrainedBox(
@@ -74,7 +75,7 @@ class PlannedModuleDialog extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -84,7 +85,7 @@ class PlannedModuleDialog extends StatelessWidget {
                 description,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   fontSize: 13.sp,
                   height: 1.4,
                 ),
@@ -93,15 +94,15 @@ class PlannedModuleDialog extends StatelessWidget {
               Container(
                 padding: EdgeInsetsDirectional.all(12.r),
                 decoration: BoxDecoration(
-                  color: AppColors.scaffoldBackground.withValues(alpha: 0.6),
+                  color: colors.surfaceSunken,
                   borderRadius: BorderRadius.circular(10.r),
-                  border: Border.all(color: AppColors.divider),
+                  border: Border.all(color: colors.border),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.schedule_rounded,
-                      color: AppColors.neonCyan,
+                      color: colors.accent,
                       size: 18.r,
                     ),
                     SizedBox(width: 8.w),
@@ -109,7 +110,7 @@ class PlannedModuleDialog extends StatelessWidget {
                       child: Text(
                         AppStrings.plannedDialogDesc,
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           fontSize: 11.sp,
                           height: 1.3,
                         ),
