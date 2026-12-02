@@ -45,12 +45,12 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   }
 
   static const dark = PlaySpotColors(
-    canvas: Color(0xFF0D0E14),
-    surface: Color(0xFF151722),
-    surfaceRaised: Color(0xFF1E2130),
-    surfaceSunken: Color(0xFF11131C),
-    border: Color(0xFF262A3C),
-    borderStrong: Color(0xFF363B54),
+    canvas: Color(0xFF07080D),
+    surface: Color(0xFF11131D),
+    surfaceRaised: Color(0xFF191C2B),
+    surfaceSunken: Color(0xFF0B0C13),
+    border: Color(0xFF212536),
+    borderStrong: Color(0xFF31364E),
     ink: Color(0xFFF5F6FA),
     inkSecondary: Color(0xFFA3A8BD),
     inkMuted: Color(0xFF6E748C),
@@ -63,12 +63,12 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   );
 
   static const light = PlaySpotColors(
-    canvas: Color(0xFFF4F5F9),
+    canvas: Color(0xFFE6E9F2),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFECEEF5),
-    border: Color(0xFFE2E5F0),
-    borderStrong: Color(0xFFCBD0E2),
+    surfaceSunken: Color(0xFFDCE0EC),
+    border: Color(0xFFD2D7E5),
+    borderStrong: Color(0xFFBCC3D6),
     ink: Color(0xFF11121A),
     inkSecondary: Color(0xFF4D5166),
     inkMuted: Color(0xFF71768E),
