@@ -50,6 +50,7 @@ class CategoryRepositoryImpl
                 nameAr: c.nameAr,
                 nameEn: c.nameEn,
                 iconKey: c.iconKey,
+                imageUrl: c.imageUrl,
               ),
             )
             .toList();
@@ -86,6 +87,7 @@ class CategoryRepositoryImpl
               nameAr: c.nameAr,
               nameEn: c.nameEn,
               iconKey: c.iconKey,
+              imageUrl: c.imageUrl,
             ),
           )
           .toList();
@@ -105,6 +107,7 @@ class CategoryRepositoryImpl
           nameAr: category.nameAr,
           nameEn: category.nameEn,
           iconKey: category.iconKey,
+          imageUrl: category.imageUrl,
         ),
       ),
     );
@@ -123,6 +126,7 @@ class CategoryRepositoryImpl
           nameAr: category.nameAr,
           nameEn: category.nameEn,
           iconKey: category.iconKey,
+          imageUrl: category.imageUrl,
         ),
       ),
     );
@@ -297,6 +301,7 @@ class CategoryRepositoryImpl
                 sortOrder: a.sortOrder,
                 category: a.category,
                 iconName: a.iconName,
+                imageUrl: a.imageUrl,
                 pricingModel: a.pricingModel,
                 requiresScreen: a.requiresScreen,
                 requiresControllers: a.requiresControllers,
@@ -339,6 +344,7 @@ class CategoryRepositoryImpl
               sortOrder: a.sortOrder,
               category: a.category,
               iconName: a.iconName,
+              imageUrl: a.imageUrl,
               pricingModel: a.pricingModel,
               requiresScreen: a.requiresScreen,
               requiresControllers: a.requiresControllers,
@@ -361,6 +367,7 @@ class CategoryRepositoryImpl
       sortOrder: activityType.sortOrder,
       category: activityType.category,
       iconName: activityType.iconName,
+      imageUrl: activityType.imageUrl,
       pricingModel: activityType.pricingModel,
       requiresScreen: activityType.requiresScreen,
       requiresControllers: activityType.requiresControllers,

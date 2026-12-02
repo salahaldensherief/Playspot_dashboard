@@ -265,6 +265,7 @@ class _CategoriesScreenState extends State<CategoriesScreen>
           itemCount: state.activityTypes.length,
           itemBuilder: (context, index) {
             final activity = state.activityTypes[index];
+            final coverUrl = activity.imageUrl?.trim();
             return Container(
               padding: EdgeInsets.all(16.r),
               decoration: BoxDecoration(
@@ -274,17 +275,41 @@ class _CategoriesScreenState extends State<CategoriesScreen>
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 42.r,
-                    height: 42.r,
-                    decoration: BoxDecoration(
-                      color: AppColors.neonBlue.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: const Icon(
-                      Icons.sports_esports_outlined,
-                      color: AppColors.neonBlue,
-                    ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: coverUrl != null && coverUrl.isNotEmpty
+                        ? Image.network(
+                            coverUrl,
+                            width: 52.r,
+                            height: 52.r,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              width: 52.r,
+                              height: 52.r,
+                              decoration: BoxDecoration(
+                                color: AppColors.neonBlue.withValues(
+                                  alpha: 0.08,
+                                ),
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: const Icon(
+                                Icons.sports_esports_outlined,
+                                color: AppColors.neonBlue,
+                              ),
+                            ),
+                          )
+                        : Container(
+                            width: 52.r,
+                            height: 52.r,
+                            decoration: BoxDecoration(
+                              color: AppColors.neonBlue.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: const Icon(
+                              Icons.sports_esports_outlined,
+                              color: AppColors.neonBlue,
+                            ),
+                          ),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(

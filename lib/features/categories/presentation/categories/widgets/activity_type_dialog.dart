@@ -29,6 +29,7 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _labelController;
   late final TextEditingController _iconController;
+  late final TextEditingController _imageUrlController;
   late final TextEditingController _sortController;
 
   late String _category;
@@ -63,6 +64,9 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
     _iconController = TextEditingController(
       text: activity?.iconName ?? 'sports_esports',
     );
+    _imageUrlController = TextEditingController(
+      text: activity?.imageUrl ?? '',
+    );
     _sortController = TextEditingController(
       text: (activity?.sortOrder ?? 0).toString(),
     );
@@ -77,6 +81,7 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
     _nameController.dispose();
     _labelController.dispose();
     _iconController.dispose();
+    _imageUrlController.dispose();
     _sortController.dispose();
     super.dispose();
   }
@@ -110,6 +115,9 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
           iconName: _iconController.text.trim().isEmpty
               ? 'category'
               : _iconController.text.trim(),
+          imageUrl: _imageUrlController.text.trim().isEmpty
+              ? null
+              : _imageUrlController.text.trim(),
           pricingModel: _pricingModel,
           requiresScreen: _requiresScreen,
           requiresControllers: _requiresControllers,
@@ -244,6 +252,50 @@ class _ActivityTypeDialogState extends State<ActivityTypeDialog> {
                     controller: _sortController,
                     keyboardType: TextInputType.number,
                   ),
+                ),
+              ],
+            ),
+            SizedBox(height: 14.h),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    textLanguage: TextFieldLanguage.english,
+                    label: AppStrings.mainImage,
+                    controller: _imageUrlController,
+                    hintText: 'https://...',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: _imageUrlController.text.trim().isNotEmpty
+                      ? Image.network(
+                          _imageUrlController.text.trim(),
+                          width: 48.r,
+                          height: 48.r,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            width: 48.r,
+                            height: 48.r,
+                            color: AppColors.mutedBackground,
+                            child: const Icon(
+                              Icons.image_not_supported_outlined,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          width: 48.r,
+                          height: 48.r,
+                          color: AppColors.mutedBackground,
+                          child: const Icon(
+                            Icons.image_outlined,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
                 ),
               ],
             ),

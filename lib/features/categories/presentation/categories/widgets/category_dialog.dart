@@ -23,6 +23,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameAr;
   late TextEditingController _nameEn;
+  late TextEditingController _imageUrlController;
   String _selectedIcon = 'sports_esports';
 
   final List<Map<String, dynamic>> _availableIcons = [
@@ -45,6 +46,9 @@ class _CategoryDialogState extends State<CategoryDialog> {
     super.initState();
     _nameAr = TextEditingController(text: widget.category?.nameAr);
     _nameEn = TextEditingController(text: widget.category?.nameEn);
+    _imageUrlController = TextEditingController(
+      text: widget.category?.imageUrl ?? '',
+    );
     _selectedIcon = widget.category?.iconKey ?? 'sports_esports';
   }
 
@@ -52,16 +56,19 @@ class _CategoryDialogState extends State<CategoryDialog> {
   void dispose() {
     _nameAr.dispose();
     _nameEn.dispose();
+    _imageUrlController.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (_formKey.currentState!.validate()) {
+    if (_formKey.currentState?.validate() ?? false) {
+      final rawUrl = _imageUrlController.text.trim();
       final category = CategoryEntity(
         id: widget.category?.id ?? '',
         nameAr: _nameAr.text,
         nameEn: _nameEn.text,
         iconKey: _selectedIcon,
+        imageUrl: rawUrl.isEmpty ? null : rawUrl,
       );
 
       widget.onSave?.call(category);
@@ -107,7 +114,51 @@ class _CategoryDialogState extends State<CategoryDialog> {
               hintText: AppStrings.nameEn,
               validator: AppValidator.validateRequired,
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 16.h),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    textLanguage: TextFieldLanguage.english,
+                    label: AppStrings.mainImage,
+                    controller: _imageUrlController,
+                    hintText: 'https://...',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: _imageUrlController.text.trim().isNotEmpty
+                      ? Image.network(
+                          _imageUrlController.text.trim(),
+                          width: 48.r,
+                          height: 48.r,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            width: 48.r,
+                            height: 48.r,
+                            color: AppColors.mutedBackground,
+                            child: const Icon(
+                              Icons.image_not_supported_outlined,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          width: 48.r,
+                          height: 48.r,
+                          color: AppColors.mutedBackground,
+                          child: const Icon(
+                            Icons.image_outlined,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+            SizedBox(height: 20.h),
             Text(
               AppStrings.promoIcon,
               style: TextStyle(

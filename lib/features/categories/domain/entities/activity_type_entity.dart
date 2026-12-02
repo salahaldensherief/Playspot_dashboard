@@ -8,6 +8,7 @@ class ActivityTypeEntity extends Equatable {
   final int sortOrder;
   final String category;
   final String iconName;
+  final String? imageUrl;
   final String pricingModel;
   final bool requiresScreen;
   final bool requiresControllers;
@@ -20,6 +21,7 @@ class ActivityTypeEntity extends Equatable {
     this.sortOrder = 0,
     this.category = 'other',
     this.iconName = 'category',
+    this.imageUrl,
     this.pricingModel = 'per_room_hour',
     this.requiresScreen = false,
     this.requiresControllers = false,
@@ -34,6 +36,7 @@ class ActivityTypeEntity extends Equatable {
     sortOrder,
     category,
     iconName,
+    imageUrl,
     pricingModel,
     requiresScreen,
     requiresControllers,

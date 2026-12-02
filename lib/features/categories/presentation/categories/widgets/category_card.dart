@@ -17,8 +17,9 @@ class CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final coverUrl = category.imageUrl;
     return Container(
-      padding: EdgeInsets.all(20.r),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16.r),
@@ -26,15 +27,19 @@ class CategoryCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            padding: EdgeInsets.all(12.r),
-            decoration: BoxDecoration(
-              color: AppColors.neonBlue.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Icon(Icons.category, color: AppColors.neonBlue, size: 24.r),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: coverUrl != null && coverUrl.isNotEmpty
+                ? Image.network(
+                    coverUrl,
+                    width: 52.r,
+                    height: 52.r,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => _fallbackIcon(),
+                  )
+                : _fallbackIcon(),
           ),
-          SizedBox(width: 16.w),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,16 +49,21 @@ class CategoryCard extends StatelessWidget {
                   category.nameEn,
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 16.sp,
+                    fontSize: 15.sp,
                     fontWeight: FontWeight.bold,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                SizedBox(height: 2.h),
                 Text(
                   category.nameAr,
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 14.sp,
+                    fontSize: 13.sp,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -75,6 +85,18 @@ class CategoryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _fallbackIcon() {
+    return Container(
+      width: 52.r,
+      height: 52.r,
+      decoration: BoxDecoration(
+        color: AppColors.neonBlue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Icon(Icons.category, color: AppColors.neonBlue, size: 24.r),
     );
   }
 }

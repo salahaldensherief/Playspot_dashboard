@@ -133,6 +133,22 @@ class CategoryCubit extends Cubit<CategoryState> {
   Future<ActivityTypeEntity?> saveActivityType(
     ActivityTypeEntity activityType,
   ) async {
+    final normalizedLabel = activityType.label.trim().toLowerCase();
+    final isDuplicate = state.activityTypes.any(
+      (existing) =>
+          existing.id != activityType.id &&
+          existing.label.trim().toLowerCase() == normalizedLabel,
+    );
+    if (isDuplicate) {
+      emit(
+        state.copyWith(
+          status: CategoryStatus.failure,
+          errorMessage: 'ACTIVITY_DUPLICATE_EXISTS',
+        ),
+      );
+      return null;
+    }
+
     emit(state.copyWith(status: CategoryStatus.loading, errorMessage: null));
     final result = activityType.id.isEmpty
         ? await _addActivityTypeUseCase(activityType)
