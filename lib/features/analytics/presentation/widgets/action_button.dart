@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class ActionButton extends StatefulWidget {
   final IconData icon;
@@ -25,13 +25,14 @@ class _ActionButtonState extends State<ActionButton> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final effectiveBg = _isHovered
-        ? widget.color.withValues(alpha: 0.15)
-        : widget.color.withValues(alpha: 0.05);
+        ? widget.color.withValues(alpha: colors.isDark ? 0.18 : 0.16)
+        : widget.color.withValues(alpha: colors.isDark ? 0.06 : 0.09);
 
     final effectiveBorderColor = _isHovered
         ? widget.color
-        : widget.color.withValues(alpha: 0.2);
+        : widget.color.withValues(alpha: colors.isDark ? 0.25 : 0.3);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -55,7 +56,17 @@ class _ActionButtonState extends State<ActionButton> {
           duration: const Duration(milliseconds: 150),
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           decoration: BoxDecoration(
-            color: effectiveBg,
+            color: colors.isDark ? effectiveBg : null,
+            gradient: colors.isDark
+                ? null
+                : LinearGradient(
+                    colors: [
+                      widget.color.withValues(alpha: _isHovered ? 0.18 : 0.11),
+                      widget.color.withValues(alpha: _isHovered ? 0.09 : 0.04),
+                    ],
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                  ),
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
               color: effectiveBorderColor,
@@ -65,11 +76,19 @@ class _ActionButtonState extends State<ActionButton> {
                 ? [
                     BoxShadow(
                       color: widget.color.withValues(alpha: 0.25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ]
-                : null,
+                : (colors.isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: widget.color.withValues(alpha: 0.08),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -79,8 +98,8 @@ class _ActionButtonState extends State<ActionButton> {
               Text(
                 widget.label,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13.sp,
+                  color: colors.ink,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),

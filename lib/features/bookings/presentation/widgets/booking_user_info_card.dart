@@ -1,8 +1,9 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import '../../domain/entities/booking.dart';
 
@@ -10,10 +11,7 @@ import '../../domain/entities/booking.dart';
 class BookingUserInfoCard extends StatelessWidget {
   final Booking booking;
 
-  const BookingUserInfoCard({
-    super.key,
-    required this.booking,
-  });
+  const BookingUserInfoCard({super.key, required this.booking});
 
   String _getInitials(String? name) {
     if (name == null || name.trim().isEmpty) return 'U';
@@ -26,22 +24,35 @@ class BookingUserInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
     final name = booking.userName ?? AppStrings.anonymous;
     final rawEmail = booking.userEmail?.trim();
-    final email = (rawEmail != null && rawEmail.isNotEmpty && rawEmail != 'null') ? rawEmail : '-';
+    final email =
+        (rawEmail != null && rawEmail.isNotEmpty && rawEmail != 'null')
+        ? rawEmail
+        : '-';
     final rawPhone = booking.userPhone?.trim();
-    final phone = (rawPhone != null && rawPhone.isNotEmpty && rawPhone != 'No Phone' && rawPhone != 'null') ? rawPhone : '-';
+    final phone =
+        (rawPhone != null &&
+            rawPhone.isNotEmpty &&
+            rawPhone != 'No Phone' &&
+            rawPhone != 'null')
+        ? rawPhone
+        : '-';
     final initials = _getInitials(name);
     final userIdDisplay = booking.userId.isNotEmpty
-        ? (booking.userId.length > 8 ? booking.userId.substring(0, 8) : booking.userId)
-        : 'زائر';
+        ? (booking.userId.length > 8
+              ? booking.userId.substring(0, 8)
+              : booking.userId)
+        : 'guest'.tr();
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground.withValues(alpha: 0.3),
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,26 +62,30 @@ class BookingUserInfoCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.person_pin_rounded, color: AppColors.neonBlue, size: 20),
+                  Icon(
+                    Icons.person_pin_rounded,
+                    color: colors.accent,
+                    size: 20,
+                  ),
                   SizedBox(width: 8.w),
                   AppText.subHeading(
                     AppStrings.userAndContactInfo,
                     fontSize: 15.sp,
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                   ),
                 ],
               ),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(color: AppColors.borderDefault),
+                  border: Border.all(color: colors.border),
                 ),
                 child: AppText.body(
                   'ID: #$userIdDisplay',
                   fontSize: 11.sp,
-                  color: AppColors.textMuted,
+                  color: colors.inkMuted,
                 ),
               ),
             ],
@@ -84,17 +99,10 @@ class BookingUserInfoCard extends StatelessWidget {
                 height: 52.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.neonBlue.withValues(alpha: 0.8),
-                      AppColors.neonPurple.withValues(alpha: 0.8),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  gradient: colors.primaryGradient,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.neonBlue.withValues(alpha: 0.2),
+                      color: colors.accent.withValues(alpha: 0.2),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -104,7 +112,7 @@ class BookingUserInfoCard extends StatelessWidget {
                 child: Text(
                   initials,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.onAccent,
                     fontWeight: FontWeight.bold,
                     fontSize: 18.sp,
                   ),
@@ -120,19 +128,22 @@ class BookingUserInfoCard extends StatelessWidget {
                         AppText.subHeading(
                           name,
                           fontSize: 16.sp,
-                          color: AppColors.textPrimary,
+                          color: colors.ink,
                         ),
                         SizedBox(width: 8.w),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 6.w,
+                            vertical: 2.h,
+                          ),
                           decoration: BoxDecoration(
-                            color: AppColors.neonBlue.withValues(alpha: 0.15),
+                            color: colors.accentSoft,
                             borderRadius: BorderRadius.circular(4.r),
                           ),
                           child: Text(
-                            'عميل محجوز',
+                            'restricted_customer'.tr(),
                             style: TextStyle(
-                              color: AppColors.neonBlue,
+                              color: colors.accent,
                               fontSize: 10.sp,
                               fontWeight: FontWeight.bold,
                             ),
@@ -143,12 +154,16 @@ class BookingUserInfoCard extends StatelessWidget {
                     SizedBox(height: 6.h),
                     Row(
                       children: [
-                        const Icon(Icons.phone_android_rounded, color: AppColors.neonBlue, size: 14),
+                        Icon(
+                          Icons.phone_android_rounded,
+                          color: colors.accent,
+                          size: 14,
+                        ),
                         SizedBox(width: 6.w),
                         AppText.body(
                           phone,
                           fontSize: 13.sp,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           fontWeight: FontWeight.bold,
                         ),
                         if (phone != '-') ...[
@@ -164,20 +179,32 @@ class BookingUserInfoCard extends StatelessWidget {
                               );
                             },
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 6.w,
+                                vertical: 2.h,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.cardBackground,
+                                color: colors.surface,
                                 borderRadius: BorderRadius.circular(4.r),
-                                border: Border.all(color: AppColors.borderDefault),
+                                border: Border.all(
+                                  color: colors.border,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.copy_rounded, size: 11.r, color: AppColors.textMuted),
+                                  Icon(
+                                    Icons.copy_rounded,
+                                    size: 11.r,
+                                    color: colors.inkMuted,
+                                  ),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    'نسخ',
-                                    style: TextStyle(fontSize: 10.sp, color: AppColors.textMuted),
+                                    'copy'.tr(),
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      color: colors.inkMuted,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -189,13 +216,17 @@ class BookingUserInfoCard extends StatelessWidget {
                     SizedBox(height: 4.h),
                     Row(
                       children: [
-                        const Icon(Icons.email_outlined, color: AppColors.textSecondary, size: 14),
+                        Icon(
+                          Icons.email_outlined,
+                          color: colors.inkSecondary,
+                          size: 14,
+                        ),
                         SizedBox(width: 6.w),
                         Expanded(
                           child: AppText.body(
                             email,
                             fontSize: 12.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             maxLines: 1,
                           ),
                         ),

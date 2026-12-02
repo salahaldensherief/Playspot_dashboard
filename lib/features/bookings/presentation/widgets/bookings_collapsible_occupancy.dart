@@ -1,7 +1,8 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/widgets/room_occupancy_grid.dart';
 
@@ -16,10 +17,12 @@ class BookingsCollapsibleOccupancy extends StatefulWidget {
   });
 
   @override
-  State<BookingsCollapsibleOccupancy> createState() => _BookingsCollapsibleOccupancyState();
+  State<BookingsCollapsibleOccupancy> createState() =>
+      _BookingsCollapsibleOccupancyState();
 }
 
-class _BookingsCollapsibleOccupancyState extends State<BookingsCollapsibleOccupancy> {
+class _BookingsCollapsibleOccupancyState
+    extends State<BookingsCollapsibleOccupancy> {
   late bool _isExpanded;
 
   @override
@@ -30,14 +33,16 @@ class _BookingsCollapsibleOccupancyState extends State<BookingsCollapsibleOccupa
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.12 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -58,12 +63,12 @@ class _BookingsCollapsibleOccupancyState extends State<BookingsCollapsibleOccupa
                       Container(
                         padding: EdgeInsets.all(6.r),
                         decoration: BoxDecoration(
-                          color: AppColors.neonPurple.withValues(alpha: 0.15),
+                          color: colors.purpleSoft,
                           borderRadius: BorderRadius.circular(8.r),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.dashboard_customize_outlined,
-                          color: AppColors.neonPurple,
+                          color: colors.purple,
                           size: 18,
                         ),
                       ),
@@ -77,15 +82,20 @@ class _BookingsCollapsibleOccupancyState extends State<BookingsCollapsibleOccupa
                   Row(
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 3.h,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppColors.neonBlue.withValues(alpha: 0.1),
+                          color: colors.infoSoft,
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                         child: Text(
-                          _isExpanded ? 'إخفاء الخريطة' : 'عرض الخريطة',
+                          _isExpanded
+                              ? 'hide_occupancy_map'.tr()
+                              : 'show_occupancy_map'.tr(),
                           style: TextStyle(
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w600,
                           ),
@@ -96,7 +106,7 @@ class _BookingsCollapsibleOccupancyState extends State<BookingsCollapsibleOccupa
                         _isExpanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ],
                   ),
@@ -105,7 +115,7 @@ class _BookingsCollapsibleOccupancyState extends State<BookingsCollapsibleOccupa
             ),
           ),
           if (_isExpanded) ...[
-            const Divider(color: AppColors.borderDefault, height: 1),
+            Divider(color: colors.border, height: 1),
             Padding(
               padding: EdgeInsets.all(14.r),
               child: RoomOccupancyGrid(loungeId: widget.loungeId),

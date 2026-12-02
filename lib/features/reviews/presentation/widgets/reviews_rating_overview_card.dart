@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/core/responsive/responsive.dart';
 import '../reviews_state.dart';
@@ -12,7 +14,11 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
 
   const ReviewsRatingOverviewCard({super.key, required this.state});
 
-  Widget _buildScoreHero(double avgRating, int totalReviews) {
+  Widget _buildScoreHero(
+    PlaySpotColors colors,
+    double avgRating,
+    int totalReviews,
+  ) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -21,8 +27,9 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.starRating.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16.r),
-            border:
-                Border.all(color: AppColors.starRating.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: AppColors.starRating.withValues(alpha: 0.3),
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -30,13 +37,13 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
               AppText.subHeading(
                 avgRating.toStringAsFixed(1),
                 fontSize: 36.sp,
-                color: AppColors.starRating,
+                color: colors.isDark ? AppColors.starRating : colors.warning,
                 fontWeight: FontWeight.bold,
               ),
               AppText.body(
                 'out of 5.0',
                 fontSize: 11.sp,
-                color: AppColors.textMuted,
+                color: colors.inkMuted,
               ),
             ],
           ),
@@ -50,7 +57,7 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
             AppText.subHeading(
               '${AppStrings.totalReviews}: $totalReviews',
               fontSize: 14.sp,
-              color: AppColors.textPrimary,
+              color: colors.ink,
             ),
           ],
         ),
@@ -58,7 +65,11 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRatingDistributionBars(Map<int, int> counts, int totalReviews) {
+  Widget _buildRatingDistributionBars(
+    PlaySpotColors colors,
+    Map<int, int> counts,
+    int totalReviews,
+  ) {
     return Column(
       children: List.generate(5, (index) {
         final star = 5 - index;
@@ -73,11 +84,17 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
                 width: 40.w,
                 child: Row(
                   children: [
-                    AppText.body('$star',
-                        fontSize: 11.sp, color: AppColors.textSecondary),
+                    AppText.body(
+                      '$star',
+                      fontSize: 11.sp,
+                      color: colors.inkSecondary,
+                    ),
                     SizedBox(width: 2.w),
-                    Icon(Icons.star_rounded,
-                        size: 12.r, color: AppColors.starRating),
+                    Icon(
+                      Icons.star_rounded,
+                      size: 12.r,
+                      color: AppColors.starRating,
+                    ),
                   ],
                 ),
               ),
@@ -88,7 +105,7 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: ratio,
                     minHeight: 8.h,
-                    backgroundColor: AppColors.mutedBackground,
+                    backgroundColor: colors.surfaceSunken,
                     color: AppColors.starRating,
                   ),
                 ),
@@ -99,7 +116,7 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
                 child: AppText.body(
                   '$count',
                   fontSize: 11.sp,
-                  color: AppColors.textMuted,
+                  color: colors.inkMuted,
                 ),
               ),
             ],
@@ -111,6 +128,8 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final double avgRating = state.averageRating;
     final int totalReviews = state.reviews.length;
 
@@ -123,25 +142,28 @@ class ReviewsRatingOverviewCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Responsive(
         mobile: Column(
           children: [
-            _buildScoreHero(avgRating, totalReviews),
+            _buildScoreHero(colors, avgRating, totalReviews),
             SizedBox(height: 20.h),
-            _buildRatingDistributionBars(counts, totalReviews),
+            _buildRatingDistributionBars(colors, counts, totalReviews),
           ],
         ),
         desktop: Row(
           children: [
-            _buildScoreHero(avgRating, totalReviews),
+            _buildScoreHero(colors, avgRating, totalReviews),
             SizedBox(width: 32.w),
-            Container(width: 1.w, height: 120.h, color: AppColors.divider),
+            Container(width: 1.w, height: 120.h, color: colors.border),
             SizedBox(width: 32.w),
-            Expanded(child: _buildRatingDistributionBars(counts, totalReviews)),
+            Expanded(
+              child: _buildRatingDistributionBars(colors, counts, totalReviews),
+            ),
           ],
         ),
       ),

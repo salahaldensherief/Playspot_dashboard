@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text_field.dart';
-import '../../../../art_core/widgets/app_cached_image.dart';
+import '../../../../art_core/widgets/app_avatar.dart';
 import '../login/login_cubit.dart';
 import '../login/login_state.dart';
 
@@ -20,6 +20,7 @@ class ProfilePage extends StatelessWidget {
     return BlocBuilder<LoginCubit, LoginState>(
       builder: (context, loginState) {
         final user = loginState.user;
+        final colors = PlaySpotColors.of(context);
 
         return DashboardLayout(
           title: AppStrings.myProfile,
@@ -29,9 +30,10 @@ class ProfilePage extends StatelessWidget {
               width: 600.w,
               padding: EdgeInsets.all(32.r),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.borderDefault),
+                border: Border.all(color: colors.border),
+                boxShadow: colors.cardShadow,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -52,13 +54,20 @@ class ProfilePage extends StatelessWidget {
                   SizedBox(height: 20.h),
                   AppTextField(
                     label: AppStrings.roleLabel,
-                    initialValue: user?.role.toString().split('.').last.toUpperCase(),
+                    initialValue: user?.role
+                        .toString()
+                        .split('.')
+                        .last
+                        .toUpperCase(),
                     readOnly: true,
                   ),
                   SizedBox(height: 20.h),
                   AppTextField(
                     label: AppStrings.userCity,
-                    initialValue: user?.getDisplayCityName(languageCode: context.locale.languageCode) ??
+                    initialValue:
+                        user?.getDisplayCityName(
+                          languageCode: context.locale.languageCode,
+                        ) ??
                         user?.displayCityName ??
                         AppStrings.notSpecified,
                     readOnly: true,
@@ -67,7 +76,10 @@ class ProfilePage extends StatelessWidget {
                   if (loginState.locationErrorMessage != null) ...[
                     Text(
                       loginState.locationErrorMessage!,
-                      style: TextStyle(color: AppColors.danger, fontSize: 12.sp),
+                      style: TextStyle(
+                        color: colors.danger,
+                        fontSize: 12.sp,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     SizedBox(height: 12.h),
@@ -76,7 +88,8 @@ class ProfilePage extends StatelessWidget {
                     text: AppStrings.updateMyLocation,
                     variant: AppButtonVariant.gradient,
                     isLoading: loginState.isLoadingLocation,
-                    onPressed: () => context.read<LoginCubit>().updateUserLocation(),
+                    onPressed: () =>
+                        context.read<LoginCubit>().updateUserLocation(),
                   ),
                   SizedBox(height: 20.h),
                   AppButton(
@@ -104,20 +117,18 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context, String? url, String name) {
-    final bool hasAvatar = url != null && url.trim().isNotEmpty;
+    final colors = PlaySpotColors.of(context);
     return Stack(
       children: [
-        CircleAvatar(
+        AppAvatar(
           radius: 60.r,
-          backgroundColor: AppColors.neonPurple.withAlpha(25),
-          backgroundImage: hasAvatar ? AppCachedImage.provider(url) : null,
-          child: !hasAvatar 
-            ? AppText.heading(
-                name.isNotEmpty ? name[0].toUpperCase() : '?', 
-                fontSize: 40.sp, 
-                color: AppColors.neonPurple
-              )
-            : null,
+          imageUrl: url,
+          backgroundColor: colors.surfaceSunken,
+          fallback: AppText.heading(
+            name.isNotEmpty ? name[0].toUpperCase() : '?',
+            fontSize: 40.sp,
+            color: colors.purple,
+          ),
         ),
         Positioned(
           bottom: 0,
@@ -130,11 +141,15 @@ class ProfilePage extends StatelessWidget {
             },
             child: Container(
               padding: EdgeInsets.all(8.r),
-              decoration: const BoxDecoration(
-                color: AppColors.neonBlue,
+              decoration: BoxDecoration(
+                color: colors.accent,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.camera_alt, color: AppColors.textPrimary, size: 20.r),
+              child: Icon(
+                Icons.camera_alt,
+                color: colors.onAccent,
+                size: 20.r,
+              ),
             ),
           ),
         ),

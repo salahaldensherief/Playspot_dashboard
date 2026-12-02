@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class SidebarItem extends StatelessWidget {
   final IconData icon;
@@ -18,34 +18,55 @@ class SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
       child: Container(
         decoration: BoxDecoration(
-          color: isActive ? AppColors.sidebarActiveBg : Colors.transparent,
+          gradient: isActive && !colors.isDark
+              ? LinearGradient(
+                  colors: [
+                    colors.accent.withValues(alpha: 0.13),
+                    colors.purple.withValues(alpha: 0.08),
+                  ],
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
+                )
+              : null,
+          color: isActive && colors.isDark ? colors.accentSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(12.r),
           border: isActive
               ? Border.all(
-                  color: AppColors.sidebarActiveBorder.withValues(alpha: 0.5))
+                  color: colors.accent.withValues(alpha: 0.32),
+                )
+              : null,
+          boxShadow: isActive && !colors.isDark
+              ? [
+                  BoxShadow(
+                    color: colors.accent.withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
               : null,
         ),
         child: Material(
           color: Colors.transparent,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r)),
+            borderRadius: BorderRadius.circular(12.r),
+          ),
           child: ListTile(
             leading: Icon(
               icon,
-              color: isActive ? AppColors.neonBlue : AppColors.textSecondary,
+              color: isActive ? colors.accent : colors.inkSecondary,
               size: 20.r,
             ),
             title: Text(
               label,
               style: TextStyle(
-                color:
-                    isActive ? AppColors.textPrimary : AppColors.textSecondary,
-                fontSize: 14.sp,
+                color: isActive ? colors.ink : colors.inkSecondary,
+                fontSize: 14,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
               ),
             ),

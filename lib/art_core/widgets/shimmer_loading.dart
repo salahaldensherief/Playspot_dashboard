@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class ShimmerLoading extends StatelessWidget {
   final double? width;
   final double? height;
   final ShapeBorder shapeBorder;
 
-  const ShimmerLoading.rectangular({
-    super.key,
-    this.width,
-    this.height,
-  }) : shapeBorder = const RoundedRectangleBorder();
+  const ShimmerLoading.rectangular({super.key, this.width, this.height})
+    : shapeBorder = const RoundedRectangleBorder();
 
   const ShimmerLoading.circular({
     super.key,
@@ -27,19 +24,20 @@ class ShimmerLoading extends StatelessWidget {
     this.height,
     double borderRadius = 12,
   }) : shapeBorder = RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
-        );
+         borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
+       );
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Shimmer.fromColors(
-      baseColor: AppColors.cardBackground,
-      highlightColor: AppColors.mutedBackground.withValues(alpha: 0.5),
+      baseColor: colors.surfaceSunken,
+      highlightColor: colors.surface,
       child: Container(
         width: width,
         height: height,
         decoration: ShapeDecoration(
-          color: Colors.grey[400]!,
+          color: colors.surfaceSunken,
           shape: shapeBorder,
         ),
       ),
@@ -51,21 +49,18 @@ class TableShimmer extends StatelessWidget {
   final int rows;
   final int columns;
 
-  const TableShimmer({
-    super.key,
-    this.rows = 5,
-    this.columns = 4,
-  });
+  const TableShimmer({super.key, this.rows = 5, this.columns = 4});
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         children: [
@@ -74,7 +69,10 @@ class TableShimmer extends StatelessWidget {
               columns,
               (index) => Expanded(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 8.w,
+                    vertical: 12.h,
+                  ),
                   child: ShimmerLoading.rectangular(height: 20.h),
                 ),
               ),
@@ -108,11 +106,7 @@ class GridShimmer extends StatelessWidget {
   final int itemCount;
   final double aspectRatio;
 
-  const GridShimmer({
-    super.key,
-    this.itemCount = 6,
-    this.aspectRatio = 1.0,
-  });
+  const GridShimmer({super.key, this.itemCount = 6, this.aspectRatio = 1.0});
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +121,7 @@ class GridShimmer extends StatelessWidget {
         mainAxisSpacing: 16.r,
       ),
       itemCount: itemCount,
-      itemBuilder: (context, index) =>  ShimmerLoading.rounded(
+      itemBuilder: (context, index) => ShimmerLoading.rounded(
         height: double.infinity,
         width: double.infinity,
       ),

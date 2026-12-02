@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class ChartCard extends StatelessWidget {
   final String title;
@@ -8,6 +8,7 @@ class ChartCard extends StatelessWidget {
   final Widget chart;
   final IconData actionIcon;
   final Color actionIconColor;
+  final bool expandChart;
 
   const ChartCard({
     super.key,
@@ -16,16 +17,19 @@ class ChartCard extends StatelessWidget {
     required this.chart,
     required this.actionIcon,
     required this.actionIconColor,
+    this.expandChart = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,32 +37,42 @@ class ChartCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: colors.ink,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13.sp,
+                    SizedBox(height: 4.h),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: colors.inkSecondary,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Icon(actionIcon, color: actionIconColor, size: 20.r),
             ],
           ),
-          SizedBox(height: 32.h),
-          Expanded(child: chart),
+          const SizedBox(height: 16),
+          if (expandChart)
+            Expanded(child: chart)
+          else
+            SizedBox(
+              height:
+                  160 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+              child: chart,
+            ),
         ],
       ),
     );
