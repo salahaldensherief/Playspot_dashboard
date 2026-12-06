@@ -5,6 +5,7 @@ import '../../domain/entities/room_activity_pricing.dart';
 import '../models/room_space_type_model.dart';
 import 'package:play_spot_dashboard/core/error/failures.dart';
 import 'package:play_spot_dashboard/core/services/local_cache_service.dart';
+import 'package:play_spot_dashboard/core/utils/app_logger.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/entities/room_entity.dart';
 import 'package:play_spot_dashboard/features/rooms/domain/repositories/room_repository.dart';
 import 'package:play_spot_dashboard/features/rooms/data/datasources/room_remote_data_source.dart';
@@ -22,7 +23,12 @@ class RoomRepositoryImpl implements RoomRepository {
   ) async {
     try {
       return Right(await _remoteSource.getActivityPricing(roomId));
-    } catch (_) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.getActivityPricing failed (roomId=$roomId)',
+        e,
+        stack,
+      );
       return const Left(ServerFailure('activity_pricing_load_failed'));
     }
   }
@@ -37,7 +43,12 @@ class RoomRepositoryImpl implements RoomRepository {
       return Right(
         await _remoteSource.configureActivityPricing(roomId, mode, entries),
       );
-    } catch (_) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.configureActivityPricing failed (roomId=$roomId)',
+        e,
+        stack,
+      );
       return const Left(ServerFailure('activity_pricing_uncertain'));
     }
   }
@@ -52,7 +63,12 @@ class RoomRepositoryImpl implements RoomRepository {
         types.map((type) => type.toJson()).toList(),
       );
       return Right(types);
-    } catch (error) {
+    } on Object catch (error, stack) {
+      AppLogger.warning(
+        'RoomRepositoryImpl.getSpaceTypes failed',
+        error,
+        stack,
+      );
       // Database/authorization failures must not be disguised as offline success.
       if (error is! PostgrestException) {
         final cached = _localCacheService.getJson(key);
@@ -67,8 +83,12 @@ class RoomRepositoryImpl implements RoomRepository {
                   )
                   .toList(),
             );
-          } catch (_) {
-            /* Reject a malformed cache below. */
+          } on Object catch (cacheErr, cacheStack) {
+            AppLogger.warning(
+              'RoomRepositoryImpl.getSpaceTypes malformed cache rejected',
+              cacheErr,
+              cacheStack,
+            );
           }
         }
       }
@@ -145,7 +165,12 @@ class RoomRepositoryImpl implements RoomRepository {
         roomModels.map((m) => m.toCacheJson()).toList(),
       );
       return Right(rooms);
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.getRooms failed (loungeId=$loungeId)',
+        e,
+        stack,
+      );
       if (forceRefresh) return const Left(ServerFailure('error'));
       final cached = _localCacheService.getJson(cacheKey);
       if (cached is List && cached.isNotEmpty) {
@@ -210,7 +235,13 @@ class RoomRepositoryImpl implements RoomRepository {
         cacheKey,
         roomModels.map((m) => m.toCacheJson()).toList(),
       );
-    } catch (_) {}
+    } on Object catch (e, stack) {
+      AppLogger.warning(
+        'RoomRepositoryImpl._refreshRoomsInBackground failed (loungeId=$loungeId)',
+        e,
+        stack,
+      );
+    }
   }
 
   @override
@@ -231,7 +262,12 @@ class RoomRepositoryImpl implements RoomRepository {
       };
       await _remoteSource.updateRoomStatus(roomId, dbStatus);
       return const Right(null);
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.updateRoomStatus failed (roomId=$roomId)',
+        e,
+        stack,
+      );
       final key =
           e is PostgrestException && e.message == 'ROOM_HAS_ACTIVE_SESSION'
           ? 'room_has_active_session'
@@ -283,7 +319,12 @@ class RoomRepositoryImpl implements RoomRepository {
       );
       await _localCacheService.remove('cache_rooms_${room.loungeId}');
       return const Right(null);
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.addRoom failed (loungeId=${room.loungeId})',
+        e,
+        stack,
+      );
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -329,7 +370,12 @@ class RoomRepositoryImpl implements RoomRepository {
       );
       await _localCacheService.remove('cache_rooms_${room.loungeId}');
       return const Right(null);
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.updateRoom failed (roomId=${room.id})',
+        e,
+        stack,
+      );
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -339,7 +385,12 @@ class RoomRepositoryImpl implements RoomRepository {
     try {
       await _remoteSource.deleteRoom(roomId);
       return const Right(null);
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'RoomRepositoryImpl.deleteRoom failed (roomId=$roomId)',
+        e,
+        stack,
+      );
       return Left(ServerFailure(e.toString()));
     }
   }

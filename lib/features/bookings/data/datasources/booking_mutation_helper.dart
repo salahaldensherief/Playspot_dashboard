@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:play_spot_dashboard/features/bookings/data/models/booking_model.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
+import 'package:play_spot_dashboard/core/utils/venue_time_converter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class BookingMutationHelper {
@@ -43,7 +44,7 @@ class BookingMutationHelper {
       params: {
         'p_lounge_id': booking.loungeId,
         'p_room_id': booking.roomId,
-        'p_booking_date': booking.date.toIso8601String().split('T')[0],
+        'p_booking_date': VenueTimeConverter.toVenueDateString(booking.date),
         'p_start_time': booking.startTime,
         'p_duration_minutes': booking.durationMinutes,
         'p_customer_name': booking.userName,

@@ -1,3 +1,4 @@
+import 'package:play_spot_dashboard/core/utils/venue_time_converter.dart';
 import '../../domain/entities/shift_entity.dart';
 
 class ShiftModel extends ShiftEntity {
@@ -120,13 +121,15 @@ class ShiftModel extends ShiftEntity {
       'actual_cash_counted': actualCash,
       'difference': discrepancy,
       'status': status,
-      'created_at': startTime.toIso8601String(),
-      'start_time': startTime.toIso8601String(),
+      'created_at': VenueTimeConverter.toUtcTimestamptz(startTime),
+      'start_time': VenueTimeConverter.toUtcTimestamptz(startTime),
       if (notes != null) 'notes': notes,
-      if (endTime != null) 'end_time': endTime?.toIso8601String(),
+      if (endTime != null)
+        'end_time': VenueTimeConverter.toUtcTimestamptz(endTime!),
       'is_approved': isApproved,
       if (approvedBy != null) 'approved_by': approvedBy,
-      if (approvedAt != null) 'approved_at': approvedAt?.toIso8601String(),
+      if (approvedAt != null)
+        'approved_at': VenueTimeConverter.toUtcTimestamptz(approvedAt!),
       if (managerNotes != null) 'manager_notes': managerNotes,
     };
   }

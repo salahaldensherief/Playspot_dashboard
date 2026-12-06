@@ -31,7 +31,7 @@ void main() {
             expect(params['p_cashier_id'], 'cashier');
             expect(
               params['p_start_date'],
-              DateTime(2026, 10, 1).toIso8601String(),
+              DateTime(2026, 10, 1).toUtc().toIso8601String(),
             );
           }
           return http.Response(

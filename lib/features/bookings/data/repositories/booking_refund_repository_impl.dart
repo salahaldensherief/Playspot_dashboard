@@ -3,6 +3,7 @@ import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/utils/app_logger.dart';
 import '../../domain/repositories/booking_refund_repository.dart';
 
 /// Canonical refund RPC boundary. No legacy payment or direct ledger writes.
@@ -64,9 +65,19 @@ class BookingRefundRepositoryImpl implements BookingRefundRepository {
       return result;
     } on RefundFailure {
       rethrow;
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, stack) {
+      AppLogger.error(
+        'BookingRefundRepositoryImpl.summary PostgrestException (bookingId=$bookingId)',
+        e,
+        stack,
+      );
       throw _failure(e);
-    } catch (_) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'BookingRefundRepositoryImpl.summary failed (bookingId=$bookingId)',
+        e,
+        stack,
+      );
       throw const RefundFailure(RefundFailureKind.unavailable);
     }
   }
@@ -225,13 +236,22 @@ class BookingRefundRepositoryImpl implements BookingRefundRepository {
       // storage error is safe and is resolved by the next authoritative read.
       try {
         await prefs.remove(key);
-      } catch (_) {
-        // The canonical receipt remains confirmed even if local cleanup fails.
+      } on Object catch (e, stack) {
+        AppLogger.warning(
+          'BookingRefundRepositoryImpl._mutate journal cleanup failed (bookingId=${summary.bookingId}, phase=$phase)',
+          e,
+          stack,
+        );
       }
       return receipt;
     } on RefundFailure {
       rethrow;
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, stack) {
+      AppLogger.error(
+        'BookingRefundRepositoryImpl._mutate PostgrestException (bookingId=${summary.bookingId}, phase=$phase, rpc=$rpc, shiftId=${payload['p_shift_id']})',
+        e,
+        stack,
+      );
       // A first definitive transaction rejection can be corrected. After any
       // earlier uncertain attempt, retain the identity until canonical recovery.
       final definitive = const {
@@ -251,7 +271,12 @@ class BookingRefundRepositoryImpl implements BookingRefundRepository {
       throw definitive
           ? _failure(e)
           : const RefundFailure(RefundFailureKind.uncertain);
-    } catch (_) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'BookingRefundRepositoryImpl._mutate failed (bookingId=${summary.bookingId}, phase=$phase, rpc=$rpc, shiftId=${payload['p_shift_id']})',
+        e,
+        stack,
+      );
       throw RefundFailure(
         dispatched
             ? RefundFailureKind.uncertain

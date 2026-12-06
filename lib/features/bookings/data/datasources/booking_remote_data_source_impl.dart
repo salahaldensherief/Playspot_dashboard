@@ -4,6 +4,7 @@ import 'package:play_spot_dashboard/core/utils/paginated_result.dart';
 import 'package:play_spot_dashboard/features/bookings/data/datasources/booking_mutation_helper.dart';
 import 'package:play_spot_dashboard/features/bookings/data/models/booking_model.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/customer_cancellation_summary.dart';
+import 'package:play_spot_dashboard/core/utils/venue_time_converter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'booking_remote_data_source.dart';
 import 'cash_checkout_operation_store.dart';
@@ -408,8 +409,8 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       'verify_and_hold_slot',
       params: {
         'p_room_id': roomId,
-        'p_start_time': startTime.toUtc().toIso8601String(),
-        'p_end_time': endTime.toUtc().toIso8601String(),
+        'p_start_time': VenueTimeConverter.toUtcTimestamptz(startTime),
+        'p_end_time': VenueTimeConverter.toUtcTimestamptz(endTime),
         'p_user_id': actorId,
         'p_hold_minutes': holdMinutes,
       },

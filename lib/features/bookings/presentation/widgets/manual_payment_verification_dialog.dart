@@ -12,6 +12,7 @@ import 'package:play_spot_dashboard/art_core/widgets/app_cached_image.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_dialog.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/art_core/widgets/custom_dropdown.dart';
+import 'package:play_spot_dashboard/core/utils/app_logger.dart';
 import 'package:play_spot_dashboard/features/auth/presentation/login/login_cubit.dart';
 import 'package:play_spot_dashboard/features/bookings/domain/entities/booking.dart';
 import 'package:play_spot_dashboard/features/bookings/presentation/cubit/booking_cubit.dart';
@@ -39,11 +40,13 @@ class ManualPaymentVerificationDialog extends StatefulWidget {
 
   final Booking booking;
   final Future<String?> Function(Booking booking)? receiptUrlResolver;
+  final Future<Map<String, dynamic>> Function(String bookingId)? contractLoader;
 
   const ManualPaymentVerificationDialog({
     super.key,
     required this.booking,
     this.receiptUrlResolver,
+    this.contractLoader,
   });
 
   @override
@@ -66,6 +69,7 @@ class _ManualPaymentVerificationDialogState
   double? _finalTotal;
   double? _depositAmount;
   String? _contractError;
+  String? _actionError;
   String? _confirmationStatus;
   String? _serverStatus;
   final _evidenceReference = TextEditingController();
@@ -94,13 +98,15 @@ class _ManualPaymentVerificationDialogState
 
   Future<void> _loadPaymentContract() async {
     try {
-      final row = await Supabase.instance.client
-          .from('bookings')
-          .select(
-            'deposit_required,deposit_paid,deposit_amount,confirmation_status,status,total_price,payment_status,payment_method,selected_activity_id,pricing_snapshot',
-          )
-          .eq('id', widget.booking.id)
-          .single();
+      final row = widget.contractLoader != null
+          ? await widget.contractLoader!(widget.booking.id)
+          : await Supabase.instance.client
+                .from('bookings')
+                .select(
+                  'deposit_required,deposit_paid,deposit_amount,confirmation_status,status,total_price,payment_status,payment_method,selected_activity_id,pricing_snapshot',
+                )
+                .eq('id', widget.booking.id)
+                .single();
       if (!mounted) return;
       setState(() {
         _requiresDeposit = row['deposit_required'] == true;
@@ -120,7 +126,12 @@ class _ManualPaymentVerificationDialogState
             snapshot['payment_after_play_allowed'] == true;
         _isLoadingContract = false;
       });
-    } catch (_) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'ManualPaymentVerificationDialog._loadPaymentContract failed (bookingId=${widget.booking.id})',
+        e,
+        stack,
+      );
       if (!mounted) return;
       setState(() {
         _contractError = 'deposit_contract_unavailable'.tr();
@@ -134,7 +145,13 @@ class _ManualPaymentVerificationDialogState
       String? url;
       try {
         url = await widget.receiptUrlResolver!(widget.booking);
-      } catch (_) {}
+      } on Object catch (e, stack) {
+        AppLogger.error(
+          'ManualPaymentVerificationDialog.receiptUrlResolver failed (bookingId=${widget.booking.id})',
+          e,
+          stack,
+        );
+      }
       if (mounted) {
         setState(() {
           _signedReceiptUrl = url;
@@ -155,7 +172,13 @@ class _ManualPaymentVerificationDialogState
         if (res != null) {
           path = res['receipt_url']?.toString().trim();
         }
-      } catch (_) {}
+      } on Object catch (e, stack) {
+        AppLogger.error(
+          'ManualPaymentVerificationDialog._resolveReceiptUrl lookup failed (bookingId=${widget.booking.id})',
+          e,
+          stack,
+        );
+      }
     }
 
     if (path == null || path.isEmpty || path == 'null') {
@@ -191,7 +214,13 @@ class _ManualPaymentVerificationDialogState
         });
       }
       return;
-    } catch (_) {}
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'ManualPaymentVerificationDialog.createSignedUrl failed (bookingId=${widget.booking.id}, bucket=$bucket)',
+        e,
+        stack,
+      );
+    }
 
     if (mounted) setState(() => _isLoadingReceipt = false);
   }
@@ -200,6 +229,7 @@ class _ManualPaymentVerificationDialogState
     if (_isSubmitting) return;
 
     if (_isLoadingContract || _contractError != null) return;
+    setState(() => _actionError = null);
     if (_canSettleFinal) {
       await _handleFinalTransfer(context);
       return;
@@ -219,14 +249,27 @@ class _ManualPaymentVerificationDialogState
 
     if (confirmed != true || !mounted || !context.mounted) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _actionError = null;
+    });
     final user = context.read<LoginCubit>().state.user;
     final cubit = context.read<BookingCubit>();
 
-    final success = await cubit.approveManualBooking(
-      widget.booking.id,
-      user?.id ?? '',
-    );
+    var success = false;
+    try {
+      success = await cubit.approveManualBooking(
+        widget.booking.id,
+        user?.id ?? '',
+      );
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'ManualPaymentVerificationDialog.approveManualBooking failed (bookingId=${widget.booking.id})',
+        e,
+        stack,
+      );
+      success = false;
+    }
     if (mounted && context.mounted) {
       setState(() => _isSubmitting = false);
       if (success) {
@@ -239,12 +282,7 @@ class _ManualPaymentVerificationDialogState
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.actionFailed),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+        setState(() => _actionError = AppStrings.actionFailed);
       }
     }
   }
@@ -262,9 +300,7 @@ class _ManualPaymentVerificationDialogState
         amount == null ||
         !amount.isFinite ||
         amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('deposit_verification_requirements'.tr())),
-      );
+      setState(() => _actionError = 'deposit_verification_requirements'.tr());
       return;
     }
     final confirmed = await AppDialog.confirm(
@@ -277,37 +313,50 @@ class _ManualPaymentVerificationDialogState
       confirmColor: AppColors.success,
     );
     if (confirmed != true || !mounted || !context.mounted) return;
-    setState(() => _isSubmitting = true);
-    final success = await context.read<BookingCubit>().verifyNoDepositTransfer(
-      bookingId: widget.booking.id,
-      shiftId: shift.id,
-      evidenceReference: reference,
-      expectedAmountMinor: (amount * 100).round(),
-    );
+    setState(() {
+      _isSubmitting = true;
+      _actionError = null;
+    });
+    var success = false;
+    try {
+      success = await context.read<BookingCubit>().verifyNoDepositTransfer(
+        bookingId: widget.booking.id,
+        shiftId: shift.id,
+        evidenceReference: reference,
+        expectedAmountMinor: (amount * 100).round(),
+      );
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'ManualPaymentVerificationDialog.verifyNoDepositTransfer failed (bookingId=${widget.booking.id}, shiftId=${shift.id})',
+        e,
+        stack,
+      );
+      success = false;
+    }
     if (!mounted || !context.mounted) return;
     setState(() => _isSubmitting = false);
-    final messenger = ScaffoldMessenger.of(context);
-    if (success) Navigator.pop(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          (success
-                  ? 'final_transfer_verified'
-                  : 'transfer_settlement_unconfirmed')
-              .tr(),
+    if (success) {
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('final_transfer_verified'.tr()),
+          backgroundColor: AppColors.success,
         ),
-        backgroundColor: success ? AppColors.success : AppColors.danger,
-      ),
-    );
+      );
+    } else {
+      setState(() => _actionError = 'transfer_settlement_unconfirmed'.tr());
+    }
   }
 
   Future<void> _handleDepositVerification(BuildContext context) async {
     final actorId = context.read<LoginCubit>().state.user?.id;
     final shift = context.read<ShiftCubit>().state.activeShift;
     final reference = _evidenceReference.text.trim();
+    final depositAmount = _depositAmount;
     if (_depositPaid ||
-        _depositAmount == null ||
-        _depositAmount! <= 0 ||
+        depositAmount == null ||
+        depositAmount <= 0 ||
         _confirmationStatus != 'confirmed' ||
         !{'pending', 'upcoming'}.contains(_serverStatus) ||
         actorId == null ||
@@ -315,35 +364,43 @@ class _ManualPaymentVerificationDialogState
         shift.cashierId != actorId ||
         shift.status != 'open' ||
         reference.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('deposit_verification_requirements'.tr()),
-          backgroundColor: AppColors.danger,
-        ),
-      );
+      setState(() => _actionError = 'deposit_verification_requirements'.tr());
       return;
     }
     final confirmed = await AppDialog.confirm(
       context: context,
       title: 'verify_deposit_received'.tr(),
       message: 'confirm_actual_deposit_received'.tr(
-        args: [_depositAmount!.toStringAsFixed(2), AppStrings.egp],
+        args: [depositAmount.toStringAsFixed(2), AppStrings.egp],
       ),
       confirmText: 'verify_deposit_received'.tr(),
       confirmColor: AppColors.success,
     );
     if (confirmed != true || !mounted || !context.mounted) return;
-    setState(() => _isSubmitting = true);
-    final success = await context.read<BookingCubit>().verifyManualDeposit(
-      bookingId: widget.booking.id,
-      shiftId: shift.id,
-      evidenceReference: reference,
-      fundsHolder: 'lounge',
-    );
+    setState(() {
+      _isSubmitting = true;
+      _actionError = null;
+    });
+    var success = false;
+    try {
+      success = await context.read<BookingCubit>().verifyManualDeposit(
+        bookingId: widget.booking.id,
+        shiftId: shift.id,
+        evidenceReference: reference,
+        fundsHolder: 'lounge',
+      );
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'ManualPaymentVerificationDialog.verifyManualDeposit failed (bookingId=${widget.booking.id}, shiftId=${shift.id})',
+        e,
+        stack,
+      );
+      success = false;
+    }
     if (!mounted || !context.mounted) return;
     setState(() => _isSubmitting = false);
-    final messenger = ScaffoldMessenger.of(context);
     if (success) {
+      final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);
       messenger.showSnackBar(
         SnackBar(
@@ -352,24 +409,15 @@ class _ManualPaymentVerificationDialogState
         ),
       );
     } else {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.actionFailed),
-          backgroundColor: AppColors.danger,
-        ),
-      );
+      setState(() => _actionError = AppStrings.actionFailed);
     }
   }
 
   Future<void> _handleReject(BuildContext context) async {
     if (_isSubmitting) return;
-    if (_selectedRejectionReason == null || _selectedRejectionReason!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('select_rejection_reason_required'.tr()),
-          backgroundColor: AppColors.danger,
-        ),
-      );
+    final selectedReason = _selectedRejectionReason;
+    if (selectedReason == null || selectedReason.isEmpty) {
+      setState(() => _actionError = 'select_rejection_reason_required'.tr());
       return;
     }
 
@@ -383,15 +431,28 @@ class _ManualPaymentVerificationDialogState
 
     if (confirmed != true || !mounted || !context.mounted) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _actionError = null;
+    });
     final user = context.read<LoginCubit>().state.user;
     final cubit = context.read<BookingCubit>();
 
-    final success = await cubit.rejectManualBooking(
-      widget.booking.id,
-      _selectedRejectionReason!,
-      user?.id ?? '',
-    );
+    var success = false;
+    try {
+      success = await cubit.rejectManualBooking(
+        widget.booking.id,
+        selectedReason,
+        user?.id ?? '',
+      );
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'ManualPaymentVerificationDialog.rejectManualBooking failed (bookingId=${widget.booking.id})',
+        e,
+        stack,
+      );
+      success = false;
+    }
 
     if (mounted && context.mounted) {
       setState(() => _isSubmitting = false);
@@ -405,12 +466,7 @@ class _ManualPaymentVerificationDialogState
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.actionFailed),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+        setState(() => _actionError = AppStrings.actionFailed);
       }
     }
   }
@@ -463,10 +519,7 @@ class _ManualPaymentVerificationDialogState
                     ),
                   ),
                   IconButton(
-                    icon: Icon(
-                      Icons.close,
-                      color: colors.inkSecondary,
-                    ),
+                    icon: Icon(Icons.close, color: colors.inkSecondary),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
@@ -512,6 +565,31 @@ class _ManualPaymentVerificationDialogState
                 ),
               ),
             ),
+            if (_actionError != null) ...[
+              Divider(color: colors.border, height: 1),
+              Container(
+                key: const Key('manual_payment_inline_error'),
+                color: AppColors.danger.withValues(alpha: 0.10),
+                padding: EdgeInsets.symmetric(horizontal: 24.r, vertical: 10.r),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.danger,
+                      size: 18.r,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: AppText.body(
+                        _actionError ?? AppStrings.actionFailed,
+                        color: AppColors.danger,
+                        fontSize: 13.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             Divider(color: colors.border, height: 1),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.r, vertical: 16.r),
@@ -685,9 +763,7 @@ class _ManualPaymentVerificationDialogState
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12.r),
             child: _isLoadingReceipt
-                ? Center(
-                    child: CircularProgressIndicator(color: colors.accent),
-                  )
+                ? Center(child: CircularProgressIndicator(color: colors.accent))
                 : (_signedReceiptUrl != null && _signedReceiptUrl!.isNotEmpty
                       ? InteractiveViewer(
                           minScale: 0.8,
