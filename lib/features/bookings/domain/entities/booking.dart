@@ -48,6 +48,7 @@ class Booking extends Equatable {
   final DateTime? expiresAt;
   final bool isFirstBooking;
   final String? senderWalletPhone;
+  final String? transactionReference;
   final DateTime? checkedInAt;
   final DateTime? createdAt;
   final String? cancellationReason;
@@ -115,6 +116,7 @@ class Booking extends Equatable {
     this.expiresAt,
     this.isFirstBooking = false,
     this.senderWalletPhone,
+    this.transactionReference,
     this.checkedInAt,
     this.createdAt,
     this.cancellationReason,
@@ -215,6 +217,7 @@ class Booking extends Equatable {
     expiresAt,
     isFirstBooking,
     senderWalletPhone,
+    transactionReference,
     checkedInAt,
     createdAt,
     cancellationReason,
@@ -280,6 +283,7 @@ class Booking extends Equatable {
     DateTime? expiresAt,
     bool? isFirstBooking,
     String? senderWalletPhone,
+    String? transactionReference,
     DateTime? checkedInAt,
     DateTime? createdAt,
     String? cancellationReason,
@@ -345,6 +349,7 @@ class Booking extends Equatable {
       expiresAt: expiresAt ?? this.expiresAt,
       isFirstBooking: isFirstBooking ?? this.isFirstBooking,
       senderWalletPhone: senderWalletPhone ?? this.senderWalletPhone,
+      transactionReference: transactionReference ?? this.transactionReference,
       checkedInAt: checkedInAt ?? this.checkedInAt,
       createdAt: createdAt ?? this.createdAt,
       cancellationReason: cancellationReason ?? this.cancellationReason,

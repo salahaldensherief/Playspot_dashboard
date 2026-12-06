@@ -84,6 +84,8 @@ void main() {
         paymentStatus: PaymentStatus.unpaid,
         roomName: 'VIP Room',
         userName: 'Customer',
+        senderWalletPhone: '01099887766',
+        transactionReference: 'TXN-CASHIER-9988',
       );
 
       await tester.pumpWidget(
@@ -120,6 +122,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+      // M-03: Customer's transfer reference is shown alongside sender wallet phone
+      expect(find.text('01099887766'), findsOneWidget);
+      expect(find.text('TXN-CASHIER-9988'), findsOneWidget);
 
       // Tap Approve button inside dialog
       await tester.tap(find.text('approve_manual_booking'));

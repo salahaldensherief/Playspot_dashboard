@@ -29,10 +29,7 @@ void main() {
             final params = jsonDecode(request.body) as Map;
             expect(params['p_lounge_id'], 'fixture');
             expect(params['p_cashier_id'], 'cashier');
-            expect(
-              params['p_start_date'],
-              DateTime(2026, 10, 1).toUtc().toIso8601String(),
-            );
+            expect(params['p_start_date'], '2026-10-01');
           }
           return http.Response(
             jsonEncode(response),

@@ -45,6 +45,7 @@ class BookingModel extends Booking {
     super.expiresAt,
     super.isFirstBooking = false,
     super.senderWalletPhone,
+    super.transactionReference,
     super.checkedInAt,
     super.createdAt,
     super.cancellationReason,
@@ -298,6 +299,7 @@ class BookingModel extends Booking {
       isFirstBooking: json['is_first_booking'] ?? false,
       senderWalletPhone: (json['sender_wallet_phone'] ?? json['sender_phone'])
           ?.toString(),
+      transactionReference: json['transaction_reference']?.toString(),
       checkedInAt: json['checked_in_at'] != null
           ? DateTime.tryParse(json['checked_in_at'].toString())
           : null,
@@ -392,6 +394,9 @@ class BookingModel extends Booking {
       'is_first_booking': isFirstBooking,
       if (senderWalletPhone != null && senderWalletPhone!.trim().isNotEmpty)
         'sender_wallet_phone': senderWalletPhone,
+      if (transactionReference != null &&
+          transactionReference!.trim().isNotEmpty)
+        'transaction_reference': transactionReference,
       if (chkAt != null)
         'checked_in_at': VenueTimeConverter.toUtcTimestamptz(chkAt),
       if (cancellationReason != null && cancellationReason!.trim().isNotEmpty)

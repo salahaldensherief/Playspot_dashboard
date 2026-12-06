@@ -687,6 +687,13 @@ class _ManualPaymentVerificationDialogState
           b.senderWalletPhone ?? b.userPhone ?? 'N/A',
           copyable: true,
         ),
+        if (b.transactionReference != null &&
+            b.transactionReference!.trim().isNotEmpty)
+          _buildMetaTile(
+            'transfer_reference'.tr(),
+            b.transactionReference!.trim(),
+            copyable: true,
+          ),
         _buildMetaTile('transaction_ref'.tr(), b.id, copyable: true),
         if (_isLoadingContract)
           const LinearProgressIndicator()

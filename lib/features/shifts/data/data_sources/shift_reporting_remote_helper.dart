@@ -27,9 +27,9 @@ class ShiftReportingRemoteHelper {
         params: {
           if (loungeId != null && loungeId.isNotEmpty) 'p_lounge_id': loungeId,
           if (startDate != null)
-            'p_start_date': VenueTimeConverter.toUtcTimestamptz(startDate),
+            'p_start_date': VenueTimeConverter.toVenueDateString(startDate),
           if (endDate != null)
-            'p_end_date': VenueTimeConverter.toUtcTimestamptz(endDate),
+            'p_end_date': VenueTimeConverter.toVenueDateString(endDate),
           if (cashierId != null && cashierId.isNotEmpty)
             'p_cashier_id': cashierId,
         },
@@ -67,9 +67,9 @@ class ShiftReportingRemoteHelper {
         params: {
           if (loungeId != null && loungeId.isNotEmpty) 'p_lounge_id': loungeId,
           if (startDate != null)
-            'p_start_date': VenueTimeConverter.toUtcTimestamptz(startDate),
+            'p_start_date': VenueTimeConverter.toVenueDateString(startDate),
           if (endDate != null)
-            'p_end_date': VenueTimeConverter.toUtcTimestamptz(endDate),
+            'p_end_date': VenueTimeConverter.toVenueDateString(endDate),
         },
       );
 
@@ -103,9 +103,9 @@ class ShiftReportingRemoteHelper {
         'get_lounge_comparison',
         params: {
           if (startDate != null)
-            'p_start_date': VenueTimeConverter.toUtcTimestamptz(startDate),
+            'p_start_date': VenueTimeConverter.toVenueDateString(startDate),
           if (endDate != null)
-            'p_end_date': VenueTimeConverter.toUtcTimestamptz(endDate),
+            'p_end_date': VenueTimeConverter.toVenueDateString(endDate),
         },
       );
 
