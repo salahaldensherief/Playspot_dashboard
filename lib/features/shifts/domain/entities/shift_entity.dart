@@ -28,23 +28,38 @@ class ShiftEntity extends Equatable {
   double? get difference => discrepancy;
   DateTime get createdAt => startTime;
 
-  double get totalRevenue => (cashRevenue ?? 0) + (digitalRevenue ?? 0);
+  static int _toPiastres(double? amount) =>
+      amount == null ? 0 : (amount * 100).round();
 
-  /// Unified Expected Cash Calculation:
-  /// Expected Cash = Starting Cash + Cash Revenue - Expenses - Cash Drops
+  static double _fromPiastres(int piastres) => piastres / 100.0;
+
+  /// Exact integer-piastre total revenue (no floating-point drift).
+  double get totalRevenue =>
+      _fromPiastres(_toPiastres(cashRevenue) + _toPiastres(digitalRevenue));
+
+  /// Server-authoritative expected cash. Uses the server's `expected_cash`
+  /// directly whenever present; falls back to integer-piastre arithmetic only
+  /// when the server has not yet finalized the shift.
   double get calculatedExpectedCash {
-    if (expectedCash != null) return expectedCash!;
-    return startingCash +
-        (cashRevenue ?? 0) -
-        (expensesTotal ?? 0) -
-        (cashDropsTotal ?? 0);
+    if (expectedCash != null) {
+      return _fromPiastres(_toPiastres(expectedCash));
+    }
+    return _fromPiastres(
+      _toPiastres(startingCash) +
+          _toPiastres(cashRevenue) -
+          _toPiastres(expensesTotal) -
+          _toPiastres(cashDropsTotal),
+    );
   }
 
-  /// Unified Discrepancy Calculation:
-  /// Discrepancy = Actual Cash Counted - Expected Cash
+  /// Server-authoritative discrepancy (`difference` from the shift RPC).
+  /// Never overrides or recomputes a server-provided discrepancy in the UI.
   double get calculatedDiscrepancy {
-    if (actualCash == null) return 0.0;
-    return actualCash! - calculatedExpectedCash;
+    if (discrepancy != null) {
+      return _fromPiastres(_toPiastres(discrepancy));
+    }
+    if (actualCash == null || expectedCash == null) return 0.0;
+    return _fromPiastres(_toPiastres(actualCash) - _toPiastres(expectedCash));
   }
 
   const ShiftEntity({
