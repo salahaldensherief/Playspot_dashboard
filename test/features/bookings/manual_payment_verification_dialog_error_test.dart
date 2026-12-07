@@ -85,7 +85,6 @@ void main() {
         roomName: 'VIP Room',
         userName: 'Customer',
         senderWalletPhone: '01099887766',
-        transactionReference: 'TXN-CASHIER-9988',
       );
 
       await tester.pumpWidget(
@@ -114,6 +113,7 @@ void main() {
                     'payment_method': 'manual_transfer',
                     'selected_activity_id': null,
                     'pricing_snapshot': null,
+                    'transaction_reference': 'TXN-CASHIER-9988',
                   },
                 ),
               ),

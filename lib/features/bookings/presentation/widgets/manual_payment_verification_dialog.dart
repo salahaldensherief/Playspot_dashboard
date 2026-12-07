@@ -72,6 +72,7 @@ class _ManualPaymentVerificationDialogState
   String? _actionError;
   String? _confirmationStatus;
   String? _serverStatus;
+  String? _transactionReference;
   final _evidenceReference = TextEditingController();
 
   List<String> get _rejectionReasons => [
@@ -103,7 +104,7 @@ class _ManualPaymentVerificationDialogState
           : await Supabase.instance.client
                 .from('bookings')
                 .select(
-                  'deposit_required,deposit_paid,deposit_amount,confirmation_status,status,total_price,payment_status,payment_method,selected_activity_id,pricing_snapshot',
+                  'deposit_required,deposit_paid,deposit_amount,confirmation_status,status,total_price,payment_status,payment_method,selected_activity_id,pricing_snapshot,transaction_reference',
                 )
                 .eq('id', widget.booking.id)
                 .single();
@@ -115,6 +116,10 @@ class _ManualPaymentVerificationDialogState
         _confirmationStatus = row['confirmation_status']?.toString();
         _serverStatus = row['status']?.toString();
         _finalTotal = (row['total_price'] as num?)?.toDouble();
+        final loadedRef = row['transaction_reference']?.toString().trim();
+        _transactionReference = (loadedRef != null && loadedRef.isNotEmpty)
+            ? loadedRef
+            : null;
         final snapshot = row['pricing_snapshot'];
         _canSettleFinal =
             row['status'] == 'completed' &&
@@ -687,11 +692,11 @@ class _ManualPaymentVerificationDialogState
           b.senderWalletPhone ?? b.userPhone ?? 'N/A',
           copyable: true,
         ),
-        if (b.transactionReference != null &&
-            b.transactionReference!.trim().isNotEmpty)
+        if ((_transactionReference ?? b.transactionReference?.trim())
+            case final String transferRef when transferRef.isNotEmpty)
           _buildMetaTile(
             'transfer_reference'.tr(),
-            b.transactionReference!.trim(),
+            transferRef,
             copyable: true,
           ),
         _buildMetaTile('transaction_ref'.tr(), b.id, copyable: true),
