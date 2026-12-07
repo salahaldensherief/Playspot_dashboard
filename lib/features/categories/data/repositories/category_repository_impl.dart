@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/services/local_cache_service.dart';
+import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/repository_helper.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/city_entity.dart';
@@ -60,7 +61,8 @@ class CategoryRepositoryImpl
         );
       });
       return result;
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error('CategoryRepositoryImpl.getCategories failed', e, stack);
       final cached = _localCacheService.getJson(cacheKey);
       if (cached is List && cached.isNotEmpty) {
         final categories = cached
@@ -95,7 +97,13 @@ class CategoryRepositoryImpl
         cacheKey,
         models.map((m) => m.toJson()).toList(),
       );
-    } catch (_) {}
+    } on Object catch (e, stack) {
+      AppLogger.warning(
+        'CategoryRepositoryImpl._refreshCategoriesInBackground failed',
+        e,
+        stack,
+      );
+    }
   }
 
   @override
@@ -184,7 +192,8 @@ class CategoryRepositoryImpl
         );
       });
       return result;
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error('CategoryRepositoryImpl.getCategories failed', e, stack);
       final cached = _localCacheService.getJson(cacheKey);
       if (cached is List && cached.isNotEmpty) {
         final cities = cached
@@ -217,7 +226,13 @@ class CategoryRepositoryImpl
         cacheKey,
         models.map((m) => m.toJson()).toList(),
       );
-    } catch (_) {}
+    } on Object catch (e, stack) {
+      AppLogger.warning(
+        'CategoryRepositoryImpl._refreshCategoriesInBackground failed',
+        e,
+        stack,
+      );
+    }
   }
 
   @override
@@ -314,7 +329,8 @@ class CategoryRepositoryImpl
         );
       });
       return result;
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error('CategoryRepositoryImpl.getCategories failed', e, stack);
       final cached = _localCacheService.getJson(cacheKey);
       if (cached is List && cached.isNotEmpty) {
         final activities = cached
@@ -355,7 +371,13 @@ class CategoryRepositoryImpl
         cacheKey,
         models.map((m) => m.toCacheJson()).toList(),
       );
-    } catch (_) {}
+    } on Object catch (e, stack) {
+      AppLogger.warning(
+        'CategoryRepositoryImpl._refreshActivityTypesInBackground failed',
+        e,
+        stack,
+      );
+    }
   }
 
   ActivityTypeModel _activityModel(ActivityTypeEntity activityType) {

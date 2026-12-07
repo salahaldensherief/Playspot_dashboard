@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:play_spot_dashboard/core/utils/venue_time_converter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/cashier_performance_model.dart';
 import '../models/lounge_comparison_model.dart';
@@ -25,8 +26,10 @@ class ShiftReportingRemoteHelper {
         'get_shift_report',
         params: {
           if (loungeId != null && loungeId.isNotEmpty) 'p_lounge_id': loungeId,
-          if (startDate != null) 'p_start_date': startDate.toIso8601String(),
-          if (endDate != null) 'p_end_date': endDate.toIso8601String(),
+          if (startDate != null)
+            'p_start_date': VenueTimeConverter.toVenueDateString(startDate),
+          if (endDate != null)
+            'p_end_date': VenueTimeConverter.toVenueDateString(endDate),
           if (cashierId != null && cashierId.isNotEmpty)
             'p_cashier_id': cashierId,
         },
@@ -63,8 +66,10 @@ class ShiftReportingRemoteHelper {
         'get_cashier_performance',
         params: {
           if (loungeId != null && loungeId.isNotEmpty) 'p_lounge_id': loungeId,
-          if (startDate != null) 'p_start_date': startDate.toIso8601String(),
-          if (endDate != null) 'p_end_date': endDate.toIso8601String(),
+          if (startDate != null)
+            'p_start_date': VenueTimeConverter.toVenueDateString(startDate),
+          if (endDate != null)
+            'p_end_date': VenueTimeConverter.toVenueDateString(endDate),
         },
       );
 
@@ -97,8 +102,10 @@ class ShiftReportingRemoteHelper {
       final response = await _supabase.rpc(
         'get_lounge_comparison',
         params: {
-          if (startDate != null) 'p_start_date': startDate.toIso8601String(),
-          if (endDate != null) 'p_end_date': endDate.toIso8601String(),
+          if (startDate != null)
+            'p_start_date': VenueTimeConverter.toVenueDateString(startDate),
+          if (endDate != null)
+            'p_end_date': VenueTimeConverter.toVenueDateString(endDate),
         },
       );
 

@@ -1,4 +1,5 @@
 import '../../domain/services/session_clock.dart';
+import 'package:play_spot_dashboard/core/utils/venue_time_converter.dart';
 import '../../domain/entities/booking.dart';
 import 'booking_json_parser.dart';
 
@@ -44,6 +45,7 @@ class BookingModel extends Booking {
     super.expiresAt,
     super.isFirstBooking = false,
     super.senderWalletPhone,
+    super.transactionReference,
     super.checkedInAt,
     super.createdAt,
     super.cancellationReason,
@@ -297,6 +299,7 @@ class BookingModel extends Booking {
       isFirstBooking: json['is_first_booking'] ?? false,
       senderWalletPhone: (json['sender_wallet_phone'] ?? json['sender_phone'])
           ?.toString(),
+      transactionReference: json['transaction_reference']?.toString(),
       checkedInAt: json['checked_in_at'] != null
           ? DateTime.tryParse(json['checked_in_at'].toString())
           : null,
@@ -360,7 +363,7 @@ class BookingModel extends Booking {
       if (userId.trim().isNotEmpty) 'user_id': userId,
       'room_id': roomId,
       'lounge_id': loungeId,
-      'date': date.toIso8601String().split('T')[0],
+      'date': VenueTimeConverter.toVenueDateString(date),
       'start_time': startTime,
       'end_time': endTime,
       'duration_minutes': durationMinutes,
@@ -386,23 +389,32 @@ class BookingModel extends Booking {
         'payment_method': paymentMethod,
       if (receiptUrl != null && receiptUrl!.trim().isNotEmpty)
         'receipt_url': receiptUrl,
-      if (expAt != null) 'expires_at': expAt.toIso8601String(),
+      if (expAt != null)
+        'expires_at': VenueTimeConverter.toUtcTimestamptz(expAt),
       'is_first_booking': isFirstBooking,
       if (senderWalletPhone != null && senderWalletPhone!.trim().isNotEmpty)
         'sender_wallet_phone': senderWalletPhone,
-      if (chkAt != null) 'checked_in_at': chkAt.toIso8601String(),
+      if (transactionReference != null &&
+          transactionReference!.trim().isNotEmpty)
+        'transaction_reference': transactionReference,
+      if (chkAt != null)
+        'checked_in_at': VenueTimeConverter.toUtcTimestamptz(chkAt),
       if (cancellationReason != null && cancellationReason!.trim().isNotEmpty)
         'cancellation_reason': cancellationReason,
       if (rejectionReason != null && rejectionReason!.trim().isNotEmpty)
         'rejection_reason': rejectionReason,
       if (cancelledBy != null && cancelledBy!.trim().isNotEmpty)
         'cancelled_by': cancelledBy,
-      if (cAt != null) 'cancelled_at': cAt.toIso8601String(),
+      if (cAt != null) 'cancelled_at': VenueTimeConverter.toUtcTimestamptz(cAt),
       'is_open_time': isOpenTime,
       if (openTimeStartedAt != null)
-        'open_time_started_at': openTimeStartedAt!.toIso8601String(),
+        'open_time_started_at': VenueTimeConverter.toUtcTimestamptz(
+          openTimeStartedAt!,
+        ),
       if (openTimeEndedAt != null)
-        'open_time_closed_at': openTimeEndedAt!.toIso8601String(),
+        'open_time_closed_at': VenueTimeConverter.toUtcTimestamptz(
+          openTimeEndedAt!,
+        ),
     };
 
     return map;

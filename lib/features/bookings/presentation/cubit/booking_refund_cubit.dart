@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/utils/app_logger.dart';
 import '../../domain/repositories/booking_refund_repository.dart';
 
 class BookingRefundState {
@@ -60,7 +61,12 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
           BookingRefundState(summary: summary, receipt: receipt, fresh: true),
         );
       }
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'BookingRefundCubit._refresh failed (bookingId=$bookingId, loungeId=$loungeId)',
+        e,
+        stack,
+      );
       if (!isClosed) {
         if (canAccess?.call() == false) {
           emit(const BookingRefundState(error: RefundFailureKind.denied));
@@ -78,8 +84,9 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
   }
 
   Future<void> _write(
-    Future<RefundReceipt> Function(BookingRefundSummary) action,
-  ) async {
+    Future<RefundReceipt> Function(BookingRefundSummary) action, {
+    String? shiftId,
+  }) async {
     if (state.busy ||
         canAccess?.call() == false ||
         !state.fresh ||
@@ -92,7 +99,12 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
     try {
       final receipt = await action(summary);
       if (!isClosed) await _refresh(receipt);
-    } catch (e) {
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'BookingRefundCubit._write failed (bookingId=$bookingId, shiftId=$shiftId)',
+        e,
+        stack,
+      );
       if (!isClosed) {
         emit(
           BookingRefundState(
@@ -129,5 +141,6 @@ class BookingRefundCubit extends Cubit<BookingRefundState> {
       shiftId: shift,
       evidence: evidence,
     ),
+    shiftId: shift,
   );
 }
