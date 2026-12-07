@@ -1,8 +1,10 @@
+import 'dart:math' as math;
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/features/shifts/domain/entities/shift_entity.dart';
 import '../shift_cubit.dart';
 import 'shift_audit_logs_tab.dart';
@@ -15,16 +17,14 @@ import 'shift_payments_tab.dart';
 class ShiftDetailsModal extends StatefulWidget {
   final ShiftEntity shift;
 
-  const ShiftDetailsModal({
-    super.key,
-    required this.shift,
-  });
+  const ShiftDetailsModal({super.key, required this.shift});
 
   @override
   State<ShiftDetailsModal> createState() => _ShiftDetailsModalState();
 }
 
-class _ShiftDetailsModalState extends State<ShiftDetailsModal> with SingleTickerProviderStateMixin {
+class _ShiftDetailsModalState extends State<ShiftDetailsModal>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -44,12 +44,18 @@ class _ShiftDetailsModalState extends State<ShiftDetailsModal> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final screenSize = MediaQuery.sizeOf(context);
+    final colors = PlaySpotColors.of(context);
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16.r),
+        side: BorderSide(color: colors.border),
+      ),
       child: Container(
-        width: 850.w,
-        height: 650.h,
+        width: math.min(850.w, screenSize.width - 32),
+        height: math.min(650.h, screenSize.height * 0.9),
         padding: EdgeInsets.all(24.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,16 +64,31 @@ class _ShiftDetailsModalState extends State<ShiftDetailsModal> with SingleTicker
             SizedBox(height: 16.h),
             TabBar(
               controller: _tabController,
-              indicatorColor: AppColors.neonBlue,
-              labelColor: AppColors.neonBlue,
-              unselectedLabelColor: AppColors.textSecondary,
+              indicatorColor: colors.accent,
+              labelColor: colors.accent,
+              unselectedLabelColor: colors.inkSecondary,
               isScrollable: true,
               tabs: [
-                Tab(icon: const Icon(Icons.analytics_outlined), text: AppStrings.financialSummaryTab),
-                Tab(icon: const Icon(Icons.receipt_long_outlined), text: AppStrings.expensesAndDropsTab),
-                Tab(icon: const Icon(Icons.payments_outlined), text: AppStrings.paymentsTab),
-                Tab(icon: const Icon(Icons.bookmark_border_rounded), text: AppStrings.linkedBookingsTab),
-                Tab(icon: const Icon(Icons.history_edu_rounded), text: AppStrings.auditLogTab),
+                Tab(
+                  icon: const Icon(Icons.analytics_outlined),
+                  text: AppStrings.financialSummaryTab,
+                ),
+                Tab(
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  text: AppStrings.expensesAndDropsTab,
+                ),
+                Tab(
+                  icon: const Icon(Icons.payments_outlined),
+                  text: AppStrings.paymentsTab,
+                ),
+                Tab(
+                  icon: const Icon(Icons.bookmark_border_rounded),
+                  text: AppStrings.linkedBookingsTab,
+                ),
+                Tab(
+                  icon: const Icon(Icons.history_edu_rounded),
+                  text: AppStrings.auditLogTab,
+                ),
               ],
             ),
             SizedBox(height: 16.h),
@@ -79,7 +100,7 @@ class _ShiftDetailsModalState extends State<ShiftDetailsModal> with SingleTicker
                   const ShiftExpensesTab(),
                   const ShiftPaymentsTab(),
                   const ShiftBookingsTab(),
-                  const ShiftAuditLogsTab(),
+                  ShiftAuditLogsTab(shiftId: widget.shift.id),
                 ],
               ),
             ),

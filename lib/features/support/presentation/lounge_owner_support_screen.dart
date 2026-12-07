@@ -4,10 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
 import 'package:play_spot_dashboard/art_core/layouts/dashboard_layout.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_adaptive_page_header.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_button.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
+import 'package:play_spot_dashboard/art_core/widgets/data_table_widget.dart';
+import 'package:play_spot_dashboard/art_core/widgets/shimmer_loading.dart';
 import 'package:play_spot_dashboard/art_core/widgets/status_badge.dart';
 import '../domain/entities/app_settings_entity.dart';
 import '../domain/entities/support_ticket_entity.dart';
@@ -18,7 +20,8 @@ class LoungeOwnerSupportScreen extends StatefulWidget {
   const LoungeOwnerSupportScreen({super.key});
 
   @override
-  State<LoungeOwnerSupportScreen> createState() => _LoungeOwnerSupportScreenState();
+  State<LoungeOwnerSupportScreen> createState() =>
+      _LoungeOwnerSupportScreenState();
 }
 
 class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
@@ -69,12 +72,7 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
               SizedBox(height: 12.h),
 
               if (isLoading)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32.0),
-                    child: CircularProgressIndicator(color: AppColors.neonBlue),
-                  ),
-                )
+                const TableShimmer(rows: 4, columns: 4)
               else if (state.tickets.isEmpty)
                 _buildEmptyTicketsCard()
               else
@@ -87,21 +85,30 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
   }
 
   Widget _buildSupportSettingsCard(AppSettingsEntity? settings) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.headset_mic_outlined, color: AppColors.neonBlue, size: 24.r),
+              Icon(
+                Icons.headset_mic_outlined,
+                color: colors.accent,
+                size: 24.r,
+              ),
               SizedBox(width: 8.w),
-              AppText.heading(AppStrings.directSupportChannels, fontSize: 18.sp),
+              AppText.heading(
+                AppStrings.directSupportChannels,
+                fontSize: 18.sp,
+              ),
             ],
           ),
           SizedBox(height: 16.h),
@@ -111,25 +118,25 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
               final tiles = [
                 _buildContactTile(
                   icon: Icons.chat_bubble_outline,
-                  color: AppColors.success,
+                  color: colors.success,
                   title: AppStrings.whatsappSupport,
                   value: settings?.whatsappPhone ?? '+201000000000',
                 ),
                 _buildContactTile(
                   icon: Icons.phone_outlined,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   title: AppStrings.phone,
                   value: settings?.supportPhone ?? '19000',
                 ),
                 _buildContactTile(
                   icon: Icons.email_outlined,
-                  color: AppColors.warning,
+                  color: colors.warning,
                   title: AppStrings.email,
                   value: settings?.supportEmail ?? 'support@playspot.app',
                 ),
                 _buildContactTile(
                   icon: Icons.account_balance_wallet_outlined,
-                  color: AppColors.neonGreen,
+                  color: colors.success,
                   title: AppStrings.vodafoneCash,
                   value: settings?.vodafoneCashNumber ?? '01000000000',
                 ),
@@ -138,10 +145,12 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
               if (isNarrow) {
                 return Column(
                   children: tiles
-                      .map((tile) => Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: tile,
-                          ))
+                      .map(
+                        (tile) => Padding(
+                          padding: EdgeInsets.only(bottom: 12.h),
+                          child: tile,
+                        ),
+                      )
                       .toList(),
                 );
               }
@@ -163,83 +172,172 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
   }
 
   Widget _buildEmptyTicketsCard() {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(32.r),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         children: [
-          Icon(Icons.assignment_outlined, color: AppColors.textSecondary, size: 48.r),
+          Icon(
+            Icons.assignment_outlined,
+            color: colors.inkMuted,
+            size: 48.r,
+          ),
           SizedBox(height: 12.h),
-          AppText.body(AppStrings.noTicketsFound, color: AppColors.textSecondary),
+          AppText.body(
+            AppStrings.noTicketsFound,
+            color: colors.inkSecondary,
+          ),
         ],
       ),
     );
   }
 
   Widget _buildTicketsTable(List<SupportTicketEntity> tickets) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16.r),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            headingRowColor: WidgetStateProperty.all(AppColors.mutedBackground),
-            columns: [
-              DataColumn(label: _buildHeaderCell(AppStrings.nameAndDetails)),
-              DataColumn(label: _buildHeaderCell(AppStrings.issueType)),
-              DataColumn(label: _buildHeaderCell(AppStrings.status)),
-              DataColumn(label: _buildHeaderCell(AppStrings.date)),
-            ],
-            rows: tickets.map((ticket) {
-              return DataRow(
-                cells: [
-                  DataCell(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          ticket.userName,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          ticket.message,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
-                        ),
-                      ],
+    final colors = PlaySpotColors.of(context);
+    return DataTableWidget(
+      columns: [
+        AppStrings.nameAndDetails,
+        AppStrings.issueType,
+        AppStrings.status,
+        AppStrings.date,
+      ],
+      mobileCardBuilder: (context, index) {
+        final ticket = tickets[index];
+        final createdAt = ticket.createdAt;
+        final dateStr = createdAt != null
+            ? DateFormat('yyyy-MM-dd hh:mm a').format(createdAt)
+            : 'N/A';
+        return Container(
+          padding: EdgeInsets.all(16.r),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      ticket.userName,
+                      style: TextStyle(
+                        color: colors.ink,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.sp,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  DataCell(Text(ticket.issueType, style: TextStyle(color: AppColors.textPrimary, fontSize: 13.sp))),
-                  DataCell(_getStatusBadge(ticket.status)),
-                  DataCell(
-                    Text(
-                      ticket.createdAt != null ? DateFormat('yyyy-MM-dd hh:mm a').format(ticket.createdAt!) : 'N/A',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
+                  _getStatusBadge(ticket.status),
+                ],
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                ticket.message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.inkSecondary,
+                  fontSize: 13.sp,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 3.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceSunken,
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Text(
+                      ticket.issueType,
+                      style: TextStyle(
+                        color: colors.ink,
+                        fontSize: 11.sp,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    dateStr,
+                    style: TextStyle(
+                      color: colors.inkMuted,
+                      fontSize: 11.sp,
                     ),
                   ),
                 ],
-              );
-            }).toList(),
+              ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
+      rows: tickets.map((ticket) {
+        final createdAt = ticket.createdAt;
+        final dateStr = createdAt != null
+            ? DateFormat('yyyy-MM-dd hh:mm a').format(createdAt)
+            : 'N/A';
+        return DataRow(
+          cells: [
+            DataCell(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    ticket.userName,
+                    style: TextStyle(
+                      color: colors.ink,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    ticket.message,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.inkSecondary,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            DataCell(
+              Text(
+                ticket.issueType,
+                style: TextStyle(color: colors.ink, fontSize: 13.sp),
+              ),
+            ),
+            DataCell(_getStatusBadge(ticket.status)),
+            DataCell(
+              Text(
+                dateStr,
+                style: TextStyle(
+                  color: colors.inkSecondary,
+                  fontSize: 12.sp,
+                ),
+              ),
+            ),
+          ],
+        );
+      }).toList(),
     );
   }
 
@@ -249,19 +347,20 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
     required String title,
     required String value,
   }) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColors.scaffoldBackground,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(8.r),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: color.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Icon(icon, color: color, size: 20.r),
@@ -270,13 +369,20 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: colors.inkSecondary,
+                    fontSize: 12.sp,
+                  ),
+                ),
                 SizedBox(height: 2.h),
                 SelectableText(
                   value,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontWeight: FontWeight.bold,
                     fontSize: 14.sp,
                   ),
@@ -285,20 +391,6 @@ class _LoungeOwnerSupportScreenState extends State<LoungeOwnerSupportScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderCell(String text) {
-    return Padding(
-      padding: EdgeInsets.all(12.r),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.bold,
-          fontSize: 13.sp,
-        ),
       ),
     );
   }

@@ -8,7 +8,7 @@ import '../../features/permissions/presentation/cubit/permissions_cubit.dart';
 import '../../features/permissions/presentation/cubit/permissions_state.dart';
 import '../app_strings.dart';
 import '../assets_manager.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 import '../widgets/app_dialog.dart';
 import '../../features/auth/domain/entities/user_entity.dart';
 import '../../features/auth/presentation/login/login_cubit.dart';
@@ -33,24 +33,23 @@ class DashboardSidebar extends StatelessWidget {
               prev.status != curr.status ||
               prev.userPermissions != curr.userPermissions,
           builder: (context, permState) {
-            double sidebarWidth = double.infinity;
-            if (Responsive.isDesktop(context)) {
-              sidebarWidth = 260.0;
-            } else if (Responsive.isTablet(context)) {
-              sidebarWidth = 220.0;
-            }
+            final double sidebarWidth = Responsive.isDesktop(context)
+                ? 260.0
+                : 280.0;
+            final colors = PlaySpotColors.of(context);
 
             return Container(
               width: sidebarWidth,
-              decoration: const BoxDecoration(
-                color: AppColors.sidebarBackground,
+              decoration: BoxDecoration(
+                color: colors.surface,
                 border: BorderDirectional(
-                    end: BorderSide(color: AppColors.borderDefault)),
+                  end: BorderSide(color: colors.border),
+                ),
               ),
               child: Column(
                 children: [
                   SizedBox(height: 24.h),
-                  _buildLogo(user),
+                  _buildLogo(context, user),
                   SizedBox(height: 20.h),
                   Expanded(
                     child: SingleChildScrollView(
@@ -62,7 +61,7 @@ class DashboardSidebar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Divider(color: AppColors.borderDefault, height: 1),
+                  Divider(color: colors.border, height: 1),
                   SidebarItem(
                     icon: Icons.language,
                     label: context.locale.languageCode == 'en'
@@ -99,7 +98,7 @@ class DashboardSidebar extends StatelessWidget {
       title: AppStrings.logoutConfirmation,
       message: AppStrings.logoutWarning,
       confirmText: AppStrings.logout,
-      confirmColor: AppColors.danger,
+      confirmColor: PlaySpotColors.of(context).danger,
     );
 
     if (confirmed == true && context.mounted) {
@@ -115,8 +114,11 @@ class DashboardSidebar extends StatelessWidget {
     return AppStrings.roleStaff;
   }
 
-  Widget _buildLogo(UserEntity? user) {
-    final String roleLabel = user != null ? _getRoleLabel(user) : AppStrings.roleStaff;
+  Widget _buildLogo(BuildContext context, UserEntity? user) {
+    final colors = PlaySpotColors.of(context);
+    final String roleLabel = user != null
+        ? _getRoleLabel(user)
+        : AppStrings.roleStaff;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -127,7 +129,7 @@ class DashboardSidebar extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(4.r),
               decoration: BoxDecoration(
-                color: AppColors.neonPurple.withValues(alpha: 0.1),
+                color: colors.purpleSoft,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: ClipRRect(
@@ -139,7 +141,7 @@ class DashboardSidebar extends StatelessWidget {
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => Icon(
                     Icons.sports_esports,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 24.r,
                   ),
                 ),
@@ -155,11 +157,12 @@ class DashboardSidebar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18.sp,
+                      color: colors.ink,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                       fontFamily: 'Orbitron',
+                      fontFamilyFallback: const ['Tajawal'],
                     ),
                   ),
                   Text(
@@ -167,7 +170,9 @@ class DashboardSidebar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12.sp),
+                      color: colors.inkSecondary,
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),

@@ -4,7 +4,9 @@ import 'package:play_spot_dashboard/features/lounges/data/models/lounge_model.da
 import 'package:play_spot_dashboard/features/lounges/domain/entities/lounge.dart';
 
 class LoungeCacheHelper {
-  static const String cacheLoungesKey = 'cache_lounges_v2';
+  // Previous cache serialization silently dropped the Open Time policy.
+  static const String cacheLoungesKey = 'cache_lounges_v3';
+  String _loungeKey(String id) => 'cache_lounge_policy_v2_$id';
   final LocalCacheService localCacheService;
   final LoungeRemoteDataSource remoteDataSource;
 
@@ -20,7 +22,9 @@ class LoungeCacheHelper {
       pricePerHour: l.pricePerHour,
       isOpen: l.isOpen,
       location: l.location,
+      contactPhone: l.contactPhone,
       city: l.city,
+      cityId: l.cityId,
       totalReviews: l.totalReviews,
       availableRooms: l.availableRooms,
       descriptionAr: l.descriptionAr,
@@ -40,6 +44,14 @@ class LoungeCacheHelper {
       discountTitleAr: l.discountTitleAr,
       discountTitleEn: l.discountTitleEn,
       discountExpiresAt: l.discountExpiresAt,
+      vodafoneCashNumber: l.vodafoneCashNumber,
+      instapayAccount: l.instapayAccount,
+      allowCashPayment: l.allowCashPayment,
+      requirePrepaidFirstTime: l.requirePrepaidFirstTime,
+      cashGracePeriodMinutes: l.cashGracePeriodMinutes,
+      allowOpenTimeSessions: l.allowOpenTimeSessions,
+      isActive: l.isActive,
+      suspensionReason: l.suspensionReason,
     );
   }
 
@@ -48,7 +60,10 @@ class LoungeCacheHelper {
     if (cached is List && cached.isNotEmpty) {
       try {
         final list = cached
-            .map((item) => LoungeModel.fromJson(Map<String, dynamic>.from(item as Map)))
+            .map(
+              (item) =>
+                  LoungeModel.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
             .where((e) => e.status != 'deleted')
             .map((e) => e as Lounge)
             .toList();
@@ -76,12 +91,12 @@ class LoungeCacheHelper {
   }
 
   Lounge? getCachedLoungeById(String id) {
-    final cached = localCacheService.getJson('cache_lounge_$id');
+    final cached = localCacheService.getJson(_loungeKey(id));
     if (cached is Map) {
       try {
         return LoungeModel.fromJson(Map<String, dynamic>.from(cached));
       } catch (_) {
-        localCacheService.remove('cache_lounge_$id');
+        localCacheService.remove(_loungeKey(id));
       }
     }
     return null;
@@ -89,7 +104,7 @@ class LoungeCacheHelper {
 
   Future<void> cacheLoungeById(String id, LoungeModel lounge) async {
     final model = toModel(lounge);
-    await localCacheService.setJson('cache_lounge_$id', model.toJson());
+    await localCacheService.setJson(_loungeKey(id), model.toJson());
   }
 
   void refreshLoungeByIdInBackground(String id) async {
@@ -104,6 +119,6 @@ class LoungeCacheHelper {
   Future<void> invalidateLounge(String id) async {
     await localCacheService.remove('cache_lounges');
     await localCacheService.remove(cacheLoungesKey);
-    await localCacheService.remove('cache_lounge_$id');
+    await localCacheService.remove(_loungeKey(id));
   }
 }

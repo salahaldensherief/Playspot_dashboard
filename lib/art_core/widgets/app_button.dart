@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 enum AppButtonVariant { primary, gradient, outlined, danger, text }
 
@@ -42,25 +43,30 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final bool isGradient = variant == AppButtonVariant.gradient;
     final bool isPrimary = variant == AppButtonVariant.primary;
     final bool isDanger = variant == AppButtonVariant.danger;
     final bool isOutlined = variant == AppButtonVariant.outlined;
     final bool isText = variant == AppButtonVariant.text;
 
-    final Color effectiveBg = backgroundColor ??
+    final Color effectiveBg =
+        backgroundColor ??
         (isPrimary
-            ? AppColors.neonBlue
+            ? colors.accent
             : isDanger
-                ? AppColors.danger
-                : Colors.transparent);
+            ? colors.danger
+            : Colors.transparent);
 
-    final Color effectiveFg = foregroundColor ??
-        (isPrimary || isDanger || isGradient
-            ? AppColors.textPrimary
+    final Color effectiveFg =
+        foregroundColor ??
+        (isPrimary && effectiveBg == colors.accent
+            ? colors.onAccent
+            : isPrimary || isDanger || isGradient
+            ? (isDanger ? Colors.white : colors.onAccent)
             : isText
-                ? AppColors.neonBlue
-                : AppColors.textPrimary);
+            ? colors.accent
+            : colors.ink);
 
     final double effectiveRadius = borderRadius ?? 8.r;
 
@@ -68,7 +74,10 @@ class AppButton extends StatelessWidget {
         ? SizedBox(
             height: 18.r,
             width: 18.r,
-            child: CircularProgressIndicator(strokeWidth: 2, color: effectiveFg),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: effectiveFg,
+            ),
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -80,48 +89,50 @@ class AppButton extends StatelessWidget {
                 SizedBox(width: 6.w),
               ],
               Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
-                  child: Text(
-                    text,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: effectiveFg,
-                      fontWeight: FontWeight.bold,
-                      fontSize: fontSize ?? 13.sp,
-                    ),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: effectiveFg,
+                    fontWeight: FontWeight.bold,
+                    fontSize: math.max(fontSize ?? 15, 14),
+                    height: 1.4,
                   ),
                 ),
               ),
             ],
           );
 
-    final EdgeInsetsGeometry defaultPadding = padding ??
-        EdgeInsets.symmetric(
-          horizontal: 14.w,
-          vertical: height != null ? 4.h : 10.h,
-        );
+    final EdgeInsetsGeometry defaultPadding =
+        padding ?? EdgeInsets.symmetric(horizontal: 14, vertical: 10);
 
-    if (isGradient) {
-      final Gradient effectiveGradient = gradient ??
-          const LinearGradient(
-            colors: [AppColors.neonBlue, AppColors.neonPurple],
-            begin: AlignmentDirectional.centerStart,
-            end: AlignmentDirectional.centerEnd,
-          );
+    final bool useRichGradient =
+        isGradient ||
+        (isPrimary && backgroundColor == null && !colors.isDark);
+
+    if (useRichGradient) {
+      final Gradient effectiveGradient = gradient ?? colors.primaryGradient;
 
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 4.h),
         child: Container(
           width: width,
-          height: height ?? 44.h,
+          constraints: BoxConstraints(minHeight: math.max(height ?? 48, 48)),
           decoration: BoxDecoration(
             gradient: onPressed == null || isLoading ? null : effectiveGradient,
             color: onPressed == null || isLoading
-                ? (disabledBackgroundColor ?? AppColors.cardBackground)
+                ? (disabledBackgroundColor ?? colors.surfaceSunken)
                 : null,
             borderRadius: BorderRadius.circular(effectiveRadius),
+            boxShadow: onPressed == null || isLoading || colors.isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: colors.accent.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: ElevatedButton(
             onPressed: isLoading ? null : onPressed,
@@ -129,7 +140,7 @@ class AppButton extends StatelessWidget {
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
               padding: defaultPadding,
-              minimumSize: Size(width ?? 0, height ?? 44.h),
+              minimumSize: Size(width ?? 0, math.max(height ?? 48, 48)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(effectiveRadius),
               ),
@@ -147,14 +158,16 @@ class AppButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: effectiveBg,
           foregroundColor: effectiveFg,
-          disabledBackgroundColor: disabledBackgroundColor ?? AppColors.cardBackground,
-          disabledForegroundColor: disabledForegroundColor ?? AppColors.textMuted,
+          disabledBackgroundColor:
+              disabledBackgroundColor ?? colors.surfaceRaised,
+          disabledForegroundColor:
+              disabledForegroundColor ?? colors.inkMuted,
           padding: defaultPadding,
-          minimumSize: Size(width ?? 0, height ?? 44.h),
+          minimumSize: Size(width ?? 0, math.max(height ?? 48, 48)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(effectiveRadius),
             side: isOutlined
-                ? const BorderSide(color: AppColors.borderDefault)
+                ? BorderSide(color: colors.border)
                 : BorderSide.none,
           ),
           elevation: 0,
@@ -164,3 +177,4 @@ class AppButton extends StatelessWidget {
     );
   }
 }
+

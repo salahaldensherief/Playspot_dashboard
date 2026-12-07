@@ -1,9 +1,10 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:play_spot_dashboard/art_core/app_strings.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 
 class SelectedImage {
   final Uint8List bytes;
@@ -36,7 +37,10 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
   Future<void> _pickImages() async {
     if (_selectedImages.length >= widget.maxImages) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.maxImagesError), backgroundColor: AppColors.danger),
+        SnackBar(
+          content: Text(AppStrings.maxImagesError),
+          backgroundColor: PlaySpotColors.of(context).danger,
+        ),
       );
       return;
     }
@@ -66,7 +70,10 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.errorPickingImages(e.toString())), backgroundColor: AppColors.danger),
+          SnackBar(
+            content: Text(AppStrings.errorPickingImages(e.toString())),
+            backgroundColor: PlaySpotColors.of(context).danger,
+          ),
         );
       }
     }
@@ -81,6 +88,8 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,15 +99,20 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
             Text(
               widget.label,
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.ink,
                 fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
-              AppStrings.imagesCount.replaceFirst('{}', _selectedImages.length.toString()),
+              AppStrings.imagesCount.replaceFirst(
+                '{}',
+                _selectedImages.length.toString(),
+              ),
               style: TextStyle(
-                color: _selectedImages.isEmpty ? AppColors.textSecondary : AppColors.neonBlue,
+                color: _selectedImages.isEmpty
+                    ? colors.inkSecondary
+                    : colors.accent,
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w500,
               ),
@@ -110,9 +124,9 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
           width: double.infinity,
           padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: AppColors.mutedBackground,
+            color: colors.surfaceSunken,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
           ),
           child: Wrap(
             spacing: 12.w,
@@ -126,7 +140,10 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
                       height: 100.h,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(color: AppColors.neonBlue, width: 1.5),
+                        border: Border.all(
+                          color: colors.accent,
+                          width: 1.5,
+                        ),
                         image: DecorationImage(
                           image: MemoryImage(_selectedImages[index].bytes),
                           fit: BoxFit.cover,
@@ -140,11 +157,15 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
                         onTap: () => _removeImage(index),
                         child: Container(
                           padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(
-                            color: AppColors.danger,
+                          decoration: BoxDecoration(
+                            color: colors.danger,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.close, color: AppColors.textPrimary, size: 16),
+                          child: Icon(
+                            Icons.close,
+                            color: colors.onAccent,
+                            size: 16,
+                          ),
                         ),
                       ),
                     ),
@@ -159,18 +180,25 @@ class _AppMultiImagePickerState extends State<AppMultiImagePicker> {
                     width: 100.w,
                     height: 100.h,
                     decoration: BoxDecoration(
-                      color: AppColors.cardBackground,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(color: AppColors.borderDefault),
+                      border: Border.all(color: colors.border),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_photo_alternate_outlined, color: AppColors.textSecondary, size: 24.r),
+                        Icon(
+                          Icons.add_photo_alternate_outlined,
+                          color: colors.inkSecondary,
+                          size: 24.r,
+                        ),
                         SizedBox(height: 4.h),
                         Text(
                           AppStrings.add,
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 10.sp),
+                          style: TextStyle(
+                            color: colors.inkSecondary,
+                            fontSize: 10.sp,
+                          ),
                         ),
                       ],
                     ),

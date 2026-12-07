@@ -1,11 +1,12 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:intl/intl.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/app_button.dart';
 import '../../../../art_core/widgets/app_text.dart';
+import '../../../../art_core/widgets/app_text_field.dart';
 import '../../../requests/domain/entities/client_request_entity.dart';
 import '../../../requests/presentation/client_requests_cubit.dart';
 import '../dashboard_cubit.dart';
@@ -17,6 +18,7 @@ class ExtensionRequestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
     final requestsCubit = context.read<ClientRequestsCubit>();
     final dashboardCubit = context.read<DashboardCubit>();
 
@@ -24,23 +26,28 @@ class ExtensionRequestTile extends StatelessWidget {
         ? request.metadata.items.first
         : <String, dynamic>{};
 
-    final int requestedMinutes = (firstMetadataItem['requested_minutes'] ??
-            firstMetadataItem['minutes'] as num?)
+    final int requestedMinutes =
+        (firstMetadataItem['requested_minutes'] ??
+                firstMetadataItem['minutes'] as num?)
             ?.toInt() ??
         30;
 
     final int currentDuration =
         (firstMetadataItem['current_duration'] as num?)?.toInt() ?? 60;
 
-    final String timeFormatted = DateFormat('hh:mm a').format(request.createdAt);
-    final String bookingId = request.bookingId ?? request.id.replaceFirst('ext_', '');
+    final String timeFormatted = DateFormat(
+      'hh:mm a',
+    ).format(request.createdAt);
+    final String bookingId =
+        request.bookingId ?? request.id.replaceFirst('ext_', '');
 
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.08),
+        color: colors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,27 +60,30 @@ class ExtensionRequestTile extends StatelessWidget {
                   Icon(
                     Icons.sports_esports_outlined,
                     size: 18.r,
-                    color: AppColors.warning,
+                    color: colors.warning,
                   ),
                   SizedBox(width: 8.w),
                   AppText.subHeading(
-                    request.roomName ?? request.userName ?? AppStrings.anonymous,
+                    request.roomName ??
+                        request.userName ??
+                        AppStrings.anonymous,
                     fontSize: 14.sp,
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                   ),
                   SizedBox(width: 8.w),
-                  if (request.userName != null && (request.userName?.isNotEmpty ?? false))
+                  if (request.userName != null &&
+                      (request.userName?.isNotEmpty ?? false))
                     AppText.body(
                       '(${request.userName ?? ''})',
                       fontSize: 12.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                 ],
               ),
               AppText.body(
                 timeFormatted,
                 fontSize: 10.sp,
-                color: AppColors.textMuted,
+                color: colors.inkMuted,
               ),
             ],
           ),
@@ -83,22 +93,24 @@ class ExtensionRequestTile extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: AppColors.neonBlue.withValues(alpha: 0.15),
+                  color: colors.accentSoft,
                   borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: AppColors.neonBlue.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.accent.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.add_circle_outline,
                       size: 14.r,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                     SizedBox(width: 4.w),
                     AppText.subHeading(
                       '+$requestedMinutes ${AppStrings.minutesUnit}',
                       fontSize: 12.sp,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       fontWeight: FontWeight.bold,
                     ),
                   ],
@@ -108,7 +120,7 @@ class ExtensionRequestTile extends StatelessWidget {
               AppText.body(
                 '${AppStrings.remainingTime}: $currentDuration ${AppStrings.minutesUnit}',
                 fontSize: 11.sp,
-                color: AppColors.textMuted,
+                color: colors.inkMuted,
               ),
             ],
           ),
@@ -205,54 +217,22 @@ class _ApproveExtensionDialog extends StatefulWidget {
   });
 
   @override
-  State<_ApproveExtensionDialog> createState() => _ApproveExtensionDialogState();
+  State<_ApproveExtensionDialog> createState() =>
+      _ApproveExtensionDialogState();
 }
 
 class _ApproveExtensionDialogState extends State<_ApproveExtensionDialog> {
-  final _costController = TextEditingController(text: '0.0');
-
-  @override
-  void dispose() {
-    _costController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return AlertDialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       title: AppText.subHeading(AppStrings.approveRequest, fontSize: 16.sp),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppText.body(AppStrings.pricePerHour, fontSize: 13.sp),
-          SizedBox(height: 10.h),
-          TextField(
-            controller: _costController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15.sp,
-              fontWeight: FontWeight.bold,
-            ),
-            decoration: InputDecoration(
-              labelText: AppStrings.amount,
-              labelStyle: TextStyle(color: AppColors.textSecondary, fontSize: 13.sp),
-              filled: true,
-              fillColor: AppColors.scaffoldBackground,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.r),
-                borderSide: const BorderSide(color: AppColors.borderDefault),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.r),
-                borderSide: const BorderSide(color: AppColors.neonBlue, width: 1.5),
-              ),
-            ),
-          ),
-        ],
+      content: AppText.body(
+        'extension_price_calculated_server'.tr(),
+        fontSize: 13.sp,
+        color: colors.inkSecondary,
       ),
       actions: [
         AppButton(
@@ -265,18 +245,16 @@ class _ApproveExtensionDialogState extends State<_ApproveExtensionDialog> {
           variant: AppButtonVariant.primary,
           onPressed: () async {
             Navigator.of(context).pop();
-            final cost = double.tryParse(_costController.text) ?? 0.0;
             final success = await widget.dashboardCubit.reviewExtensionRequest(
               bookingId: widget.bookingId,
               isApproved: true,
-              additionalCost: cost,
             );
             if (success && widget.parentContext.mounted) {
               widget.requestsCubit.markAsAttended(widget.request.id);
               ScaffoldMessenger.of(widget.parentContext).showSnackBar(
                 SnackBar(
                   content: Text(AppStrings.requestApproved),
-                  backgroundColor: AppColors.success,
+                  backgroundColor: colors.success,
                 ),
               );
             }
@@ -317,8 +295,10 @@ class _RejectExtensionDialogState extends State<_RejectExtensionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return AlertDialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       title: AppText.subHeading(AppStrings.rejectRequest, fontSize: 16.sp),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -326,13 +306,10 @@ class _RejectExtensionDialogState extends State<_RejectExtensionDialog> {
         children: [
           AppText.body(AppStrings.disputeReasonLabel, fontSize: 13.sp),
           SizedBox(height: 10.h),
-          TextField(
+          AppTextField(
             controller: _reasonController,
             maxLines: 2,
-            decoration: InputDecoration(
-              labelText: AppStrings.disputeReasonLabel,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
-            ),
+            labelText: AppStrings.disputeReasonLabel,
           ),
         ],
       ),
@@ -350,14 +327,16 @@ class _RejectExtensionDialogState extends State<_RejectExtensionDialog> {
             final success = await widget.dashboardCubit.reviewExtensionRequest(
               bookingId: widget.bookingId,
               isApproved: false,
-              additionalCost: 0,
+              reason: _reasonController.text.trim().isEmpty
+                  ? null
+                  : _reasonController.text.trim(),
             );
             if (success && widget.parentContext.mounted) {
               widget.requestsCubit.markAsAttended(widget.request.id);
               ScaffoldMessenger.of(widget.parentContext).showSnackBar(
                 SnackBar(
                   content: Text(AppStrings.requestRejected),
-                  backgroundColor: AppColors.warning,
+                  backgroundColor: colors.warning,
                 ),
               );
             }

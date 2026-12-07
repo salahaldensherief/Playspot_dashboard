@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:play_spot_dashboard/art_core/theme/app_colors.dart';
+import 'package:play_spot_dashboard/art_core/theme/play_spot_theme.dart';
 import 'package:play_spot_dashboard/art_core/widgets/app_text.dart';
 import 'package:play_spot_dashboard/core/responsive/app_breakpoints.dart';
 
@@ -20,6 +20,7 @@ class AppAdaptivePageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final isMobile = AppBreakpoints.isMobile(context);
 
     if (isMobile) {
@@ -29,7 +30,11 @@ class AppAdaptivePageHeader extends StatelessWidget {
           AppText.heading(title, fontSize: 20.sp),
           if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
             SizedBox(height: 4.h),
-            AppText.body(subtitle!, fontSize: 13.sp, color: AppColors.textSecondary),
+            AppText.body(
+              subtitle!,
+              fontSize: 13.sp,
+              color: colors.inkSecondary,
+            ),
           ],
           if (primaryAction != null || secondaryAction != null) ...[
             SizedBox(height: 12.h),
@@ -58,10 +63,11 @@ class AppAdaptivePageHeader extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                   fontSize: 26.sp,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'Orbitron',
+                  fontFamilyFallback: const ['Tajawal'],
                 ),
               ),
               if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
@@ -69,7 +75,7 @@ class AppAdaptivePageHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 14.sp,
                   ),
                 ),
